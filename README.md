@@ -189,3 +189,6 @@ GitHub: https://github.com/AmishaNATH2003
 Codlumi AI is an actively developed prototype.
 ```
 pLgrpsLB3DpdjsQ
+## API security setup
+
+See [security setup](docs/security.md) before deploying the protected AI endpoints.

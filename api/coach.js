@@ -1,6 +1,8 @@
+import { protectAi } from "../server/security.mjs";
 
 import process from "node:process";
 export default async function handler(req, res) {
+  if (!(await protectAi(req, res))) return;
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Only POST requests are allowed",
@@ -30,6 +32,9 @@ export default async function handler(req, res) {
     });
   }
 
+  if (!files || typeof files !== "object" || Array.isArray(files) || Object.keys(files).length > 8 || Object.entries(files).some(([name, code]) => name.length > 120 || typeof code !== "string" || code.length > 12000) || typeof activeFile !== "string" || activeFile.length > 120 || typeof challengeDescription !== "string" || challengeDescription.length > 4000) {
+    return res.status(400).json({ error: "Invalid project context." });
+  }
   try {
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
