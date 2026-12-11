@@ -1,3 +1,4 @@
+import { protectAi } from "../server/security.mjs";
 
 import process from "node:process";
 
@@ -74,6 +75,7 @@ function isValidGeneratedProject(project) {
 }
 
 export default async function handler(req, res) {
+  if (!(await protectAi(req, res))) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
 
@@ -183,12 +185,10 @@ Return this JSON structure:
       });
 
       if (!response.ok) {
-        const details = await response.text();
 
         console.error("Gemini generation failed", {
           attempt,
           status: response.status,
-          details: details.slice(0, 500),
         });
 
         if (

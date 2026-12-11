@@ -1,3 +1,4 @@
+import { protectAi } from "../server/security.mjs";
 
 import process from "node:process";
 import { challenges } from "../src/data/challenges.js";
@@ -173,6 +174,7 @@ function applySourceCheckScoring(evaluation, sourceChecks) {
 }
 
 export default async function handler(req, res) {
+  if (!(await protectAi(req, res))) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
 

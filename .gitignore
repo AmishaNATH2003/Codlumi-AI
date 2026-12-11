@@ -25,3 +25,7 @@ dist-ssr
 
 .vercel
 .env*
+
+# Generated browser test artifacts
+playwright-report/
+test-results/

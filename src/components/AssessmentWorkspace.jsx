@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
@@ -323,7 +324,7 @@ export default function AssessmentWorkspace({
     setCloudStatus("");
 
     try {
-      const response = await fetch("/api/evaluate", {
+      const response = await authenticatedFetch("/api/evaluate", {
         method: "POST",
 
         headers: {

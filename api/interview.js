@@ -1,3 +1,4 @@
+import { protectAi } from "../server/security.mjs";
 
 import process from "node:process";
 
@@ -12,6 +13,7 @@ const validString = (value, max = 4000) =>
   typeof value === "string" && value.length <= max;
 
 export default async function handler(req, res) {
+  if (!(await protectAi(req, res))) return;
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Only POST requests are allowed.",
@@ -35,6 +37,9 @@ export default async function handler(req, res) {
     questionNumber = 1,
   } = req.body || {};
 
+  if (!assessment || typeof assessment !== "object" || Array.isArray(assessment)) {
+    return res.status(400).json({ error: "Invalid assessment." });
+  }
   const mode = assessment.mode || "assignment";
   const interviewType =
     assessment.interviewType || "technical";

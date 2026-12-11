@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useState } from "react";
 
@@ -26,7 +27,7 @@ export default function GenerateAssessment({ onStart }) {
     setAssessment(null);
 
     try {
-      const response = await fetch("/api/generate-assessment", {
+      const response = await authenticatedFetch("/api/generate-assessment", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

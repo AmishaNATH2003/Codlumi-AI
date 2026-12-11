@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useState } from "react";
 import { Bot, Send, Sparkles, Loader2 } from "lucide-react";
@@ -41,7 +42,7 @@ export default function DebuggingCoach({
     setError("");
 
     try {
-      const response = await fetch("/api/coach", {
+      const response = await authenticatedFetch("/api/coach", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

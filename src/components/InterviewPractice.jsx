@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -59,7 +60,7 @@ const INTERVIEW_TYPES = [
 
 // Existing Gemini interview API.
 async function interviewRequest(payload) {
-  const response = await fetch("/api/interview", {
+  const response = await authenticatedFetch("/api/interview", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
