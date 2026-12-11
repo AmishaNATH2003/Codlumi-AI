@@ -1,15 +1,15 @@
 
-# DevArena AI
+# Codlumi AI
 
 **Practice real software engineering tasks, not just coding questions.**
 
-DevArena AI is an AI-assisted software engineering assessment and interview preparation platform. It gives developers realistic debugging assignments, source-code editing tools, guided feedback, and technical interview practice.
+Codlumi AI is an AI-assisted software engineering assessment and interview preparation platform. It gives developers realistic debugging assignments, source-code editing tools, guided feedback, and technical interview practice.
 
 ## The Problem
 
 Traditional coding platforms primarily test isolated algorithmic problems. Real software engineering also requires debugging existing projects, understanding requirements, fixing code, and explaining technical decisions.
 
-DevArena AI is designed to help developers practice those skills.
+Codlumi AI is designed to help developers practice those skills.
 
 ## Features
 
@@ -70,7 +70,7 @@ DevArena AI is designed to help developers practice those skills.
 ## Project Structure
 
 ```text
-devarena-ai/
+Codlumi-AI/
 ├── api/
 │   ├── coach.js
 │   ├── evaluate.js
@@ -114,8 +114,8 @@ devarena-ai/
 ### Install
 
 ```bash
-git clone https://github.com/AmishaNATH2003/devarena-ai.git
-cd devarena-ai
+git clone https://github.com/AmishaNATH2003/Codlumi-AI.git
+cd Codlumi-AI
 npm install
 ```
 
@@ -186,6 +186,6 @@ GitHub: https://github.com/AmishaNATH2003
 
 ## Status
 
-DevArena AI is an actively developed prototype.
+Codlumi AI is an actively developed prototype.
 ```
 pLgrpsLB3DpdjsQ

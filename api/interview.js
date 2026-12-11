@@ -79,7 +79,7 @@ export default async function handler(req, res) {
   }
 
   const systemPrompt = `
-You are DevArena AI, a professional AI interviewer.
+You are Codlumi AI, a professional AI interviewer.
 
 Conduct a realistic interview for an entry-level
 software engineering candidate.

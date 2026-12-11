@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 import {
-  Code2,
+
   Mail,
   LockKeyhole,
   UserRound,
@@ -221,7 +221,7 @@ export default function AuthGate({ children }) {
           />
 
           <span className="font-medium">
-            Loading DevArena AI...
+            Loading Codlumi AI...
           </span>
         </div>
       </div>
@@ -253,19 +253,17 @@ export default function AuthGate({ children }) {
       ? "Enter your email to receive a reset link."
       : isUpdatePassword
         ? "Enter a new password for your account."
-        : "Sign in to continue your DevArena AI journey.";
+        : "Sign in to continue your Codlumi AI journey.";
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md">
         {/* LOGO */}
         <div className="mb-8 flex items-center justify-center gap-3">
-          <div className="rounded-2xl bg-indigo-600 p-3 text-white">
-            <Code2 size={25} />
-          </div>
+          <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
 
           <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-            DevArena{" "}
+            Codlumi{" "}
             <span className="text-indigo-600">
               AI
             </span>

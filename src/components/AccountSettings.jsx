@@ -137,7 +137,7 @@ export default function AccountSettings() {
         </h2>
 
         <p className="mt-2 text-sm text-slate-500">
-          Manage your DevArena AI account and security.
+          Manage your Codlumi AI account and security.
         </p>
       </div>
 
@@ -317,7 +317,7 @@ export default function AccountSettings() {
         </h3>
 
         <p className="mt-2 text-sm text-slate-500">
-          Sign out of DevArena AI on this device.
+          Sign out of Codlumi AI on this device.
           Your cloud progress will remain saved.
         </p>
 
