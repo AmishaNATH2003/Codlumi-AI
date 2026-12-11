@@ -1013,7 +1013,7 @@ export default function InterviewPractice({
                 <p className="text-xs leading-5 text-slate-600">
                   Your resume is parsed in this browser.
                   Starting an interview sends its extracted
-                  text to the DevArena AI API and Google Gemini
+                  text to the Codlumi AI API and Google Gemini
                   for personalized questions. The uploaded
                   resume is not permanently saved by this
                   prototype. Interview answers and scores

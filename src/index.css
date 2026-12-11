@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* Codlumi dark design foundation. Existing screens retain their light styles
+   until migrated individually to avoid unreadable mixed-theme controls. */
+@theme {
+  --color-codlumi-bg: #09090b;
+  --color-codlumi-surface: #18181b;
+  --color-codlumi-border: #3f3f46;
+  --color-codlumi-text: #fafafa;
+  --color-codlumi-muted: #a1a1aa;
+  --color-codlumi-primary: #7c3aed;
+  --color-codlumi-accent: #22d3ee;
+  --color-codlumi-success: #22c55e;
+}
+
+.codlumi-dark {
+  color-scheme: dark;
+  background: var(--color-codlumi-bg);
+  color: var(--color-codlumi-text);
+}
+.codlumi-dark :focus-visible {
+  outline: 2px solid var(--color-codlumi-accent);
+  outline-offset: 3px;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;

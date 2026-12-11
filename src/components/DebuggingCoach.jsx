@@ -18,7 +18,7 @@ export default function DebuggingCoach({
   const [messages, setMessages] = useState([
     {
       role: "coach",
-      text: "Hi! I'm your DevArena AI Debugging Coach. Ask me about the project you're working on.",
+      text: "Hi! I'm your Codlumi AI Debugging Coach. Ask me about the project you're working on.",
     },
   ]);
 
@@ -83,10 +83,10 @@ export default function DebuggingCoach({
 
         <div>
           <h3 className="font-semibold text-slate-900">
-            DevArena AI Debugging Coach
+            Codlumi AI Debugging Coach
           </h3>
           <p className="text-xs text-slate-500">
-            Powered by DevArena AI
+            Powered by Codlumi AI
           </p>
         </div>
       </div>
@@ -116,7 +116,7 @@ export default function DebuggingCoach({
         {loading && (
           <div className="flex items-center gap-2 text-sm text-indigo-600">
             <Loader2 size={17} className="animate-spin" />
-            DevArena AI is analyzing your code...
+            Codlumi AI is analyzing your code...
           </div>
         )}
       </div>
@@ -153,7 +153,7 @@ export default function DebuggingCoach({
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Ask DevArena Ai about your code..."
+            placeholder="Ask Codlumi AI about your code..."
             aria-label="Ask the debugging coach"
             className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
           />

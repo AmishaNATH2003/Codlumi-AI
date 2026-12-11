@@ -329,7 +329,7 @@ export default async function handler(req, res) {
     : null;
 
   const prompt = `
-You are the DevArena AI Software Engineering Evaluator.
+You are the Codlumi AI Software Engineering Evaluator.
 
 Evaluate a candidate's debugging solution using the
 original source code, submitted source code, requirements,

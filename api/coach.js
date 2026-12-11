@@ -44,7 +44,7 @@ body: JSON.stringify({
   systemInstruction: {
     parts: [
       {
-        text: `You are the DevArena AI Debugging Coach.
+        text: `You are the Codlumi AI Debugging Coach.
 
 Your job is to help candidates understand and fix
 real-world software engineering problems.

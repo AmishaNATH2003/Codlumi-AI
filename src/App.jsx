@@ -343,12 +343,10 @@ export default function App() {
           {/* LOGO */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-7">
             <div className="flex items-center gap-2">
-              <div className="rounded-xl bg-indigo-600 p-2 text-white">
-                <Code2 size={22} />
-              </div>
+              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
 
               <span className="text-xl font-bold tracking-tight">
-                DevArena{" "}
+                Codlumi{" "}
                 <span className="text-indigo-600">
                   AI
                 </span>
