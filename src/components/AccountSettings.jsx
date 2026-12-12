@@ -119,7 +119,7 @@ export default function AccountSettings() {
       <div className="flex min-h-64 items-center justify-center">
         <Loader2
           size={30}
-          className="animate-spin text-indigo-600"
+          className="animate-spin text-violet-300"
         />
       </div>
     );
@@ -128,15 +128,15 @@ export default function AccountSettings() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <p className="text-sm font-semibold text-indigo-600">
+        <p className="text-sm font-semibold text-violet-300">
           ACCOUNT PREFERENCES
         </p>
 
-        <h2 className="mt-2 text-3xl font-bold text-slate-900">
+        <h2 className="mt-2 text-3xl font-bold text-codlumi-text">
           Settings
         </h2>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-codlumi-muted">
           Manage your Codlumi AI account and security.
         </p>
       </div>
@@ -144,7 +144,7 @@ export default function AccountSettings() {
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="flex items-center gap-3 rounded-xl border border-red-800/70 bg-red-950/60 p-4 text-sm text-red-300"
         >
           <AlertCircle size={18} />
           {error}
@@ -154,7 +154,7 @@ export default function AccountSettings() {
       {message && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+          className="flex items-center gap-3 rounded-xl border border-green-800/70 bg-green-950/60 p-4 text-sm text-green-300"
         >
           <CheckCircle2 size={18} />
           {message}
@@ -162,9 +162,9 @@ export default function AccountSettings() {
       )}
 
       {/* ACCOUNT INFORMATION */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
         <div className="flex items-center gap-3">
-          <UserRound className="text-indigo-600" />
+          <UserRound className="text-violet-300" />
 
           <h3 className="text-lg font-semibold">
             Account Information
@@ -173,7 +173,7 @@ export default function AccountSettings() {
 
         <div className="mt-6 space-y-5">
           <div>
-            <p className="text-xs font-semibold text-slate-500">
+            <p className="text-xs font-semibold text-codlumi-muted">
               FULL NAME
             </p>
 
@@ -184,7 +184,7 @@ export default function AccountSettings() {
           </div>
 
           <div>
-            <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <p className="flex items-center gap-2 text-xs font-semibold text-codlumi-muted">
               <Mail size={14} />
               EMAIL ADDRESS
             </p>
@@ -195,7 +195,7 @@ export default function AccountSettings() {
           </div>
 
           <div>
-            <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <p className="flex items-center gap-2 text-xs font-semibold text-codlumi-muted">
               <ShieldCheck size={14} />
               VERIFICATION STATUS
             </p>
@@ -210,16 +210,16 @@ export default function AccountSettings() {
       </section>
 
       {/* PASSWORD MANAGEMENT */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
         <div className="flex items-center gap-3">
-          <LockKeyhole className="text-indigo-600" />
+          <LockKeyhole className="text-violet-300" />
 
           <h3 className="text-lg font-semibold">
             Change Password
           </h3>
         </div>
 
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-codlumi-muted">
           Choose a strong password to protect your account.
           Depending on your account settings, Supabase may
           require additional verification.
@@ -237,7 +237,7 @@ export default function AccountSettings() {
               New Password
             </label>
 
-            <div className="flex items-center rounded-xl border border-slate-200 px-4">
+            <div className="flex items-center rounded-xl border border-codlumi-border px-4">
               <input
                 id="new-password"
                 type={showPassword ? "text" : "password"}
@@ -262,7 +262,7 @@ export default function AccountSettings() {
                     ? "Hide password"
                     : "Show password"
                 }
-                className="text-slate-500"
+                className="text-codlumi-muted"
               >
                 {showPassword ? (
                   <EyeOff size={18} />
@@ -291,7 +291,7 @@ export default function AccountSettings() {
               onChange={(event) =>
                 setConfirmPassword(event.target.value)
               }
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none"
+              className="w-full rounded-xl border border-codlumi-border px-4 py-3 text-sm outline-none"
               placeholder="Re-enter your new password"
             />
           </div>
@@ -299,7 +299,7 @@ export default function AccountSettings() {
           <button
             type="submit"
             disabled={saving || !user}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
           >
             {saving && (
               <Loader2 size={17} className="animate-spin" />
@@ -311,12 +311,12 @@ export default function AccountSettings() {
       </section>
 
       {/* SESSION MANAGEMENT */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
         <h3 className="text-lg font-semibold">
           Session Management
         </h3>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-codlumi-muted">
           Sign out of Codlumi AI on this device.
           Your cloud progress will remain saved.
         </p>
@@ -325,7 +325,7 @@ export default function AccountSettings() {
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="mt-5 flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+          className="mt-5 flex items-center gap-2 rounded-xl border border-red-800/70 px-5 py-3 text-sm font-semibold text-red-300 hover:bg-red-950/60 disabled:opacity-60"
         >
           {signingOut ? (
             <Loader2 size={17} className="animate-spin" />
