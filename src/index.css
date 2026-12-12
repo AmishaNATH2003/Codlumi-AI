@@ -49,3 +49,15 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Premium workspace composition */
+.codlumi-sidebar { background: #101014; overflow-y: auto; }
+.codlumi-sidebar nav button[aria-current="page"] { box-shadow: inset 2px 0 #a78bfa; }
+.codlumi-panel { background: linear-gradient(145deg,#19191f,#121217); }
+.codlumi-challenge { transition: border-color 160ms, transform 160ms; }
+.codlumi-challenge:hover { border-color: #8b5cf6; transform: translateY(-2px); }
+.codlumi-glass { background: linear-gradient(145deg,#201b2c,#131318); box-shadow: 0 24px 80px #0006; }
+.codlumi-terminal { background: #101016; box-shadow: 0 16px 64px #7c3aed18; }
+.codlumi-auth { background: radial-gradient(ellipse at 15% 20%, #291847 0%, transparent 50%), radial-gradient(ellipse at 90% 90%, #102b35 0%, transparent 38%), #09090b; }
+.codlumi-ide { background: #111116; }
+@media (prefers-reduced-motion: reduce) { .codlumi-challenge:hover { transform: none; } }
