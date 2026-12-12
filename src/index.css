@@ -68,3 +68,20 @@ body {
   .cl-landing::before, .cl-hero > div:first-child > *, .cl-art-float, .cl-art-tilt::after, .cl-feature { animation: none !important; }
   .cl-art-tilt, .cl-feature, .cl-landing .cl-button { transition: none !important; transform: none !important; }
 }
+
+/* Layered smoked-metal sculpture, built with CSS perspective. */
+.cl-landing { background: #000; }
+.cl-landing > header, .cl-landing > main, .cl-landing > footer { max-width: 1440px; }
+.cl-landing > header a { color: #ddd; transition: color .2s; }
+.cl-landing > header a:hover { color: white; }
+.cl-hero { min-height: 76vh; }
+.cl-stack { position: relative; width: min(100%, 520px); aspect-ratio: 1.08; margin: auto; perspective: 1000px; }
+.cl-metal-panel { position: absolute; width: 62%; height: 58%; left: 19%; top: 10%; border-radius: 12%; border: 1px solid #bcbcbc; background: linear-gradient(135deg,#a4a4a4 0%,#333 15%,#101010 43%,#222 70%,#777 96%); box-shadow: 0 7px 0 #666, 0 9px 0 #ddd, 0 14px 25px #000b, inset 0 0 24px #ffffff25; transform: rotateX(53deg) rotateZ(-43deg); display: grid; place-items: center; color: #f5f5f5; }
+.cl-panel-bottom { top: 36%; left: 12%; opacity: .8; }
+.cl-panel-middle { top: 22%; left: 8%; opacity: .88; }
+.cl-panel-inner { top: 23%; left: 26%; opacity: .85; }
+.cl-panel-top { top: 0; left: 22%; background: linear-gradient(125deg,#d1d1d1,#424242 18%,#171717 48%,#303030 76%,#aaa); }
+.cl-panel-top svg { width: 34%; height: auto; filter: drop-shadow(0 0 8px #ffffff50); }
+.cl-stack-shadow { position: absolute; bottom: 4%; left: 8%; width: 84%; height: 15%; background: radial-gradient(ellipse,#7775,transparent 70%); filter: blur(12px); }
+.cl-art-tilt::after { display: none; }
+@media (max-width: 767px) { .cl-hero { min-height: auto; } .cl-stack { max-width: 400px; } }
