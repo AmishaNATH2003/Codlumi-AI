@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
+  CodeXml, Layers3, CalendarDays, ChartNoAxesColumnIncreasing, ArrowRight, Sparkles, CirclePlay,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -238,29 +239,26 @@ export default function AuthGate({ children }) {
     return (
       <div className="codlumi-dark cl-landing min-h-screen">
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
-          <span className="font-semibold tracking-tight">Codlumi AI</span>
-          <button className="cl-button cl-button-secondary" onClick={() => changeMode("login")}>Sign In</button>
+          <span className="flex items-center gap-3 text-xl font-bold tracking-tight"><CodeXml size={32}/> Codlumi AI</span>
+          <nav aria-label="Public navigation" className="hidden items-center gap-8 text-sm md:flex"><a href="#experience">Assessments</a><a href="#experience">AI Review</a><a href="#experience">Interviews</a></nav>
+          <div className="flex items-center gap-4"><button className="text-sm" onClick={() => changeMode("login")}>Sign In</button><button className="cl-button !rounded-full hidden sm:inline-flex" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={17}/></button></div>
         </header>
         <main className="mx-auto max-w-6xl px-6">
           <section className="cl-hero grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
             <div>
-              <p className="cl-muted mb-5 text-xs uppercase tracking-widest">Practical software engineering</p>
+              <p className="mb-7 inline-flex items-center gap-3 rounded-full border border-neutral-700 px-4 py-2 text-sm"><Sparkles size={16}/> Your AI Engineering Companion</p>
               <h1 aria-label="Where developers become engineers." className="max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
-              <p className="cl-muted mt-6 max-w-md leading-7">Debug real project code, practice multi-file assessments and explain your engineering decisions in AI interviews.</p>
+              <p className="cl-muted mt-6 max-w-md leading-7">Build practical skills through real-world debugging, code reviews and technical interviews.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <button className="cl-button" onClick={() => changeMode("signup")}>Get started</button>
-                <a className="cl-button cl-button-secondary" href="#experience">Explore the experience</a>
+                <button className="cl-button !rounded-full" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={18}/></button>
+                <a className="inline-flex items-center gap-3 px-4 text-sm font-medium" href="#experience">Explore Platform <CirclePlay size={23}/></a>
               </div>
             </div>
             <MetalArtwork />
           </section>
-          <section id="experience" className="grid gap-4 border-t border-neutral-800 py-12 md:grid-cols-3">
-            {[
-              ["Engineering assessments", "Investigate Java, SQL and React projects."],
-              ["AI debugging coach", "Get contextual hints and static code feedback."],
-              ["Interview practice", "Explain your implementation or practice from your resume."]
-            ].map(([title, description]) => (
-              <article key={title} className="cl-surface cl-feature p-6"><h2 className="font-medium">{title}</h2><p className="cl-muted mt-3 text-sm leading-6">{description}</p></article>
+          <section id="experience" className="grid grid-cols-2 gap-y-6 border-t border-neutral-800 py-8 md:grid-cols-4">
+            {[[CodeXml,"Real-world Challenges"],[Layers3,"AI Code Reviews"],[CalendarDays,"Mock Interviews"],[ChartNoAxesColumnIncreasing,"Track Your Progress"]].map(([Icon,label]) => (
+              <div key={label} className="cl-feature flex items-center justify-center gap-3 px-3 text-sm md:border-r md:border-neutral-700 md:last:border-0"><Icon size={25}/><span>{label}</span></div>
             ))}
           </section>
         </main>
@@ -577,22 +575,13 @@ function MetalArtwork() {
       setTilt({ x: (0.5 - (event.clientY - rect.top) / rect.height) * 18, y: ((event.clientX - rect.left) / rect.width - 0.5) * 22 });
     }} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
       <div className="cl-art-tilt" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
-    <svg aria-hidden="true" viewBox="0 0 420 320" className="cl-art-float mx-auto w-full max-w-md">
-      <defs>
-        <linearGradient id="cl-metal" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#eeeeee"/><stop offset=".24" stopColor="#777"/><stop offset=".48" stopColor="#ddd"/><stop offset=".72" stopColor="#333"/><stop offset="1" stopColor="#aaa"/>
-        </linearGradient>
-        <radialGradient id="cl-halo"><stop stopColor="#303030"/><stop offset="1" stopColor="#050505"/></radialGradient>
-      </defs>
-      <ellipse cx="210" cy="160" rx="205" ry="155" fill="url(#cl-halo)"/>
-      <g stroke="#999" strokeWidth=".7">
-        {[24,16,8,0].map(offset => <g key={offset} transform={`translate(${offset} ${offset})`} fill={offset ? "#333" : "url(#cl-metal)"}>
-          <path d="M130 65 L155 90 L85 160 L155 230 L130 255 L35 160 Z"/>
-          <path d="M265 65 L240 90 L310 160 L240 230 L265 255 L360 160 Z"/>
-          <path d="M218 64 L245 73 L183 255 L156 246 Z"/>
-        </g>)}
-      </g>
-    </svg>
+    <div className="cl-stack cl-art-float" aria-hidden="true">
+        <div className="cl-stack-shadow"/>
+        <div className="cl-metal-panel cl-panel-bottom"/>
+        <div className="cl-metal-panel cl-panel-middle"/>
+        <div className="cl-metal-panel cl-panel-inner"/>
+        <div className="cl-metal-panel cl-panel-top"><CodeXml size={88} strokeWidth={1.5}/></div>
+      </div>
       </div>
     </div>
   );
