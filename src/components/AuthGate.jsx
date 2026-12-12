@@ -239,7 +239,7 @@ export default function AuthGate({ children }) {
     return (
       <div className="codlumi-dark cl-landing min-h-screen">
         <header className="cl-public-header mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-          <span className="flex items-center gap-3 text-xl font-bold tracking-tight"><CodeXml size={32}/> Codlumi AI</span>
+          <BrandWordmark />
           <nav aria-label="Public navigation" className="cl-public-nav flex items-center gap-8 text-sm"><a href="#assessments">Assessments</a><a href="#review">AI Review</a><a href="#interviews">Interviews</a></nav>
           <div className="cl-header-actions flex items-center gap-4"><button className="cl-login-link text-sm" onClick={() => changeMode("login")}>Sign In</button><button className="cl-button !rounded-full inline-flex" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={17}/></button></div>
         </header>
@@ -294,24 +294,15 @@ export default function AuthGate({ children }) {
         : "Sign in to continue your Codlumi AI journey.";
 
   return (
-    <div className="codlumi-dark grid min-h-screen items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:px-16">
-      {!isForgot && !isUpdatePassword && <div className="hidden lg:block"><MetalArtwork /><p className="text-center text-lg cl-muted">Where developers become engineers.</p></div>}
-      <div className={`mx-auto w-full max-w-sm ${isForgot || isUpdatePassword ? "lg:col-span-2" : ""}`}>
-        {!isUpdatePassword && <button type="button" className="mb-6 flex items-center gap-2 text-sm cl-muted" onClick={() => changeMode("landing")}><ArrowLeft size={16}/> Home</button>}
+    <div className="codlumi-dark cl-auth-layout grid min-h-screen items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:px-16">
+      {!isForgot && !isUpdatePassword && <div className="cl-auth-art hidden lg:block"><MetalArtwork /><p className="text-center text-lg cl-muted">Where developers become engineers.</p></div>}
+      <div className={`cl-auth-content mx-auto w-full max-w-sm ${isForgot || isUpdatePassword ? "lg:col-span-2" : ""}`}>
+        {!isUpdatePassword && <button type="button" className="cl-auth-home mb-6 flex items-center gap-2 text-sm cl-muted" onClick={() => changeMode("landing")}><ArrowLeft size={16}/> Home</button>}
         {/* LOGO */}
-        <div className="mb-8 flex items-center justify-center gap-3">
-          <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
-
-          <span className="text-2xl font-extrabold tracking-tight text-neutral-100">
-            Codlumi{" "}
-            <span className="text-neutral-200">
-              AI
-            </span>
-          </span>
-        </div>
+        <div className="cl-auth-brand"><BrandWordmark /></div>
 
         {/* AUTHENTICATION CARD */}
-        <div className="cl-surface p-6 sm:p-8">
+        <div className="cl-auth-card cl-surface p-6 sm:p-8">
           <h1 className="text-2xl font-bold text-neutral-100">
             {heading}
           </h1>
@@ -343,7 +334,7 @@ export default function AuthGate({ children }) {
           {/* AUTHENTICATION FORM */}
           <form
             onSubmit={handleSubmit}
-            className="mt-7 space-y-5"
+            className="cl-auth-form mt-7 space-y-5"
           >
             {/* FULL NAME */}
             {isSignup && (
@@ -516,7 +507,7 @@ export default function AuthGate({ children }) {
 
           {/* LOGIN / SIGN UP NAVIGATION */}
           {!isUpdatePassword && (
-            <div className="mt-7 text-center text-sm text-neutral-400">
+            <div className="cl-auth-switch mt-7 text-center text-sm text-neutral-400">
               {mode === "login" ? (
                 <>
                   Don't have an account?{" "}
@@ -562,7 +553,7 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* FOOTER */}
-        <p className="mt-6 text-center text-xs leading-5 text-neutral-400">
+        <p className="cl-auth-footer mt-6 text-center text-xs leading-5 text-neutral-400">
           Practice engineering assessments and interviews
           with AI-powered feedback.
         </p>
@@ -590,4 +581,8 @@ function MetalArtwork() {
       </div>
     </div>
   );
+}
+
+function BrandWordmark() {
+  return <span className="cl-brand flex items-center gap-2 font-semibold tracking-tight"><CodeXml aria-hidden="true" size={26}/> <span>Codlumi AI</span></span>;
 }
