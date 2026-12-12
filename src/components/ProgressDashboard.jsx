@@ -51,10 +51,10 @@ function formatDate(value) {
 function ScoreBar({ score, height = "h-2" }) {
   return (
     <div
-      className={`${height} overflow-hidden rounded-full bg-slate-100`}
+      className={`${height} overflow-hidden rounded-full bg-zinc-800`}
     >
       <div
-        className="h-full rounded-full bg-indigo-600 transition-all"
+        className="h-full rounded-full bg-violet-600 transition-all"
         style={{ width: `${safeScore(score)}%` }}
       />
     </div>
@@ -64,16 +64,16 @@ function ScoreBar({ score, height = "h-2" }) {
 // Reusable statistics card.
 function StatCard({ label, value, Icon }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="inline-flex rounded-xl bg-indigo-50 p-3">
-        <Icon size={22} className="text-indigo-600" />
+    <div className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-5 shadow-sm">
+      <div className="inline-flex rounded-xl bg-violet-950/60 p-3">
+        <Icon size={22} className="text-violet-300" />
       </div>
 
-      <p className="mt-4 text-2xl font-bold text-slate-900">
+      <p className="mt-4 text-2xl font-bold text-codlumi-text">
         {value}
       </p>
 
-      <p className="mt-2 text-sm text-slate-500">
+      <p className="mt-2 text-sm text-codlumi-muted">
         {label}
       </p>
     </div>
@@ -85,7 +85,7 @@ function FeedbackList({
   title,
   items,
   Icon,
-  color = "text-indigo-700",
+  color = "text-violet-300",
 }) {
   if (!Array.isArray(items) || items.length === 0) {
     return null;
@@ -100,7 +100,7 @@ function FeedbackList({
         {title}
       </h5>
 
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-codlumi-muted">
         {items.map((item, index) => (
           <li key={index}>{item}</li>
         ))}
@@ -119,14 +119,14 @@ function AssessmentResultCard({ attempt }) {
   const evaluation = attempt.evaluation;
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5">
+    <article className="rounded-xl border border-codlumi-border bg-codlumi-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="font-semibold text-slate-900">
+          <h4 className="font-semibold text-codlumi-text">
             {attempt.title || "Coding Assessment"}
           </h4>
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-codlumi-muted">
             {isAiEvaluation
               ? "Gemini AI Static Code Evaluation"
               : "Predefined Source-Pattern Checks"}
@@ -134,15 +134,15 @@ function AssessmentResultCard({ attempt }) {
         </div>
 
         <div className="text-right">
-          <p className="text-2xl font-bold text-indigo-600">
+          <p className="text-2xl font-bold text-violet-300">
             {safeScore(attempt.score)}%
           </p>
 
           <span
             className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
               attempt.completed
-                ? "bg-green-50 text-green-700"
-                : "bg-amber-50 text-amber-700"
+                ? "bg-green-950/60 text-green-300"
+                : "bg-amber-950/60 text-amber-300"
             }`}
           >
             {attempt.completed ? "Completed" : "Attempted"}
@@ -155,24 +155,24 @@ function AssessmentResultCard({ attempt }) {
       </div>
 
       {!isAiEvaluation && (
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-3 text-sm text-codlumi-muted">
           {attempt.passed ?? 0}/{attempt.total ?? 0} source
           checks passed
         </p>
       )}
 
-      <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+      <div className="mt-4 flex items-center gap-2 text-xs text-codlumi-muted">
         <CalendarDays size={14} />
         {formatDate(attempt.completedAt)}
       </div>
 
       {isAiEvaluation && evaluation && (
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-codlumi-border pt-4">
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
-            className="flex w-full items-center justify-between text-sm font-semibold text-indigo-700"
+            className="flex w-full items-center justify-between text-sm font-semibold text-violet-300"
           >
             View AI Evaluation Details
 
@@ -193,13 +193,13 @@ function AssessmentResultCard({ attempt }) {
                 ].map(([label, score]) => (
                   <div
                     key={label}
-                    className="rounded-xl bg-indigo-50 p-4 text-center"
+                    className="rounded-xl bg-violet-950/60 p-4 text-center"
                   >
-                    <p className="text-xl font-bold text-indigo-700">
+                    <p className="text-xl font-bold text-violet-300">
                       {safeScore(score)}%
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-codlumi-muted">
                       {label}
                     </p>
                   </div>
@@ -212,7 +212,7 @@ function AssessmentResultCard({ attempt }) {
                     Overall Feedback
                   </h5>
 
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-codlumi-muted">
                     {evaluation.summary}
                   </p>
                 </div>
@@ -222,14 +222,14 @@ function AssessmentResultCard({ attempt }) {
                 title="Strengths"
                 items={evaluation.strengths}
                 Icon={CheckCircle2}
-                color="text-green-700"
+                color="text-green-300"
               />
 
               <FeedbackList
                 title="Issues Found"
                 items={evaluation.issues}
                 Icon={AlertCircle}
-                color="text-red-700"
+                color="text-red-300"
               />
 
               <FeedbackList
@@ -258,26 +258,26 @@ function InterviewAttemptCard({ interview, index }) {
   const Icon = isResume ? FileUser : Code2;
 
   return (
-    <article className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <article className="overflow-hidden rounded-xl border border-codlumi-border bg-codlumi-surface">
       <div className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             <div
               className={`shrink-0 rounded-xl p-3 ${
                 isResume
-                  ? "bg-violet-50 text-violet-600"
-                  : "bg-indigo-50 text-indigo-600"
+                  ? "bg-violet-950/60 text-violet-300"
+                  : "bg-violet-950/60 text-violet-300"
               }`}
             >
               <Icon size={22} />
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-codlumi-muted">
                 Attempt {index + 1}
               </p>
 
-              <h4 className="mt-1 break-words font-semibold text-slate-900">
+              <h4 className="mt-1 break-words font-semibold text-codlumi-text">
                 {interview.assessmentTitle ||
                   "Software Engineering Interview"}
               </h4>
@@ -285,8 +285,8 @@ function InterviewAttemptCard({ interview, index }) {
               <span
                 className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
                   isResume
-                    ? "bg-violet-50 text-violet-700"
-                    : "bg-indigo-50 text-indigo-700"
+                    ? "bg-violet-950/60 text-violet-300"
+                    : "bg-violet-950/60 text-violet-300"
                 }`}
               >
                 {isResume
@@ -295,13 +295,13 @@ function InterviewAttemptCard({ interview, index }) {
               </span>
 
               {isResume && interview.targetRole && (
-                <p className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                <p className="mt-2 flex items-center gap-2 text-xs text-codlumi-muted">
                   <BriefcaseBusiness size={14} />
                   {interview.targetRole}
                 </p>
               )}
 
-              <p className="mt-2 text-xs capitalize text-slate-500">
+              <p className="mt-2 text-xs capitalize text-codlumi-muted">
                 Interview type:{" "}
                 {interview.interviewType || "technical"}
               </p>
@@ -309,11 +309,11 @@ function InterviewAttemptCard({ interview, index }) {
           </div>
 
           <div className="text-right">
-            <p className="text-2xl font-bold text-indigo-600">
+            <p className="text-2xl font-bold text-violet-300">
               {safeScore(interview.averageScore)}%
             </p>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-codlumi-muted">
               AI Average
             </p>
           </div>
@@ -323,7 +323,7 @@ function InterviewAttemptCard({ interview, index }) {
           <ScoreBar score={interview.averageScore} />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-codlumi-muted">
           <span className="flex items-center gap-2">
             <MessageSquare size={15} />
             {interview.questionsAnswered ?? answers.length}/
@@ -340,7 +340,7 @@ function InterviewAttemptCard({ interview, index }) {
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          className="mt-5 flex w-full items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-indigo-700"
+          className="mt-5 flex w-full items-center justify-between border-t border-codlumi-border pt-4 text-sm font-semibold text-violet-300"
         >
           {expanded
             ? "Hide Interview Report"
@@ -355,9 +355,9 @@ function InterviewAttemptCard({ interview, index }) {
       </div>
 
       {expanded && (
-        <div className="space-y-4 border-t border-slate-100 bg-slate-50 p-5">
+        <div className="space-y-4 border-t border-codlumi-border bg-codlumi-bg p-5">
           {answers.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-codlumi-muted">
               No question-level feedback was saved for this
               interview.
             </p>
@@ -365,19 +365,19 @@ function InterviewAttemptCard({ interview, index }) {
             answers.map((item, questionIndex) => (
               <div
                 key={questionIndex}
-                className="rounded-xl border border-slate-200 bg-white p-5"
+                className="rounded-xl border border-codlumi-border bg-codlumi-surface p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs font-semibold text-indigo-700">
+                  <p className="text-xs font-semibold text-violet-300">
                     Question {questionIndex + 1}
                   </p>
 
-                  <span className="font-bold text-indigo-700">
+                  <span className="font-bold text-violet-300">
                     {safeScore(item.score)}%
                   </span>
                 </div>
 
-                <h5 className="mt-3 text-sm font-semibold leading-6 text-slate-900">
+                <h5 className="mt-3 text-sm font-semibold leading-6 text-codlumi-text">
                   {item.question}
                 </h5>
 
@@ -387,11 +387,11 @@ function InterviewAttemptCard({ interview, index }) {
 
                 {item.answer && (
                   <div className="mt-4">
-                    <p className="text-xs font-semibold text-slate-700">
+                    <p className="text-xs font-semibold text-codlumi-text">
                       Your Answer
                     </p>
 
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-codlumi-muted">
                       {item.answer}
                     </p>
                   </div>
@@ -399,11 +399,11 @@ function InterviewAttemptCard({ interview, index }) {
 
                 {(item.feedback || item.guidance) && (
                   <div className="mt-4">
-                    <p className="text-xs font-semibold text-indigo-700">
+                    <p className="text-xs font-semibold text-violet-300">
                       Gemini Feedback
                     </p>
 
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-codlumi-muted">
                       {item.feedback || item.guidance}
                     </p>
                   </div>
@@ -413,7 +413,7 @@ function InterviewAttemptCard({ interview, index }) {
                   title="Strengths"
                   items={item.strengths}
                   Icon={CheckCircle2}
-                  color="text-green-700"
+                  color="text-green-300"
                 />
 
                 <FeedbackList
@@ -609,19 +609,19 @@ export default function ProgressDashboard() {
     return (
       <div
         role="status"
-        className="flex min-h-72 items-center justify-center rounded-2xl border border-slate-200 bg-white p-8"
+        className="flex min-h-72 items-center justify-center rounded-2xl border border-codlumi-border bg-codlumi-surface p-8"
       >
         <div className="text-center">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-indigo-600"
+            className="mx-auto animate-spin text-violet-300"
           />
 
-          <h3 className="mt-5 font-semibold text-slate-900">
+          <h3 className="mt-5 font-semibold text-codlumi-text">
             Loading your progress...
           </h3>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-codlumi-muted">
             Fetching your coding and interview results
             from Supabase.
           </p>
@@ -635,18 +635,18 @@ export default function ProgressDashboard() {
     return (
       <section
         role="alert"
-        className="rounded-2xl border border-red-200 bg-white p-8"
+        className="rounded-2xl border border-red-800/70 bg-codlumi-surface p-8"
       >
         <AlertCircle
           size={26}
-          className="text-red-600"
+          className="text-red-300"
         />
 
-        <h3 className="mt-4 text-lg font-semibold text-red-700">
+        <h3 className="mt-4 text-lg font-semibold text-red-300">
           Unable to load your progress
         </h3>
 
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-3 text-sm text-codlumi-muted">
           {cloudError}
         </p>
 
@@ -655,7 +655,7 @@ export default function ProgressDashboard() {
           onClick={() =>
             setRefreshCount((count) => count + 1)
           }
-          className="mt-5 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="mt-5 flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
         >
           <RefreshCw size={17} />
           Try Again
@@ -669,7 +669,7 @@ export default function ProgressDashboard() {
       {/* PAGE HEADING */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-indigo-600">
+          <p className="text-sm font-semibold text-violet-300">
             YOUR DEVELOPMENT JOURNEY
           </p>
 
@@ -678,24 +678,24 @@ export default function ProgressDashboard() {
             onClick={() =>
               setRefreshCount((count) => count + 1)
             }
-            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-2 rounded-lg border border-codlumi-border bg-codlumi-surface px-3 py-2 text-xs font-semibold text-codlumi-muted hover:bg-codlumi-bg"
           >
             <RefreshCw size={15} />
             Refresh
           </button>
         </div>
 
-        <h2 className="mt-2 text-3xl font-bold text-slate-900">
+        <h2 className="mt-2 text-3xl font-bold text-codlumi-text">
           Developer Readiness Report
         </h2>
 
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-3 text-sm leading-6 text-codlumi-muted">
           Track your coding assessments, assignment-based
           interviews, and resume-based interviews.
           Your results are loaded from your Supabase account.
         </p>
 
-        <p className="mt-4 flex items-center gap-2 text-xs font-medium text-green-700">
+        <p className="mt-4 flex items-center gap-2 text-xs font-medium text-green-300">
           <Cloud size={16} />
           Cloud progress connected
         </p>
@@ -729,24 +729,24 @@ export default function ProgressDashboard() {
       </div>
 
       {/* CODING ASSESSMENT PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Code2 className="text-indigo-600" />
+            <Code2 className="text-violet-300" />
 
             <h3 className="text-xl font-semibold">
               Coding Assessment Performance
             </h3>
           </div>
 
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-codlumi-muted">
             {attempts.length} recorded
           </span>
         </div>
 
         {attempts.length === 0 ? (
-          <div className="mt-6 rounded-xl bg-slate-50 p-5">
-            <p className="text-sm text-slate-600">
+          <div className="mt-6 rounded-xl bg-codlumi-bg p-5">
+            <p className="text-sm text-codlumi-muted">
               No cloud assessments recorded yet.
               Complete and submit an assessment to see
               your results here.
@@ -755,32 +755,32 @@ export default function ProgressDashboard() {
         ) : (
           <>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl bg-indigo-50 p-5">
+              <div className="rounded-xl bg-violet-950/60 p-5">
                 <Target
                   size={21}
-                  className="text-indigo-600"
+                  className="text-violet-300"
                 />
 
-                <p className="mt-3 text-sm text-indigo-800">
+                <p className="mt-3 text-sm text-violet-300">
                   Average Coding Score
                 </p>
 
-                <p className="mt-2 text-3xl font-bold text-indigo-700">
+                <p className="mt-2 text-3xl font-bold text-violet-300">
                   {averageCodingScore}%
                 </p>
               </div>
 
-              <div className="rounded-xl bg-green-50 p-5">
+              <div className="rounded-xl bg-green-950/60 p-5">
                 <CheckCircle2
                   size={21}
-                  className="text-green-600"
+                  className="text-green-300"
                 />
 
-                <p className="mt-3 text-sm text-green-800">
+                <p className="mt-3 text-sm text-green-300">
                   Completed Challenges
                 </p>
 
-                <p className="mt-2 text-3xl font-bold text-green-700">
+                <p className="mt-2 text-3xl font-bold text-green-300">
                   {completedAssessments}
                 </p>
               </div>
@@ -797,7 +797,7 @@ export default function ProgressDashboard() {
           </>
         )}
 
-        <p className="mt-5 text-xs leading-5 text-slate-500">
+        <p className="mt-5 text-xs leading-5 text-codlumi-muted">
           Coding scores are based on Gemini AI static
           evaluation or predefined source-pattern checks.
           These results do not represent actual code
@@ -806,64 +806,64 @@ export default function ProgressDashboard() {
       </section>
 
       {/* INTERVIEW PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Mic className="text-indigo-600" />
+            <Mic className="text-violet-300" />
 
             <h3 className="text-xl font-semibold">
               AI Interview Performance
             </h3>
           </div>
 
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-codlumi-muted">
             {completedInterviews} completed
           </span>
         </div>
 
         {/* INTERVIEW STATISTICS */}
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-indigo-50 p-5">
+          <div className="rounded-xl bg-violet-950/60 p-5">
             <History
               size={22}
-              className="text-indigo-600"
+              className="text-violet-300"
             />
 
-            <p className="mt-3 text-sm text-indigo-800">
+            <p className="mt-3 text-sm text-violet-300">
               Total Attempts
             </p>
 
-            <p className="mt-2 text-3xl font-bold text-indigo-700">
+            <p className="mt-2 text-3xl font-bold text-violet-300">
               {interviews.length}
             </p>
           </div>
 
-          <div className="rounded-xl bg-violet-50 p-5">
+          <div className="rounded-xl bg-violet-950/60 p-5">
             <FileUser
               size={22}
-              className="text-violet-600"
+              className="text-violet-300"
             />
 
-            <p className="mt-3 text-sm text-violet-800">
+            <p className="mt-3 text-sm text-violet-300">
               Resume Interviews
             </p>
 
-            <p className="mt-2 text-3xl font-bold text-violet-700">
+            <p className="mt-2 text-3xl font-bold text-violet-300">
               {resumeInterviews.length}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-50 p-5">
+          <div className="rounded-xl bg-codlumi-bg p-5">
             <BriefcaseBusiness
               size={22}
-              className="text-slate-600"
+              className="text-codlumi-muted"
             />
 
-            <p className="mt-3 text-sm text-slate-600">
+            <p className="mt-3 text-sm text-codlumi-muted">
               Assignment Interviews
             </p>
 
-            <p className="mt-2 text-3xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-codlumi-text">
               {assignmentInterviews.length}
             </p>
           </div>
@@ -874,7 +874,7 @@ export default function ProgressDashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <MessageSquare
               size={20}
-              className="text-indigo-600"
+              className="text-violet-300"
             />
 
             <h4 className="text-lg font-semibold">
@@ -908,8 +908,8 @@ export default function ProgressDashboard() {
                 }
                 className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
                   activeFilter === filter.value
-                    ? "bg-indigo-600 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "bg-violet-600 text-white"
+                    : "border border-codlumi-border bg-codlumi-surface text-codlumi-muted hover:bg-codlumi-bg"
                 }`}
               >
                 {filter.label}
@@ -919,8 +919,8 @@ export default function ProgressDashboard() {
 
           {/* INTERVIEW ATTEMPTS */}
           {filteredInterviews.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6">
-              <p className="text-sm text-slate-600">
+            <div className="mt-6 rounded-xl border border-dashed border-codlumi-border bg-codlumi-bg p-6">
+              <p className="text-sm text-codlumi-muted">
                 {interviews.length === 0
                   ? "No cloud interview attempts recorded yet. Finish an AI interview to see your report here."
                   : "No interviews found for this filter."}
@@ -944,7 +944,7 @@ export default function ProgressDashboard() {
           )}
         </div>
 
-        <p className="mt-6 text-xs leading-5 text-slate-500">
+        <p className="mt-6 text-xs leading-5 text-codlumi-muted">
           Interview scores are subjective Gemini AI estimates
           based on the answers provided. They are not verified
           measures of professional readiness, English fluency,
@@ -953,19 +953,19 @@ export default function ProgressDashboard() {
       </section>
 
       {/* NEXT STEP */}
-      <section className="rounded-2xl bg-indigo-50 p-6">
+      <section className="rounded-2xl bg-violet-950/60 p-6">
         <div className="flex items-center gap-2">
           <TrendingUp
             size={21}
-            className="text-indigo-700"
+            className="text-violet-300"
           />
 
-          <h3 className="font-semibold text-indigo-900">
+          <h3 className="font-semibold text-violet-300">
             Your Next Step
           </h3>
         </div>
 
-        <p className="mt-3 text-sm leading-6 text-indigo-800">
+        <p className="mt-3 text-sm leading-6 text-violet-300">
           Review your interview feedback, identify recurring
           weaknesses, and practice another assessment or
           resume-based interview. Compare your results over
@@ -975,7 +975,7 @@ export default function ProgressDashboard() {
       </section>
 
       {/* STORAGE INFORMATION */}
-      <p className="text-xs leading-5 text-slate-500">
+      <p className="text-xs leading-5 text-codlumi-muted">
         This report displays your Supabase cloud records only.
         Older browser-only results are not automatically imported
         or assigned to your account.
