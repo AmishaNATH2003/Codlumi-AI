@@ -1,8 +1,9 @@
+const { apiFetch } = require("./scripts/live-api-client.cjs");
 
 async function testInterviewFeedback() {
   try {
-    const response = await fetch(
-      "http://localhost:3004/api/interview",
+    const response = await apiFetch(
+      "/api/interview",
       {
         method: "POST",
         headers: {
@@ -28,11 +29,13 @@ async function testInterviewFeedback() {
     );
 
     const data = await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${data.error || "API request failed"}`);
 
     console.log("Status:", response.status);
     console.log("Response:", JSON.stringify(data, null, 2));
   } catch (error) {
     console.error("Request failed:", error.message);
+    process.exitCode = 1;
   }
 }
 

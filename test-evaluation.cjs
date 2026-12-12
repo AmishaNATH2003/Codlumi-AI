@@ -1,14 +1,11 @@
-
-const BASE_URL =
-  process.env.TEST_BASE_URL ||
-  "http://localhost:3001";
+const { apiFetch } = require("./scripts/live-api-client.cjs");
 
 async function sendEvaluation(label, payload) {
   console.log(`\n--- ${label} ---`);
 
   try {
-    const response = await fetch(
-      `${BASE_URL}/api/evaluate`,
+    const response = await apiFetch(
+      "/api/evaluate",
       {
         method: "POST",
         headers: {
@@ -199,6 +196,7 @@ const cosmeticEdit = await sendEvaluation(
   }
 );
 
+expectStatus("Comment-Only Generated Assignment", cosmeticEdit, 200);
 if (cosmeticEdit?.status === 200) {
   const correctness =
     cosmeticEdit.data.evaluation.correctness;
@@ -210,7 +208,7 @@ if (cosmeticEdit?.status === 200) {
 
   if (correctness > 20) {
     console.warn(
-      "WARNING: Cosmetic changes received too much credit."
+      "WARNING: Cosmetic changes received too much credit (subjective AI score)."
     );
   } else {
     console.log(

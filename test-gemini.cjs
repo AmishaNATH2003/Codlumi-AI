@@ -1,8 +1,9 @@
+const { apiFetch } = require("./scripts/live-api-client.cjs");
 
 async function testGemini() {
   try {
-    const response = await fetch(
-      "http://localhost:3003/api/coach",
+    const response = await apiFetch(
+      "/api/coach",
       {
         method: "POST",
         headers: {
@@ -33,12 +34,15 @@ public class UserService {
       }
     );
 
-    const data = await response.text();
+    const data = await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${data.error || "API request failed"}`);
 
     console.log("Status:", response.status);
+    if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("Missing coach reply");
     console.log("Response:", data);
   } catch (error) {
     console.error("Request failed:", error.message);
+    process.exitCode = 1;
   }
 }
 

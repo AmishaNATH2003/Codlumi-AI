@@ -7,7 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run test:security && npm run test:e2e",
+    "test:security": "node --test tests/security.test.mjs",
+    "test:e2e": "playwright test",
+    "test:live:assessment": "node test-assessment.cjs",
+    "test:live:coach": "node test-gemini.cjs",
+    "test:live:evaluation": "node test-evaluation.cjs",
+    "test:live:interview": "node test-interview.cjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
