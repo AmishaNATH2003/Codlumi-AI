@@ -245,7 +245,7 @@ export default function AuthGate({ children }) {
           <section className="grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
             <div>
               <p className="cl-muted mb-5 text-xs uppercase tracking-widest">Practical software engineering</p>
-              <h1 className="max-w-lg text-4xl font-medium tracking-tight sm:text-5xl">Where developers become engineers.</h1>
+              <h1 aria-label="Where developers become engineers." className="max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
               <p className="cl-muted mt-6 max-w-md leading-7">Debug real project code, practice multi-file assessments and explain your engineering decisions in AI interviews.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button className="cl-button" onClick={() => changeMode("signup")}>Get started</button>
