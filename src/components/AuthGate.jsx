@@ -236,13 +236,13 @@ export default function AuthGate({ children }) {
 
   if (mode === "landing") {
     return (
-      <div className="codlumi-dark min-h-screen">
+      <div className="codlumi-dark cl-landing min-h-screen">
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
           <span className="font-semibold tracking-tight">Codlumi AI</span>
           <button className="cl-button cl-button-secondary" onClick={() => changeMode("login")}>Sign In</button>
         </header>
         <main className="mx-auto max-w-6xl px-6">
-          <section className="grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
+          <section className="cl-hero grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
             <div>
               <p className="cl-muted mb-5 text-xs uppercase tracking-widest">Practical software engineering</p>
               <h1 aria-label="Where developers become engineers." className="max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
@@ -260,7 +260,7 @@ export default function AuthGate({ children }) {
               ["AI debugging coach", "Get contextual hints and static code feedback."],
               ["Interview practice", "Explain your implementation or practice from your resume."]
             ].map(([title, description]) => (
-              <article key={title} className="cl-surface p-6"><h2 className="font-medium">{title}</h2><p className="cl-muted mt-3 text-sm leading-6">{description}</p></article>
+              <article key={title} className="cl-surface cl-feature p-6"><h2 className="font-medium">{title}</h2><p className="cl-muted mt-3 text-sm leading-6">{description}</p></article>
             ))}
           </section>
         </main>
@@ -569,8 +569,15 @@ export default function AuthGate({ children }) {
 }
 
 function MetalArtwork() {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   return (
-    <svg aria-hidden="true" viewBox="0 0 420 320" className="mx-auto w-full max-w-md">
+    <div className="cl-art-stage" onPointerMove={(event) => {
+      if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      setTilt({ x: (0.5 - (event.clientY - rect.top) / rect.height) * 18, y: ((event.clientX - rect.left) / rect.width - 0.5) * 22 });
+    }} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
+      <div className="cl-art-tilt" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
+    <svg aria-hidden="true" viewBox="0 0 420 320" className="cl-art-float mx-auto w-full max-w-md">
       <defs>
         <linearGradient id="cl-metal" x1="0" y1="0" x2="1" y2="1">
           <stop stopColor="#eeeeee"/><stop offset=".24" stopColor="#777"/><stop offset=".48" stopColor="#ddd"/><stop offset=".72" stopColor="#333"/><stop offset="1" stopColor="#aaa"/>
@@ -586,5 +593,7 @@ function MetalArtwork() {
         </g>)}
       </g>
     </svg>
+      </div>
+    </div>
   );
 }
