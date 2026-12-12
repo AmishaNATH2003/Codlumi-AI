@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  CodeXml, Layers3, CalendarDays, ChartNoAxesColumnIncreasing, ArrowRight, Sparkles, CirclePlay,
+  CodeXml, Layers3, CalendarDays, ChartNoAxesColumnIncreasing, ArrowRight, CirclePlay,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -240,18 +240,18 @@ export default function AuthGate({ children }) {
       <div className="codlumi-dark cl-landing min-h-screen">
         <header className="cl-public-header mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <span className="flex items-center gap-3 text-xl font-bold tracking-tight"><CodeXml size={32}/> Codlumi AI</span>
-          <nav aria-label="Public navigation" className="cl-public-nav flex items-center gap-8 text-sm"><a href="#experience">Assessments</a><a href="#experience">AI Review</a><a href="#experience">Interviews</a></nav>
+          <nav aria-label="Public navigation" className="cl-public-nav flex items-center gap-8 text-sm"><a href="#assessments">Assessments</a><a href="#review">AI Review</a><a href="#interviews">Interviews</a></nav>
           <div className="cl-header-actions flex items-center gap-4"><button className="cl-login-link text-sm" onClick={() => changeMode("login")}>Sign In</button><button className="cl-button !rounded-full inline-flex" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={17}/></button></div>
         </header>
         <main className="mx-auto max-w-6xl px-6">
           <section className="cl-hero grid items-center gap-10 py-16">
             <div>
-              <p className="mb-7 inline-flex items-center gap-3 rounded-full border border-neutral-700 px-4 py-2 text-sm"><Sparkles size={16}/> Your AI Engineering Companion</p>
+              <p className="cl-eyebrow mb-7 inline-flex items-center gap-3 text-sm"><span aria-hidden="true" className="cl-eyebrow-dot"/> Your AI Engineering Companion</p>
               <h1 aria-label="Where developers become engineers." className="cl-hero-heading max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
-              <p className="cl-hero-description cl-muted mt-6 max-w-md leading-7">Build practical skills through real-world debugging, code reviews and technical interviews.</p>
+              <p className="cl-hero-description cl-muted mt-6 max-w-md leading-7">Work through real project code, find and fix bugs, and practice explaining your decisions in technical interviews.</p>
               <div className="cl-hero-actions mt-8 flex flex-wrap gap-3">
                 <button className="cl-button !rounded-full" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={18}/></button>
-                <a className="inline-flex items-center gap-3 px-4 text-sm font-medium" href="#experience">Explore Platform <CirclePlay size={23}/></a>
+                <a className="inline-flex items-center gap-3 px-4 text-sm font-medium" href="#experience">Explore Platform <CirclePlay size={19}/></a>
               </div>
             </div>
             <MetalArtwork />
@@ -260,6 +260,11 @@ export default function AuthGate({ children }) {
             {[[CodeXml,"Real-world Challenges"],[Layers3,"AI Code Reviews"],[CalendarDays,"Mock Interviews"],[ChartNoAxesColumnIncreasing,"Track Your Progress"]].map(([Icon,label]) => (
               <div key={label} className="cl-feature flex items-center justify-center gap-3 px-3 text-sm md:border-r md:border-neutral-700 md:last:border-0"><Icon size={25}/><span>{label}</span></div>
             ))}
+          </section>
+          <section className="cl-product-details" aria-label="How Codlumi works">
+            <div id="assessments"><span className="cl-detail-index">01 / Practice</span><h2>Work with real project code.</h2><p>Explore multi-file Java, SQL and React challenges in a dedicated editor. Start with an existing assessment or generate a new one.</p></div>
+            <div id="review"><span className="cl-detail-index">02 / Review</span><h2>Understand what to improve.</h2><p>Ask the debugging coach for hints and get AI feedback on your solution, requirements and code quality. Reviews are static, not executed tests.</p></div>
+            <div id="interviews"><span className="cl-detail-index">03 / Explain</span><h2>Practice your engineering decisions.</h2><p>Use a completed assessment or your resume to practice adaptive interview questions and review your feedback.</p></div>
           </section>
         </main>
         <footer className="mx-auto max-w-6xl border-t border-neutral-800 px-6 py-6 text-xs cl-muted">Codlumi AI · Built for engineers.</footer>
