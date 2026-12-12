@@ -1,8 +1,9 @@
+const { apiFetch } = require("./scripts/live-api-client.cjs");
 
 async function testAssessment() {
   try {
-    const response = await fetch(
-      "http://localhost:3003/api/generate-assessment",
+    const response = await apiFetch(
+      "/api/generate-assessment",
       {
         method: "POST",
         headers: {
@@ -16,6 +17,7 @@ async function testAssessment() {
     );
 
     const data = await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${data.error || "API request failed"}`);
 
     console.log("Status:", response.status);
 
@@ -25,6 +27,7 @@ async function testAssessment() {
     }
 
     const assessment = data.assessment;
+    if (!assessment?.title || !assessment.files || !Object.keys(assessment.files).length) throw new Error("Invalid assessment response");
 
     console.log("Title:", assessment.title);
     console.log("Description:", assessment.description);
@@ -35,6 +38,7 @@ async function testAssessment() {
     console.log("Instructions:", assessment.instructions);
   } catch (error) {
     console.error("Request failed:", error.message);
+    process.exitCode = 1;
   }
 }
 
