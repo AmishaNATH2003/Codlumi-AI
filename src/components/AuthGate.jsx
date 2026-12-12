@@ -18,7 +18,7 @@ import { setStorageUserId } from "../utils/userStorage";
 export default function AuthGate({ children }) {
   const [session, setSession] = useState(null);
   const [initializing, setInitializing] = useState(true);
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState("landing");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -213,8 +213,8 @@ export default function AuthGate({ children }) {
   // INITIAL LOADING SCREEN
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3 text-indigo-600">
+      <div className="flex min-h-screen items-center justify-center codlumi-dark">
+        <div className="flex items-center gap-3 text-neutral-200">
           <Loader2
             className="animate-spin"
             size={24}
@@ -232,6 +232,41 @@ export default function AuthGate({ children }) {
   // The profile dropdown handles Logout.
   if (session && mode !== "update-password") {
     return <>{children}</>;
+  }
+
+  if (mode === "landing") {
+    return (
+      <div className="codlumi-dark min-h-screen">
+        <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+          <span className="font-semibold tracking-tight">Codlumi AI</span>
+          <button className="cl-button cl-button-secondary" onClick={() => changeMode("login")}>Sign In</button>
+        </header>
+        <main className="mx-auto max-w-6xl px-6">
+          <section className="grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
+            <div>
+              <p className="cl-muted mb-5 text-xs uppercase tracking-widest">Practical software engineering</p>
+              <h1 className="max-w-lg text-4xl font-medium tracking-tight sm:text-5xl">Where developers become engineers.</h1>
+              <p className="cl-muted mt-6 max-w-md leading-7">Debug real project code, practice multi-file assessments and explain your engineering decisions in AI interviews.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button className="cl-button" onClick={() => changeMode("signup")}>Get started</button>
+                <a className="cl-button cl-button-secondary" href="#experience">Explore the experience</a>
+              </div>
+            </div>
+            <MetalArtwork />
+          </section>
+          <section id="experience" className="grid gap-4 border-t border-neutral-800 py-12 md:grid-cols-3">
+            {[
+              ["Engineering assessments", "Investigate Java, SQL and React projects."],
+              ["AI debugging coach", "Get contextual hints and static code feedback."],
+              ["Interview practice", "Explain your implementation or practice from your resume."]
+            ].map(([title, description]) => (
+              <article key={title} className="cl-surface p-6"><h2 className="font-medium">{title}</h2><p className="cl-muted mt-3 text-sm leading-6">{description}</p></article>
+            ))}
+          </section>
+        </main>
+        <footer className="mx-auto max-w-6xl border-t border-neutral-800 px-6 py-6 text-xs cl-muted">Codlumi AI · Built for engineers.</footer>
+      </div>
+    );
   }
 
   const isSignup = mode === "signup";
@@ -256,13 +291,15 @@ export default function AuthGate({ children }) {
         : "Sign in to continue your Codlumi AI journey.";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="codlumi-dark grid min-h-screen items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:px-16">
+      {!isForgot && !isUpdatePassword && <div className="hidden lg:block"><MetalArtwork /><p className="text-center text-lg cl-muted">Where developers become engineers.</p></div>}
+      <div className={`mx-auto w-full max-w-sm ${isForgot || isUpdatePassword ? "lg:col-span-2" : ""}`}>
+        {!isUpdatePassword && <button type="button" className="mb-6 flex items-center gap-2 text-sm cl-muted" onClick={() => changeMode("landing")}><ArrowLeft size={16}/> Home</button>}
         {/* LOGO */}
         <div className="mb-8 flex items-center justify-center gap-3">
           <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
 
-          <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <span className="text-2xl font-extrabold tracking-tight text-neutral-100">
             Codlumi{" "}
             <span className="text-indigo-600">
               AI
@@ -271,12 +308,12 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* AUTHENTICATION CARD */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-          <h1 className="text-2xl font-bold text-slate-900">
+        <div className="cl-surface p-6 sm:p-8">
+          <h1 className="text-2xl font-bold text-neutral-100">
             {heading}
           </h1>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-neutral-400">
             {description}
           </p>
 
@@ -284,7 +321,7 @@ export default function AuthGate({ children }) {
           {error && (
             <div
               role="alert"
-              className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+              className="mt-5 rounded-xl bg-red-950 p-4 text-sm text-red-200"
             >
               {error}
             </div>
@@ -294,7 +331,7 @@ export default function AuthGate({ children }) {
           {message && (
             <div
               role="status"
-              className="mt-5 rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-700"
+              className="mt-5 rounded-xl bg-green-950 p-4 text-sm leading-6 text-green-200"
             >
               {message}
             </div>
@@ -310,15 +347,15 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-neutral-200"
                 >
                   Full name
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-lg border border-neutral-700 bg-neutral-950 px-4 focus-within:border-neutral-400">
                   <UserRound
                     size={19}
-                    className="text-slate-400"
+                    className="text-neutral-500"
                   />
 
                   <input
@@ -343,15 +380,15 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-neutral-200"
                 >
                   Email address
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-lg border border-neutral-700 bg-neutral-950 px-4 focus-within:border-neutral-400">
                   <Mail
                     size={19}
-                    className="text-slate-400"
+                    className="text-neutral-500"
                   />
 
                   <input
@@ -375,17 +412,17 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-neutral-200"
                 >
                   {isUpdatePassword
                     ? "New password"
                     : "Password"}
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-lg border border-neutral-700 bg-neutral-950 px-4 focus-within:border-neutral-400">
                   <LockKeyhole
                     size={19}
-                    className="text-slate-400"
+                    className="text-neutral-500"
                   />
 
                   <input
@@ -426,7 +463,7 @@ export default function AuthGate({ children }) {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="text-slate-500"
+                    className="text-neutral-400"
                   >
                     {showPassword ? (
                       <EyeOff size={19} />
@@ -455,7 +492,7 @@ export default function AuthGate({ children }) {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="cl-button w-full"
             >
               {loading && (
                 <Loader2
@@ -476,7 +513,7 @@ export default function AuthGate({ children }) {
 
           {/* LOGIN / SIGN UP NAVIGATION */}
           {!isUpdatePassword && (
-            <div className="mt-7 text-center text-sm text-slate-600">
+            <div className="mt-7 text-center text-sm text-neutral-400">
               {mode === "login" ? (
                 <>
                   Don't have an account?{" "}
@@ -522,11 +559,32 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* FOOTER */}
-        <p className="mt-6 text-center text-xs leading-5 text-slate-500">
+        <p className="mt-6 text-center text-xs leading-5 text-neutral-400">
           Practice engineering assessments and interviews
           with AI-powered feedback.
         </p>
       </div>
     </div>
+  );
+}
+
+function MetalArtwork() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 420 320" className="mx-auto w-full max-w-md">
+      <defs>
+        <linearGradient id="cl-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#eeeeee"/><stop offset=".24" stopColor="#777"/><stop offset=".48" stopColor="#ddd"/><stop offset=".72" stopColor="#333"/><stop offset="1" stopColor="#aaa"/>
+        </linearGradient>
+        <radialGradient id="cl-halo"><stop stopColor="#303030"/><stop offset="1" stopColor="#050505"/></radialGradient>
+      </defs>
+      <ellipse cx="210" cy="160" rx="205" ry="155" fill="url(#cl-halo)"/>
+      <g stroke="#999" strokeWidth=".7">
+        {[24,16,8,0].map(offset => <g key={offset} transform={`translate(${offset} ${offset})`} fill={offset ? "#333" : "url(#cl-metal)"}>
+          <path d="M130 65 L155 90 L85 160 L155 230 L130 255 L35 160 Z"/>
+          <path d="M265 65 L240 90 L310 160 L240 230 L265 255 L360 160 Z"/>
+          <path d="M218 64 L245 73 L183 255 L156 246 Z"/>
+        </g>)}
+      </g>
+    </svg>
   );
 }
