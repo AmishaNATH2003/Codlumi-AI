@@ -234,3 +234,20 @@ body {
 @media (min-width:1024px) { .cl-auth-layout { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } }
 @media (max-width:1023px) { .cl-auth-layout { grid-template-columns: minmax(0,1fr); padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { .cl-auth-art .cl-art-float { animation: none !important; } }
+
+/* Unified authentication canvas with restrained interactive emphasis. */
+.cl-auth-layout { position: relative; isolation: isolate; background: radial-gradient(ellipse at 28% 43%, #242424 0%, #101010 38%, #080808 78%); }
+.cl-auth-layout::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 45% 45%,black,transparent 85%); }
+.cl-auth-layout .cl-auth-art { background: transparent; border: 0; border-radius: 0; }
+.cl-auth-layout .cl-auth-art::before { display: none; }
+.cl-auth-layout .cl-auth-content { position: relative; isolation: isolate; }
+.cl-auth-layout .cl-auth-content::before { content: ""; position: absolute; inset: -24px; z-index: -1; pointer-events: none; border-radius: 24px; border: 1px solid transparent; background: radial-gradient(ellipse at 50% 35%,#ffffff09,transparent 80%); opacity: 0; transition: opacity .35s ease, border-color .35s ease; }
+.cl-auth-layout .cl-auth-content:focus-within::before { opacity: 1; border-color: #ffffff20; }
+@media (hover:hover) and (pointer:fine) {
+  .cl-auth-layout .cl-auth-content:hover::before { opacity: 1; border-color: #ffffff20; }
+}
+.cl-auth-layout .cl-auth-form input { background: transparent; }
+.cl-auth-layout .cl-auth-form label + div { transition: border-color .2s ease, box-shadow .2s ease; }
+.cl-auth-layout .cl-auth-form label + div:focus-within { border-color: #aaa; box-shadow: 0 0 0 3px #ffffff12; }
+@media (max-width:1023px) { .cl-auth-layout { background: radial-gradient(ellipse at 50% 30%,#191919,#080808 80%); } .cl-auth-layout .cl-auth-content::before { inset: -10px; } }
+@media (prefers-reduced-motion:reduce) { .cl-auth-layout .cl-auth-content::before, .cl-auth-layout .cl-auth-form label + div { transition: none; } }
