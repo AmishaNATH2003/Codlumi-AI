@@ -238,25 +238,25 @@ export default function AuthGate({ children }) {
   if (mode === "landing") {
     return (
       <div className="codlumi-dark cl-landing min-h-screen">
-        <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+        <header className="cl-public-header mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <span className="flex items-center gap-3 text-xl font-bold tracking-tight"><CodeXml size={32}/> Codlumi AI</span>
-          <nav aria-label="Public navigation" className="hidden items-center gap-8 text-sm md:flex"><a href="#experience">Assessments</a><a href="#experience">AI Review</a><a href="#experience">Interviews</a></nav>
-          <div className="flex items-center gap-4"><button className="text-sm" onClick={() => changeMode("login")}>Sign In</button><button className="cl-button !rounded-full hidden sm:inline-flex" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={17}/></button></div>
+          <nav aria-label="Public navigation" className="cl-public-nav flex items-center gap-8 text-sm"><a href="#experience">Assessments</a><a href="#experience">AI Review</a><a href="#experience">Interviews</a></nav>
+          <div className="cl-header-actions flex items-center gap-4"><button className="cl-login-link text-sm" onClick={() => changeMode("login")}>Sign In</button><button className="cl-button !rounded-full inline-flex" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={17}/></button></div>
         </header>
         <main className="mx-auto max-w-6xl px-6">
-          <section className="cl-hero grid min-h-[65vh] items-center gap-10 py-16 md:grid-cols-2">
+          <section className="cl-hero grid items-center gap-10 py-16">
             <div>
               <p className="mb-7 inline-flex items-center gap-3 rounded-full border border-neutral-700 px-4 py-2 text-sm"><Sparkles size={16}/> Your AI Engineering Companion</p>
-              <h1 aria-label="Where developers become engineers." className="max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
-              <p className="cl-muted mt-6 max-w-md leading-7">Build practical skills through real-world debugging, code reviews and technical interviews.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <h1 aria-label="Where developers become engineers." className="cl-hero-heading max-w-lg text-4xl font-extrabold tracking-tight [font-variant-caps:small-caps] sm:text-5xl">Where Developers Become Engineers.</h1>
+              <p className="cl-hero-description cl-muted mt-6 max-w-md leading-7">Build practical skills through real-world debugging, code reviews and technical interviews.</p>
+              <div className="cl-hero-actions mt-8 flex flex-wrap gap-3">
                 <button className="cl-button !rounded-full" onClick={() => changeMode("signup")}>Get Started <ArrowRight size={18}/></button>
                 <a className="inline-flex items-center gap-3 px-4 text-sm font-medium" href="#experience">Explore Platform <CirclePlay size={23}/></a>
               </div>
             </div>
             <MetalArtwork />
           </section>
-          <section id="experience" className="grid grid-cols-2 gap-y-6 border-t border-neutral-800 py-8 md:grid-cols-4">
+          <section id="experience" className="cl-feature-strip grid grid-cols-2 gap-y-6 border-t border-neutral-800 py-8 md:grid-cols-4">
             {[[CodeXml,"Real-world Challenges"],[Layers3,"AI Code Reviews"],[CalendarDays,"Mock Interviews"],[ChartNoAxesColumnIncreasing,"Track Your Progress"]].map(([Icon,label]) => (
               <div key={label} className="cl-feature flex items-center justify-center gap-3 px-3 text-sm md:border-r md:border-neutral-700 md:last:border-0"><Icon size={25}/><span>{label}</span></div>
             ))}
@@ -299,7 +299,7 @@ export default function AuthGate({ children }) {
 
           <span className="text-2xl font-extrabold tracking-tight text-neutral-100">
             Codlumi{" "}
-            <span className="text-indigo-600">
+            <span className="text-neutral-200">
               AI
             </span>
           </span>
@@ -480,7 +480,7 @@ export default function AuthGate({ children }) {
                 onClick={() =>
                   changeMode("forgot")
                 }
-                className="text-sm font-semibold text-indigo-600 hover:underline"
+                className="text-sm font-semibold text-neutral-200 hover:underline"
               >
                 Forgot password?
               </button>
@@ -521,7 +521,7 @@ export default function AuthGate({ children }) {
                     onClick={() =>
                       changeMode("signup")
                     }
-                    className="font-semibold text-indigo-600 hover:underline"
+                    className="font-semibold text-neutral-200 hover:underline"
                   >
                     Sign Up
                   </button>
@@ -535,7 +535,7 @@ export default function AuthGate({ children }) {
                     onClick={() =>
                       changeMode("login")
                     }
-                    className="font-semibold text-indigo-600 hover:underline"
+                    className="font-semibold text-neutral-200 hover:underline"
                   >
                     Sign In
                   </button>
@@ -546,7 +546,7 @@ export default function AuthGate({ children }) {
                   onClick={() =>
                     changeMode("login")
                   }
-                  className="inline-flex items-center gap-2 font-semibold text-indigo-600"
+                  className="inline-flex items-center gap-2 font-semibold text-neutral-200"
                 >
                   <ArrowLeft size={16} />
                   Back to Login
