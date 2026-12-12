@@ -256,11 +256,16 @@ export default function AuthGate({ children }) {
         : "Sign in to continue your Codlumi AI journey.";
 
   return (
-    <div className="codlumi-dark codlumi-auth grid min-h-screen items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:px-16">
-      <section className="mx-auto w-full max-w-xl space-y-6 text-left">
+    <div className="codlumi-dark codlumi-auth grid min-h-screen items-center gap-10 px-5 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:px-16">
+      <section className="mx-auto w-full max-w-2xl space-y-6 text-left">
         <p className="text-xs font-semibold tracking-widest text-codlumi-accent">THE ENGINEERING PRACTICE LAB</p>
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Practice the work <span className="text-violet-300">real engineers do.</span></h2>
+        <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">Practice the work <span className="text-violet-300">real engineers do.</span></h2>
         <p className="max-w-lg text-base leading-7 text-codlumi-muted">Debug multi-file projects, learn with an AI coach and explain your decisions in technical interviews.</p>
+        <div className="codlumi-terminal overflow-hidden rounded-2xl border border-violet-800/50" aria-label="Illustrative coding workspace preview">
+          <div className="flex items-center gap-2 border-b border-codlumi-border px-4 py-3 text-xs text-codlumi-muted"><span className="h-2 w-2 rounded-full bg-red-400"/><span className="h-2 w-2 rounded-full bg-amber-400"/><span className="h-2 w-2 rounded-full bg-green-400"/><span className="ml-2">workspace / Calculator.java</span></div>
+          <pre className="overflow-x-auto p-5 text-xs leading-7 text-violet-300 sm:text-sm">{"// Find the bug. Explain the fix.\n"}<span className="text-codlumi-accent">{"int total(int price, int quantity) {"}</span>{"\n  return price + quantity;\n}"}</pre>
+          <div className="border-t border-codlumi-border px-5 py-3 text-xs text-codlumi-muted"><span className="text-codlumi-accent">AI coach</span> · What should happen when quantity increases?</div>
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {["Debug projects", "AI feedback", "Interview practice"].map((label) => (
             <div key={label} className="rounded-xl border border-codlumi-border bg-codlumi-surface p-4 text-sm font-medium">{label}</div>
@@ -281,7 +286,7 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* AUTHENTICATION CARD */}
-        <div className="rounded-3xl border border-codlumi-border bg-codlumi-surface p-7 shadow-sm sm:p-9">
+        <div className="codlumi-glass rounded-3xl border border-codlumi-border p-7 sm:p-9">
           <h1 className="text-2xl font-bold text-codlumi-text">
             {heading}
           </h1>
