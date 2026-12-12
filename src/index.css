@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* Codlumi dark design foundation. Existing screens retain their light styles
-   until migrated individually to avoid unreadable mixed-theme controls. */
+/* Shared Codlumi dark design tokens. */
 @theme {
   --color-codlumi-bg: #09090b;
   --color-codlumi-surface: #18181b;
@@ -25,7 +24,28 @@
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #09090b;
+  color: #fafafa;
+}
+ 
+:root { color-scheme: dark; }
+.codlumi-hero {
+  background: radial-gradient(ellipse at 95% 0%, #31205b 0%, transparent 60%), linear-gradient(135deg, #171322, #111116);
+}
+.codlumi-auth {
+  background: radial-gradient(ellipse at 15% 20%, #23153e 0%, transparent 45%), #09090b;
+}
+.codlumi-dark input, .codlumi-dark textarea, .codlumi-dark select {
+  color: #fafafa;
+}
+.codlumi-dark input::placeholder, .codlumi-dark textarea::placeholder { color: #a1a1aa; }
+.codlumi-dark select, .codlumi-dark option { background-color: #18181b; }
+.codlumi-dark button:not(:disabled) { cursor: pointer; }
+.codlumi-dark button:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .codlumi-dark *, .codlumi-dark *::before, .codlumi-dark *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
