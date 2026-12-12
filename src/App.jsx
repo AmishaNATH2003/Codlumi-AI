@@ -331,9 +331,9 @@ export default function App() {
 
         {/* SIDEBAR */}
         <aside
-          className={`fixed inset-y-0 left-0 z-30 w-64
+          className={`fixed inset-y-0 left-0 z-30 w-60 codlumi-sidebar
             transform border-r border-codlumi-border bg-codlumi-surface
-            transition-transform md:static md:translate-x-0
+            transition-transform md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0
             ${
               sidebarOpen
                 ? "translate-x-0"
@@ -341,7 +341,7 @@ export default function App() {
             }`}
         >
           {/* LOGO */}
-          <div className="flex items-center justify-between border-b border-codlumi-border px-6 py-7">
+          <div className="flex items-center justify-between border-b border-codlumi-border px-5 py-5">
             <div className="flex items-center gap-2">
               <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
 
@@ -364,7 +364,8 @@ export default function App() {
           </div>
 
           {/* NAVIGATION */}
-          <nav className="space-y-2 px-4 py-6">
+          <nav className="space-y-1 px-3 py-5">
+            <p className="px-3 pb-3 text-[10px] font-semibold tracking-widest text-codlumi-muted">WORKSPACE</p>
             {navigation.map(({ label, icon: Icon }) => (
               <button
                 type="button"
@@ -375,8 +376,8 @@ export default function App() {
                     ? "page"
                     : undefined
                 }
-                className={`flex w-full items-center gap-3 rounded-xl
-                  px-4 py-3 text-left text-sm font-medium transition
+                className={`flex w-full items-center gap-3 rounded-lg
+                  px-3 py-2.5 text-left text-sm font-medium transition
                   ${
                     activePage === label
                       ? "bg-violet-950/60 text-violet-300"
@@ -390,7 +391,7 @@ export default function App() {
           </nav>
 
           {/* SIDEBAR INFORMATION */}
-          <div className="mx-4 mt-8 rounded-2xl bg-violet-950/60 p-4">
+          <div className="mx-3 mt-8 rounded-xl border border-violet-800/40 bg-violet-950/30 p-4">
             <Sparkles
               className="text-violet-300"
               size={22}
@@ -410,7 +411,7 @@ export default function App() {
         {/* MAIN CONTENT */}
         <main className="min-w-0 flex-1">
           {/* HEADER */}
-          <header className="flex items-center justify-between border-b border-codlumi-border bg-codlumi-surface px-5 py-5 md:px-10">
+          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-codlumi-border bg-codlumi-bg/95 px-5 py-3 md:px-7">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -436,7 +437,7 @@ export default function App() {
           </header>
 
           {/* PAGE CONTENT */}
-          <div className="mx-auto max-w-7xl p-5 md:p-10">
+          <div className={`mx-auto p-4 md:p-7 ${activePage === "Assessments" && selectedAssessment ? "max-w-[1800px]" : "max-w-7xl"}`}>
             {activePage === "Assessments" &&
             selectedAssessment ? (
               <AssessmentWorkspace
@@ -451,12 +452,13 @@ export default function App() {
               activePage === "Assessments" ? (
               <>
                 {/* HERO */}
-                <div className="codlumi-hero rounded-3xl border border-violet-800/50 p-7 text-white md:p-10">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="codlumi-hero rounded-3xl border border-violet-800/50 p-6 text-white md:p-8">
                   <p className="text-sm font-medium text-indigo-300">
                     CODLUMI / ENGINEERING LAB
                   </p>
 
-                  <h2 className="mt-4 max-w-2xl text-3xl font-bold md:text-4xl">
+                  <h2 className="mt-3 max-w-2xl text-2xl font-bold tracking-tight md:text-3xl">
                     Learn to solve problems like a real
                     software engineer.
                   </h2>
@@ -470,11 +472,21 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => choosePage("Assessments")}
-                    className="mt-7 flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 text-sm font-semibold hover:bg-violet-400"
+                    className="mt-5 flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 text-sm font-semibold hover:bg-violet-400"
                   >
                     Explore assessments
                     <ArrowRight size={17} />
                   </button>
+                </div>
+
+                <section className="codlumi-panel flex flex-col justify-between rounded-2xl border border-codlumi-border p-5">
+                  <div>
+                    <p className="text-xs font-semibold tracking-widest text-codlumi-accent">NEXT STEP</p>
+                    <h3 className="mt-3 text-lg font-semibold">Think like an engineer.</h3>
+                    <p className="mt-2 text-sm leading-6 text-codlumi-muted">Practice explaining your decisions with an AI technical interview.</p>
+                  </div>
+                  <button type="button" onClick={() => choosePage("Interview Practice")} className="mt-5 flex items-center gap-2 text-sm font-semibold text-violet-300"><Mic size={17} /> Open interview lab <ArrowRight size={15} /></button>
+                </section>
                 </div>
 
                 {/* DASHBOARD STATISTICS */}
@@ -527,7 +539,7 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
                       {[
                         [
                           "Available Challenges",
@@ -547,14 +559,14 @@ export default function App() {
                       ].map(([label, value, Icon]) => (
                         <div
                           key={label}
-                          className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6"
+                          className="codlumi-panel rounded-xl border border-codlumi-border p-4"
                         >
                           <Icon
                             className="text-violet-300"
                             size={22}
                           />
 
-                          <p className="mt-4 text-2xl font-bold">
+                          <p className="mt-3 text-3xl font-bold tabular-nums">
                             {value}
                           </p>
 
@@ -616,12 +628,12 @@ export default function App() {
                 )}
 
                 {/* AI ASSESSMENT GENERATOR */}
-                <div className="mt-8">
+                <div className="mt-6">
                   <GenerateAssessment onStart={openAssessment} />
                 </div>
 
                 {/* ASSESSMENTS HEADING */}
-                <div className="mb-5 mt-10">
+                <div className="mb-4 mt-7">
                   <h3 className="text-xl font-bold">
                     {activePage === "Dashboard"
                       ? "Recommended assessments"
@@ -634,11 +646,11 @@ export default function App() {
                 </div>
 
                 {/* PREDEFINED ASSESSMENTS */}
-                <div className="grid gap-5 lg:grid-cols-3">
+                <div className="grid gap-3 lg:grid-cols-3">
                   {assessments.map((item) => (
                     <article
                       key={item.id}
-                      className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6 shadow-sm"
+                      className="codlumi-panel codlumi-challenge rounded-xl border border-codlumi-border p-5"
                     >
                       <span className="rounded-full bg-violet-950/60 px-3 py-1 text-xs font-semibold text-violet-300">
                         {item.difficulty}
@@ -664,7 +676,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => openAssessment(item)}
-                        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+                        className="mt-5 flex w-full items-center justify-between gap-2 rounded-lg border border-codlumi-border px-3 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-950/60"
                       >
                         View challenge
                         <ArrowRight size={16} />
