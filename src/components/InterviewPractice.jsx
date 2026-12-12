@@ -648,7 +648,7 @@ export default function InterviewPractice({
     <div className="space-y-6">
       {/* PAGE HEADER */}
       <div>
-        <p className="flex items-center gap-2 text-sm font-semibold text-indigo-600">
+        <p className="flex items-center gap-2 text-sm font-semibold text-violet-300">
           <Sparkles size={17} />
           GEMINI AI INTERVIEW PRACTICE
         </p>
@@ -657,7 +657,7 @@ export default function InterviewPractice({
           Practice real-world interviews
         </h2>
 
-        <p className="mt-3 text-slate-600">
+        <p className="mt-3 text-codlumi-muted">
           Practice interviews based on your coding assignments
           or resume. Answer using your voice or keyboard.
         </p>
@@ -673,9 +673,9 @@ export default function InterviewPractice({
               setChosenContext(null);
               setError("");
             }}
-            className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-indigo-400 hover:shadow-md"
+            className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6 text-left shadow-sm transition hover:border-indigo-400 hover:shadow-md"
           >
-            <div className="mb-5 inline-flex rounded-xl bg-indigo-50 p-3 text-indigo-600">
+            <div className="mb-5 inline-flex rounded-xl bg-violet-950/60 p-3 text-violet-300">
               <Code2 size={26} />
             </div>
 
@@ -683,12 +683,12 @@ export default function InterviewPractice({
               Assignment-Based Interview
             </h3>
 
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-codlumi-muted">
               Explain your code, debugging decisions,
               testing approach and technical solutions.
             </p>
 
-            <p className="mt-5 font-semibold text-indigo-700">
+            <p className="mt-5 font-semibold text-violet-300">
               Select an assignment →
             </p>
           </button>
@@ -700,9 +700,9 @@ export default function InterviewPractice({
               setChosenContext(null);
               setError("");
             }}
-            className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-violet-400 hover:shadow-md"
+            className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6 text-left shadow-sm transition hover:border-violet-400 hover:shadow-md"
           >
-            <div className="mb-5 inline-flex rounded-xl bg-violet-50 p-3 text-violet-600">
+            <div className="mb-5 inline-flex rounded-xl bg-violet-950/60 p-3 text-violet-300">
               <FileUser size={26} />
             </div>
 
@@ -710,12 +710,12 @@ export default function InterviewPractice({
               Resume-Based Interview
             </h3>
 
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-codlumi-muted">
               Upload your resume and practice role-specific
               technical, HR, or mixed interviews.
             </p>
 
-            <p className="mt-5 font-semibold text-violet-700">
+            <p className="mt-5 font-semibold text-violet-300">
               Upload resume →
             </p>
           </button>
@@ -724,12 +724,12 @@ export default function InterviewPractice({
 
       {/* ASSIGNMENT-BASED INTERVIEW */}
       {!currentQuestion && mode === "assignment" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
           <button
             type="button"
             onClick={returnToModes}
             disabled={loading}
-            className="mb-5 flex items-center gap-2 text-sm text-indigo-700 disabled:opacity-50"
+            className="mb-5 flex items-center gap-2 text-sm text-violet-300 disabled:opacity-50"
           >
             <ArrowLeft size={16} />
             Change interview mode
@@ -739,15 +739,15 @@ export default function InterviewPractice({
             Assignment-Based Interview
           </h3>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-codlumi-muted">
             Select a saved project to practice explaining
             your implementation to an AI interviewer.
           </p>
 
           {assessment &&
             chosenContext === assessment && (
-              <div className="mt-5 rounded-xl bg-indigo-50 p-4">
-                <p className="text-sm font-medium text-indigo-700">
+              <div className="mt-5 rounded-xl bg-violet-950/60 p-4">
+                <p className="text-sm font-medium text-violet-300">
                   Current project: {assessment.title}
                 </p>
               </div>
@@ -769,7 +769,7 @@ export default function InterviewPractice({
                 onChange={(event) =>
                   chooseSavedAssignment(event.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+                className="w-full rounded-xl border border-codlumi-border bg-codlumi-surface px-4 py-3 text-sm"
               >
                 <option value="">
                   Choose a saved assignment
@@ -788,7 +788,7 @@ export default function InterviewPractice({
           )}
 
           {!chosenContext && (
-            <p className="mt-4 text-sm text-amber-700">
+            <p className="mt-4 text-sm text-amber-300">
               {savedAssignments.length
                 ? "Select an assignment to begin."
                 : "No saved assignments found. Complete an assessment first."}
@@ -796,16 +796,16 @@ export default function InterviewPractice({
           )}
 
           {chosenContext && (
-            <div className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-5">
-              <h4 className="font-semibold text-indigo-900">
+            <div className="mt-6 rounded-xl border border-violet-800/70 bg-violet-950/60 p-5">
+              <h4 className="font-semibold text-violet-300">
                 Ready for your interview
               </h4>
 
-              <p className="mt-2 text-sm text-indigo-700">
+              <p className="mt-2 text-sm text-violet-300">
                 {chosenContext.title}
               </p>
 
-              <p className="mt-1 text-sm text-indigo-700">
+              <p className="mt-1 text-sm text-violet-300">
                 Up to {MAX_QUESTIONS} adaptive questions
               </p>
 
@@ -813,7 +813,7 @@ export default function InterviewPractice({
                 type="button"
                 onClick={startInterview}
                 disabled={loading}
-                className="mt-5 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+                className="mt-5 flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -837,19 +837,19 @@ export default function InterviewPractice({
 
       {/* RESUME-BASED INTERVIEW */}
       {!currentQuestion && mode === "resume" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
           <button
             type="button"
             onClick={returnToModes}
             disabled={loading || parsingResume}
-            className="mb-5 flex items-center gap-2 text-sm text-indigo-700 disabled:opacity-50"
+            className="mb-5 flex items-center gap-2 text-sm text-violet-300 disabled:opacity-50"
           >
             <ArrowLeft size={16} />
             Change interview mode
           </button>
 
           <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl bg-violet-50 p-3 text-violet-600">
+            <div className="rounded-xl bg-violet-950/60 p-3 text-violet-300">
               <FileUser size={26} />
             </div>
 
@@ -858,7 +858,7 @@ export default function InterviewPractice({
                 Resume-Based AI Interview
               </h3>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-codlumi-muted">
                 Personalized with Gemini AI
               </p>
             </div>
@@ -874,17 +874,17 @@ export default function InterviewPractice({
                 Upload your resume
               </label>
 
-              <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+              <div className="rounded-xl border-2 border-dashed border-codlumi-border bg-codlumi-bg p-6 text-center">
                 <Upload
                   size={28}
-                  className="mx-auto text-indigo-600"
+                  className="mx-auto text-violet-300"
                 />
 
                 <p className="mt-3 text-sm font-medium">
                   Select a PDF or DOCX resume
                 </p>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-codlumi-muted">
                   Maximum 5 MB. Text-based files only.
                 </p>
 
@@ -894,12 +894,12 @@ export default function InterviewPractice({
                   accept=".pdf,.docx"
                   onChange={handleResumeUpload}
                   disabled={parsingResume || loading}
-                  className="mt-4 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-4 file:py-2 file:font-semibold file:text-indigo-700"
+                  className="mt-4 block w-full text-sm text-codlumi-muted file:mr-3 file:rounded-lg file:border-0 file:bg-violet-950/60 file:px-4 file:py-2 file:font-semibold file:text-violet-300"
                 />
               </div>
 
               {parsingResume && (
-                <p className="mt-3 flex items-center gap-2 text-sm text-indigo-700">
+                <p className="mt-3 flex items-center gap-2 text-sm text-violet-300">
                   <Loader2
                     size={16}
                     className="animate-spin"
@@ -909,7 +909,7 @@ export default function InterviewPractice({
               )}
 
               {resumeFileName && !parsingResume && (
-                <p className="mt-3 flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                <p className="mt-3 flex items-center gap-2 rounded-lg bg-green-950/60 p-3 text-sm text-green-300">
                   <CheckCircle2 size={18} />
                   Resume extracted: {resumeFileName}
                 </p>
@@ -928,7 +928,7 @@ export default function InterviewPractice({
               <div className="relative">
                 <BriefcaseBusiness
                   size={18}
-                  className="absolute left-3 top-3 text-slate-400"
+                  className="absolute left-3 top-3 text-codlumi-muted"
                 />
 
                 <select
@@ -938,7 +938,7 @@ export default function InterviewPractice({
                     setSelectedRole(event.target.value);
                     setChosenContext(null);
                   }}
-                  className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm"
+                  className="w-full appearance-none rounded-xl border border-codlumi-border bg-codlumi-surface py-3 pl-10 pr-4 text-sm"
                 >
                   {JOB_ROLES.map((role) => (
                     <option key={role} value={role}>
@@ -958,7 +958,7 @@ export default function InterviewPractice({
                     setChosenContext(null);
                   }}
                   placeholder="Enter your target job role"
-                  className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
+                  className="mt-3 w-full rounded-xl border border-codlumi-border px-4 py-3 text-sm outline-none focus:border-indigo-500"
                 />
               )}
             </div>
@@ -975,8 +975,8 @@ export default function InterviewPractice({
                     key={option.value}
                     className={`cursor-pointer rounded-xl border p-4 ${
                       interviewType === option.value
-                        ? "border-indigo-500 bg-indigo-50"
-                        : "border-slate-200 bg-white"
+                        ? "border-indigo-500 bg-violet-950/60"
+                        : "border-codlumi-border bg-codlumi-surface"
                     }`}
                   >
                     <input
@@ -995,7 +995,7 @@ export default function InterviewPractice({
                       {option.label}
                     </span>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-codlumi-muted">
                       {option.description}
                     </p>
                   </label>
@@ -1004,14 +1004,14 @@ export default function InterviewPractice({
             </fieldset>
 
             {/* PRIVACY NOTICE */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-codlumi-border bg-codlumi-bg p-4">
               <div className="flex items-start gap-3">
                 <FileText
                   size={20}
-                  className="shrink-0 text-slate-500"
+                  className="shrink-0 text-codlumi-muted"
                 />
 
-                <p className="text-xs leading-5 text-slate-600">
+                <p className="text-xs leading-5 text-codlumi-muted">
                   Your resume is parsed in this browser.
                   Starting an interview sends its extracted
                   text to the Codlumi AI API and Google Gemini
@@ -1036,7 +1036,7 @@ export default function InterviewPractice({
                   !resumeText.trim() ||
                   !targetRole.trim()
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
               >
                 <Sparkles size={18} />
                 Prepare Resume Interview
@@ -1045,20 +1045,20 @@ export default function InterviewPractice({
 
             {/* START RESUME INTERVIEW */}
             {chosenContext?.mode === "resume" && (
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5">
-                <h4 className="font-semibold text-indigo-900">
+              <div className="rounded-xl border border-violet-800/70 bg-violet-950/60 p-5">
+                <h4 className="font-semibold text-violet-300">
                   Ready for your interview
                 </h4>
 
-                <p className="mt-2 text-sm text-indigo-700">
+                <p className="mt-2 text-sm text-violet-300">
                   Role: {targetRole}
                 </p>
 
-                <p className="mt-1 text-sm text-indigo-700">
+                <p className="mt-1 text-sm text-violet-300">
                   Type: {interviewType.toUpperCase()}
                 </p>
 
-                <p className="mt-1 text-sm text-indigo-700">
+                <p className="mt-1 text-sm text-violet-300">
                   Up to {MAX_QUESTIONS} AI questions
                 </p>
 
@@ -1066,7 +1066,7 @@ export default function InterviewPractice({
                   type="button"
                   onClick={startInterview}
                   disabled={loading}
-                  className="mt-5 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+                  className="mt-5 flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -1091,19 +1091,19 @@ export default function InterviewPractice({
 
       {/* CURRENT INTERVIEW QUESTION */}
       {currentQuestion && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-indigo-600">
+            <span className="text-sm font-semibold text-violet-300">
               Question {questionIndex + 1} of {MAX_QUESTIONS}
             </span>
 
             <MessageSquare
               size={20}
-              className="text-indigo-600"
+              className="text-violet-300"
             />
           </div>
 
-          <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <p className="mt-3 text-xs font-medium uppercase tracking-wide text-codlumi-muted">
             {mode === "resume"
               ? `${interviewType} resume interview`
               : "Assignment-based interview"}
@@ -1121,7 +1121,7 @@ export default function InterviewPractice({
             }
             placeholder="Speak or type your explanation here..."
             disabled={feedback !== null || loading}
-            className="mt-6 min-h-40 w-full rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
+            className="mt-6 min-h-40 w-full rounded-xl border border-codlumi-border p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-codlumi-bg"
           />
 
           {/* MICROPHONE AND SUBMIT */}
@@ -1138,7 +1138,7 @@ export default function InterviewPractice({
                 className={`flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 ${
                   listening
                     ? "bg-red-500"
-                    : "bg-indigo-600"
+                    : "bg-violet-600"
                 }`}
               >
                 {listening ? (
@@ -1160,7 +1160,7 @@ export default function InterviewPractice({
                   listening ||
                   !answer.trim()
                 }
-                className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-3 text-sm font-semibold text-indigo-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl border border-violet-800/70 bg-violet-950/60 px-5 py-3 text-sm font-semibold text-violet-300 disabled:opacity-50"
               >
                 {loading ? (
                   <Loader2
@@ -1180,11 +1180,11 @@ export default function InterviewPractice({
 
           {/* AI FEEDBACK */}
           {feedback && (
-            <div className="mt-6 rounded-xl bg-indigo-50 p-5">
+            <div className="mt-6 rounded-xl bg-violet-950/60 p-5">
               <div className="flex items-center gap-2">
                 <CheckCircle2
                   size={20}
-                  className="text-indigo-600"
+                  className="text-violet-300"
                 />
 
                 <h4 className="font-semibold">
@@ -1192,26 +1192,26 @@ export default function InterviewPractice({
                 </h4>
               </div>
 
-              <p className="mt-4 text-3xl font-bold text-indigo-700">
+              <p className="mt-4 text-3xl font-bold text-violet-300">
                 {feedback.score}%
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-codlumi-muted">
                 AI-estimated answer score
               </p>
 
-              <p className="mt-4 text-sm leading-6 text-slate-700">
+              <p className="mt-4 text-sm leading-6 text-codlumi-text">
                 {feedback.feedback}
               </p>
 
               {/* STRENGTHS */}
               {feedback.strengths.length > 0 && (
                 <div className="mt-5">
-                  <h5 className="font-semibold text-green-700">
+                  <h5 className="font-semibold text-green-300">
                     Strengths
                   </h5>
 
-                  <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-slate-700">
+                  <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-codlumi-text">
                     {feedback.strengths.map(
                       (item, index) => (
                         <li key={index}>{item}</li>
@@ -1224,11 +1224,11 @@ export default function InterviewPractice({
               {/* IMPROVEMENTS */}
               {feedback.improvements.length > 0 && (
                 <div className="mt-5">
-                  <h5 className="font-semibold text-indigo-700">
+                  <h5 className="font-semibold text-violet-300">
                     Areas to Improve
                   </h5>
 
-                  <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-slate-700">
+                  <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-codlumi-text">
                     {feedback.improvements.map(
                       (item, index) => (
                         <li key={index}>{item}</li>
@@ -1244,18 +1244,18 @@ export default function InterviewPractice({
                   <button
                     type="button"
                     onClick={nextQuestion}
-                    className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white"
+                    className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white"
                   >
                     Next AI Question
                   </button>
                 ) : (
                   <div className="space-y-3">
-                    <p className="font-medium text-green-700">
+                    <p className="font-medium text-green-300">
                       Interview completed!
                     </p>
 
                     {saved && (
-                      <p className="text-sm text-green-700">
+                      <p className="text-sm text-green-300">
                         Your interview result was saved.
                         View it under My Progress.
                       </p>
@@ -1264,7 +1264,7 @@ export default function InterviewPractice({
                     <button
                       type="button"
                       onClick={restart}
-                      className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white"
+                      className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white"
                     >
                       <RotateCcw size={17} />
                       New Interview
@@ -1284,8 +1284,8 @@ export default function InterviewPractice({
           aria-live="polite"
           className={`rounded-xl border p-4 text-sm ${
             notice.includes("successfully")
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-amber-200 bg-amber-50 text-amber-800"
+              ? "border-green-800/70 bg-green-950/60 text-green-300"
+              : "border-amber-800/70 bg-amber-950/60 text-amber-300"
           }`}
         >
           {notice}
@@ -1296,7 +1296,7 @@ export default function InterviewPractice({
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="flex items-center gap-2 rounded-xl border border-red-800/70 bg-red-950/60 p-4 text-sm text-red-300"
         >
           <AlertCircle size={18} />
           {error}
@@ -1305,16 +1305,16 @@ export default function InterviewPractice({
 
       {/* INTERVIEW SUMMARY */}
       {history.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="rounded-2xl border border-codlumi-border bg-codlumi-surface p-6">
           <h3 className="font-semibold">
             Interview Summary
           </h3>
 
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-sm text-codlumi-muted">
             Questions answered: {history.length}/{MAX_QUESTIONS}
           </p>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-codlumi-muted">
             Average AI answer score: {averageScore}%
           </p>
 
@@ -1322,9 +1322,9 @@ export default function InterviewPractice({
             {history.map((item, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-slate-100 p-4"
+                className="rounded-xl border border-codlumi-border p-4"
               >
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-codlumi-muted">
                   Question {index + 1}
                 </p>
 
@@ -1332,7 +1332,7 @@ export default function InterviewPractice({
                   {item.question}
                 </p>
 
-                <p className="mt-2 text-sm font-semibold text-indigo-700">
+                <p className="mt-2 text-sm font-semibold text-violet-300">
                   AI Score: {item.score}%
                 </p>
               </div>
@@ -1340,14 +1340,14 @@ export default function InterviewPractice({
           </div>
 
           {finished && saved && (
-            <p className="mt-4 text-sm font-medium text-green-700">
+            <p className="mt-4 text-sm font-medium text-green-300">
               Interview results saved successfully.
               Open My Progress to view your report.
             </p>
           )}
 
           {finished && !saved && (
-            <p className="mt-4 text-sm text-red-600">
+            <p className="mt-4 text-sm text-red-300">
               Your interview finished, but its results
               could not be saved.
             </p>

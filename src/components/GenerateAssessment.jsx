@@ -85,18 +85,18 @@ export default function GenerateAssessment({ onStart }) {
   };
 
   return (
-    <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-violet-800/70 bg-codlumi-surface p-6 shadow-sm">
       <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-indigo-600 p-3 text-white">
+        <div className="rounded-xl bg-violet-600 p-3 text-white">
           <Sparkles size={22} />
         </div>
 
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-codlumi-text">
             AI Assessment Generator
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-codlumi-muted">
             Generate realistic debugging projects using Gemini AI.
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function GenerateAssessment({ onStart }) {
               setAssessment(null);
               setError("");
             }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
+            className="w-full rounded-xl border border-codlumi-border bg-codlumi-surface p-3"
           >
             <option value="java">Java</option>
             <option value="sql">SQL</option>
@@ -145,7 +145,7 @@ export default function GenerateAssessment({ onStart }) {
               setAssessment(null);
               setError("");
             }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
+            className="w-full rounded-xl border border-codlumi-border bg-codlumi-surface p-3"
           >
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>
@@ -158,7 +158,7 @@ export default function GenerateAssessment({ onStart }) {
         type="button"
         onClick={generateAssessment}
         disabled={loading}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
       >
         {loading ? (
           <>
@@ -176,7 +176,7 @@ export default function GenerateAssessment({ onStart }) {
       {error && (
         <p
           role="alert"
-          className="mt-4 flex items-center gap-2 text-sm text-red-600"
+          className="mt-4 flex items-center gap-2 text-sm text-red-300"
         >
           <AlertCircle size={17} />
           {error}
@@ -184,35 +184,35 @@ export default function GenerateAssessment({ onStart }) {
       )}
 
       {assessment && (
-        <div className="mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
-          <div className="flex items-center gap-2 text-sm font-medium text-indigo-700">
+        <div className="mt-6 rounded-2xl border border-violet-800/70 bg-violet-950/60 p-5">
+          <div className="flex items-center gap-2 text-sm font-medium text-violet-300">
             <CheckCircle2 size={18} />
             Assessment generated successfully
           </div>
 
-          <h3 className="mt-4 text-xl font-bold text-slate-900">
+          <h3 className="mt-4 text-xl font-bold text-codlumi-text">
             {assessment.title}
           </h3>
 
-          <p className="mt-3 text-sm leading-6 text-slate-600">
+          <p className="mt-3 text-sm leading-6 text-codlumi-muted">
             {assessment.description}
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-lg bg-white px-3 py-1 text-xs font-medium uppercase text-indigo-700">
+            <span className="rounded-lg bg-codlumi-surface px-3 py-1 text-xs font-medium uppercase text-violet-300">
               {assessment.technology || technology}
             </span>
 
-            <span className="rounded-lg bg-white px-3 py-1 text-xs font-medium capitalize text-indigo-700">
+            <span className="rounded-lg bg-codlumi-surface px-3 py-1 text-xs font-medium capitalize text-violet-300">
               {assessment.difficulty || difficulty}
             </span>
           </div>
 
           <div className="mt-5">
             <div className="mb-3 flex items-center gap-2">
-              <FileCode2 size={17} className="text-indigo-600" />
+              <FileCode2 size={17} className="text-violet-300" />
 
-              <h4 className="font-semibold text-slate-900">
+              <h4 className="font-semibold text-codlumi-text">
                 Project Files
               </h4>
             </div>
@@ -221,9 +221,9 @@ export default function GenerateAssessment({ onStart }) {
               {Object.keys(assessment.files).map((filename) => (
                 <div
                   key={filename}
-                  className="flex items-center gap-2 rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm text-slate-700"
+                  className="flex items-center gap-2 rounded-lg border border-violet-800/70 bg-codlumi-surface px-3 py-2 text-sm text-codlumi-text"
                 >
-                  <Code2 size={15} className="text-indigo-600" />
+                  <Code2 size={15} className="text-violet-300" />
                   <span className="break-all">{filename}</span>
                 </div>
               ))}
@@ -233,11 +233,11 @@ export default function GenerateAssessment({ onStart }) {
           {Array.isArray(assessment.instructions) &&
             assessment.instructions.length > 0 && (
               <div className="mt-5">
-                <h4 className="font-semibold text-slate-900">
+                <h4 className="font-semibold text-codlumi-text">
                   Your Task
                 </h4>
 
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-codlumi-muted">
                   {assessment.instructions.map((instruction, index) => (
                     <li key={index}>{instruction}</li>
                   ))}
@@ -249,7 +249,7 @@ export default function GenerateAssessment({ onStart }) {
             type="button"
             onClick={startAssessment}
             disabled={typeof onStart !== "function"}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
           >
             <Code2 size={18} />
             Start Assessment
@@ -258,7 +258,7 @@ export default function GenerateAssessment({ onStart }) {
         </div>
       )}
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-codlumi-muted">
         AI-generated projects may contain mistakes.
         AI code review is available, but compilation and
         automated runtime tests are not yet supported.

@@ -76,17 +76,17 @@ export default function DebuggingCoach({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="flex items-center gap-3 border-b border-slate-100 bg-indigo-50 p-5">
-        <div className="rounded-xl bg-indigo-600 p-2 text-white">
+    <section className="overflow-hidden rounded-2xl border border-codlumi-border bg-codlumi-surface">
+      <div className="flex items-center gap-3 border-b border-codlumi-border bg-violet-950/60 p-5">
+        <div className="rounded-xl bg-violet-600 p-2 text-white">
           <Bot size={20} />
         </div>
 
         <div>
-          <h3 className="font-semibold text-slate-900">
+          <h3 className="font-semibold text-codlumi-text">
             Codlumi AI Debugging Coach
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-codlumi-muted">
             Powered by Codlumi AI
           </p>
         </div>
@@ -105,8 +105,8 @@ export default function DebuggingCoach({
             <div
               className={`max-w-[90%] whitespace-pre-wrap rounded-2xl p-4 text-sm leading-6 ${
                 message.role === "user"
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-100 text-slate-700"
+                  ? "bg-violet-600 text-white"
+                  : "bg-zinc-800 text-codlumi-text"
               }`}
             >
               {message.text}
@@ -115,7 +115,7 @@ export default function DebuggingCoach({
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-sm text-indigo-600">
+          <div className="flex items-center gap-2 text-sm text-violet-300">
             <Loader2 size={17} className="animate-spin" />
             Codlumi AI is analyzing your code...
           </div>
@@ -123,12 +123,12 @@ export default function DebuggingCoach({
       </div>
 
       {error && (
-        <p role="alert" className="px-5 text-sm text-red-600">
+        <p role="alert" className="px-5 text-sm text-red-300">
           {error}
         </p>
       )}
 
-      <div className="border-t border-slate-100 p-4">
+      <div className="border-t border-codlumi-border p-4">
         <div className="mb-4 flex flex-wrap gap-2">
           {suggestions.map((suggestion) => (
             <button
@@ -136,7 +136,7 @@ export default function DebuggingCoach({
               type="button"
               disabled={loading}
               onClick={() => sendMessage(suggestion)}
-              className="flex items-center gap-1 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+              className="flex items-center gap-1 rounded-lg border border-violet-800/70 bg-violet-950/60 px-3 py-2 text-xs font-medium text-violet-300 hover:bg-violet-950/60 disabled:opacity-50"
             >
               <Sparkles size={13} />
               {suggestion}
@@ -156,13 +156,13 @@ export default function DebuggingCoach({
             onChange={(event) => setInput(event.target.value)}
             placeholder="Ask Codlumi AI about your code..."
             aria-label="Ask the debugging coach"
-            className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
+            className="min-w-0 flex-1 rounded-xl border border-codlumi-border px-4 py-3 text-sm outline-none focus:border-indigo-500"
           />
 
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="rounded-xl bg-indigo-600 px-4 py-3 text-white disabled:opacity-50"
+            className="rounded-xl bg-violet-600 px-4 py-3 text-white disabled:opacity-50"
             aria-label="Send message"
           >
             <Send size={18} />

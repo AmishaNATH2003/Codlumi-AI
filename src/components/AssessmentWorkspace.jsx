@@ -89,14 +89,14 @@ function safeScore(value) {
 function FeedbackItems({ items }) {
   if (!Array.isArray(items) || items.length === 0) {
     return (
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-sm text-codlumi-muted">
         No additional feedback.
       </p>
     );
   }
 
   return (
-    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-codlumi-muted">
       {items.map((item, index) => (
         <li key={index}>{item}</li>
       ))}
@@ -553,13 +553,13 @@ export default function AssessmentWorkspace({
 
   if (!challenge) {
     return (
-      <section className="rounded-xl bg-white p-6">
+      <section className="rounded-xl bg-codlumi-surface p-6">
         <p>This challenge is not available.</p>
 
         <button
           type="button"
           onClick={onBack}
-          className="mt-4 text-indigo-600"
+          className="mt-4 text-violet-300"
         >
           Back to assessments
         </button>
@@ -572,7 +572,7 @@ export default function AssessmentWorkspace({
       <button
         type="button"
         onClick={onBack}
-        className="flex items-center gap-2 text-sm text-indigo-600"
+        className="flex items-center gap-2 text-sm text-violet-300"
       >
         <ArrowLeft size={16} />
         Back to assessments
@@ -580,7 +580,7 @@ export default function AssessmentWorkspace({
 
       <div>
         {isGenerated && (
-          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-indigo-600">
+          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-violet-300">
             <Sparkles size={16} />
             Gemini AI Generated Assessment
           </div>
@@ -590,15 +590,15 @@ export default function AssessmentWorkspace({
           {assessment.title}
         </h2>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-codlumi-muted">
           {challenge.description}
         </p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <section className="rounded-xl border border-codlumi-border bg-codlumi-surface p-5">
         <h3 className="font-semibold">Your task</h3>
 
-        <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-slate-600">
+        <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-codlumi-muted">
           {(challenge.instructions || []).map(
             (step, index) => (
               <li key={index}>{step}</li>
@@ -607,9 +607,9 @@ export default function AssessmentWorkspace({
         </ul>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-        <aside className="rounded-xl border border-slate-200 bg-white p-4">
-          <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">
+      <div className="codlumi-ide grid min-w-0 gap-0 overflow-hidden rounded-xl border border-codlumi-border lg:grid-cols-[180px_minmax(0,1fr)] 2xl:grid-cols-[180px_minmax(0,1fr)_320px]">
+        <aside className="min-w-0 border-b border-codlumi-border bg-codlumi-surface p-3 lg:border-b-0 lg:border-r">
+          <h3 className="mb-4 text-xs font-bold uppercase text-codlumi-muted">
             Project Explorer
           </h3>
 
@@ -620,8 +620,8 @@ export default function AssessmentWorkspace({
               onClick={() => setActiveFile(filename)}
               className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs ${
                 activeFile === filename
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "hover:bg-slate-100"
+                  ? "bg-violet-950/60 text-violet-300"
+                  : "hover:bg-zinc-800"
               }`}
             >
               <FileCode2
@@ -635,8 +635,8 @@ export default function AssessmentWorkspace({
           ))}
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <div className="min-w-0 overflow-hidden bg-codlumi-surface">
+          <div className="flex items-center justify-between border-b border-codlumi-border px-4 py-3">
             <span className="truncate text-sm font-semibold">
               {activeFile}
             </span>
@@ -645,7 +645,7 @@ export default function AssessmentWorkspace({
               type="button"
               onClick={resetFiles}
               disabled={saving || evaluating}
-              className="flex shrink-0 items-center gap-2 text-xs text-slate-500 disabled:opacity-50"
+              className="flex shrink-0 items-center gap-2 text-xs text-codlumi-muted disabled:opacity-50"
             >
               <RotateCcw size={14} />
               Reset
@@ -654,7 +654,7 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="390px"
+            height="480px"
             language={languageFor(activeFile)}
             theme="vs-dark"
             path={`${assessment.id}/${activeFile}`}
@@ -664,6 +664,7 @@ export default function AssessmentWorkspace({
             }
             options={{
               minimap: { enabled: false },
+              padding: { top: 16 },
               fontSize: 14,
               automaticLayout: true,
               wordWrap: "on",
@@ -672,8 +673,7 @@ export default function AssessmentWorkspace({
             }}
           />
         </div>
-      </div>
-
+        <div className="min-w-0 border-t border-codlumi-border p-3 lg:col-span-2 2xl:col-span-1 2xl:border-l 2xl:border-t-0">
       <DebuggingCoach
         key={assessment.id}
         assessmentId={assessment.id}
@@ -684,15 +684,16 @@ export default function AssessmentWorkspace({
           ...(challenge.instructions || []),
         ].join("\n")}
       />
-
-      <div className="flex flex-wrap items-center gap-3">
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-codlumi-border bg-codlumi-surface p-3">
         {!isGenerated && (
           <>
             <button
               type="button"
               onClick={runChecks}
               disabled={saving || evaluating}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
             >
               <Play size={16} />
               Check Solution
@@ -703,7 +704,7 @@ export default function AssessmentWorkspace({
               onClick={() =>
                 setShowHint((previous) => !previous)
               }
-              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm"
+              className="flex items-center gap-2 rounded-lg border border-codlumi-border bg-codlumi-surface px-5 py-3 text-sm"
             >
               <Lightbulb size={16} />
               {showHint ? "Hide Hints" : "Get Hints"}
@@ -737,7 +738,7 @@ export default function AssessmentWorkspace({
       {evaluationError && (
         <p
           role="alert"
-          className="flex items-center gap-2 text-sm text-red-600"
+          className="flex items-center gap-2 text-sm text-red-300"
         >
           <AlertCircle size={17} />
           {evaluationError}
@@ -745,17 +746,17 @@ export default function AssessmentWorkspace({
       )}
 
       {evaluation && (
-        <section className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-violet-800/70 bg-codlumi-surface p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <ClipboardCheck
               size={24}
-              className="text-violet-600"
+              className="text-violet-300"
             />
             <div>
               <h3 className="text-xl font-bold">
                 AI Code Evaluation Report
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-codlumi-muted">
                 Static analysis by Gemini AI
               </p>
             </div>
@@ -769,12 +770,12 @@ export default function AssessmentWorkspace({
             ].map(([label, score]) => (
               <div
                 key={label}
-                className="rounded-xl bg-violet-50 p-5 text-center"
+                className="rounded-xl bg-violet-950/60 p-5 text-center"
               >
-                <p className="text-3xl font-bold text-violet-700">
+                <p className="text-3xl font-bold text-violet-300">
                   {safeScore(score)}%
                 </p>
-                <p className="mt-2 text-xs font-medium text-slate-600">
+                <p className="mt-2 text-xs font-medium text-codlumi-muted">
                   {label}
                 </p>
               </div>
@@ -785,13 +786,13 @@ export default function AssessmentWorkspace({
             <h4 className="font-semibold">
               Overall Feedback
             </h4>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-codlumi-muted">
               {evaluation.summary}
             </p>
           </div>
 
           <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-green-700">
+            <h4 className="flex items-center gap-2 font-semibold text-green-300">
               <CheckCircle2 size={18} />
               Strengths
             </h4>
@@ -799,7 +800,7 @@ export default function AssessmentWorkspace({
           </div>
 
           <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-red-700">
+            <h4 className="flex items-center gap-2 font-semibold text-red-300">
               <XCircle size={18} />
               Issues Found
             </h4>
@@ -807,25 +808,25 @@ export default function AssessmentWorkspace({
           </div>
 
           <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-indigo-700">
+            <h4 className="flex items-center gap-2 font-semibold text-violet-300">
               <Lightbulb size={18} />
               Suggested Improvements
             </h4>
             <FeedbackItems items={evaluation.improvements} />
           </div>
 
-          <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
+          <p className="mt-6 border-t border-codlumi-border pt-4 text-xs text-codlumi-muted">
             Scores are based on static AI review.
             Predefined challenges also use source-pattern
             checks. Candidate code was not compiled or executed.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-codlumi-border pt-5">
             <button
               type="button"
               onClick={submitAssessment}
               disabled={submitted || evaluating || saving}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white disabled:bg-green-600"
+              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white disabled:bg-green-600"
             >
               {saving ? (
                 <Loader2
@@ -857,7 +858,7 @@ export default function AssessmentWorkspace({
           </div>
 
           {submitted && (
-            <p className="mt-4 text-sm text-green-700">
+            <p className="mt-4 text-sm text-green-300">
               Your assessment has been saved.
               You can continue to your project-based interview.
             </p>
@@ -871,10 +872,10 @@ export default function AssessmentWorkspace({
           aria-live="polite"
           className={`rounded-xl border p-4 text-sm ${
             cloudStatus.includes("failed")
-              ? "border-amber-200 bg-amber-50 text-amber-800"
+              ? "border-amber-800/70 bg-amber-950/60 text-amber-300"
               : cloudStatus.includes("successfully")
-                ? "border-green-200 bg-green-50 text-green-700"
-                : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                ? "border-green-800/70 bg-green-950/60 text-green-300"
+                : "border-violet-800/70 bg-violet-950/60 text-violet-300"
           }`}
         >
           {cloudStatus}
@@ -884,18 +885,18 @@ export default function AssessmentWorkspace({
       {saveError && (
         <p
           role="alert"
-          className="text-sm text-red-600"
+          className="text-sm text-red-300"
         >
           {saveError}
         </p>
       )}
 
       {!isGenerated && showHint && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+        <div className="rounded-xl border border-amber-800/70 bg-amber-950/60 p-5">
           <h3 className="font-semibold">
             Debugging hints
           </h3>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-codlumi-text">
             {(
               unsolved.length
                 ? unsolved
@@ -910,7 +911,7 @@ export default function AssessmentWorkspace({
       )}
 
       {!isGenerated && results && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-codlumi-border bg-codlumi-surface p-5">
           <h3 className="mb-4 font-semibold">
             Solution Checks
           </h3>
@@ -918,16 +919,16 @@ export default function AssessmentWorkspace({
           {results.map((result) => (
             <div
               key={result.name}
-              className="flex items-start gap-3 border-b border-slate-100 py-3"
+              className="flex items-start gap-3 border-b border-codlumi-border py-3"
             >
               {result.passed ? (
                 <CheckCircle2
-                  className="shrink-0 text-green-600"
+                  className="shrink-0 text-green-300"
                   size={19}
                 />
               ) : (
                 <XCircle
-                  className="shrink-0 text-red-500"
+                  className="shrink-0 text-red-300"
                   size={19}
                 />
               )}
@@ -937,7 +938,7 @@ export default function AssessmentWorkspace({
                   {result.name}
                 </p>
                 {!result.passed && result.hint && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-codlumi-muted">
                     {result.hint}
                   </p>
                 )}
@@ -953,7 +954,7 @@ export default function AssessmentWorkspace({
             /{results.length}
           </p>
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-codlumi-muted">
             These are source-pattern checks,
             not executable tests.
           </p>

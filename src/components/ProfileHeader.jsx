@@ -172,25 +172,25 @@ export default function ProfileHeader({ onNavigate }) {
         aria-label="Open account menu"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        className="flex items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+        className="flex items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-codlumi-bg focus-visible:outline-2 focus-visible:outline-indigo-600"
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-950/60 font-bold text-violet-300">
           {initials || <UserRound size={20} />}
         </div>
 
         <div className="hidden min-w-0 sm:block">
-          <p className="max-w-36 truncate text-sm font-semibold text-slate-900">
+          <p className="max-w-36 truncate text-sm font-semibold text-codlumi-text">
             {profile.name || "My Profile"}
           </p>
 
-          <p className="max-w-36 truncate text-xs text-slate-500">
+          <p className="max-w-36 truncate text-xs text-codlumi-muted">
             {profile.role || "Developer"}
           </p>
         </div>
 
         <ChevronDown
           size={17}
-          className={`hidden text-slate-400 transition-transform sm:block ${
+          className={`hidden text-codlumi-muted transition-transform sm:block ${
             menuOpen ? "rotate-180" : ""
           }`}
         />
@@ -201,19 +201,19 @@ export default function ProfileHeader({ onNavigate }) {
         <div
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-codlumi-border bg-codlumi-surface p-2 shadow-xl"
         >
           {/* USER INFORMATION */}
-          <div className="border-b border-slate-100 px-3 py-3">
-            <p className="truncate text-sm font-semibold text-slate-900">
+          <div className="border-b border-codlumi-border px-3 py-3">
+            <p className="truncate text-sm font-semibold text-codlumi-text">
               {profile.name || "Developer"}
             </p>
 
-            <p className="mt-1 truncate text-xs text-slate-500">
+            <p className="mt-1 truncate text-xs text-codlumi-muted">
               {profile.email}
             </p>
 
-            <p className="mt-2 truncate text-xs font-medium text-indigo-600">
+            <p className="mt-2 truncate text-xs font-medium text-violet-300">
               {profile.role}
             </p>
           </div>
@@ -223,7 +223,7 @@ export default function ProfileHeader({ onNavigate }) {
               type="button"
               role="menuitem"
               onClick={() => navigateTo("My Profile")}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-codlumi-text transition hover:bg-violet-950/60 hover:text-violet-300"
             >
               <UserRound size={18} />
               My Profile
@@ -233,20 +233,20 @@ export default function ProfileHeader({ onNavigate }) {
               type="button"
               role="menuitem"
               onClick={() => navigateTo("Settings")}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-codlumi-text transition hover:bg-violet-950/60 hover:text-violet-300"
             >
               <Settings size={18} />
               Settings
             </button>
           </div>
 
-          <div className="border-t border-slate-100 pt-2">
+          <div className="border-t border-codlumi-border pt-2">
             <button
               type="button"
               role="menuitem"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-red-300 transition hover:bg-red-950/60 disabled:opacity-50"
             >
               {loggingOut ? (
                 <Loader2
@@ -263,7 +263,7 @@ export default function ProfileHeader({ onNavigate }) {
             {error && (
               <p
                 role="alert"
-                className="px-3 py-2 text-xs text-red-600"
+                className="px-3 py-2 text-xs text-red-300"
               >
                 {error}
               </p>

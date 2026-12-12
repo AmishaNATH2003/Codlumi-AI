@@ -185,7 +185,7 @@ export default function DeveloperProfile() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 p-8 text-indigo-600">
+      <div className="flex items-center gap-3 p-8 text-violet-300">
         <Loader2 className="animate-spin" />
         Loading your profile...
       </div>
@@ -193,36 +193,36 @@ export default function DeveloperProfile() {
   }
 
   const inputClass =
-    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+    "mt-2 w-full rounded-xl border border-codlumi-border bg-codlumi-surface px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-violet-800/70";
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <p className="text-sm font-semibold text-indigo-600">
+        <p className="text-sm font-semibold text-violet-300">
           MY ACCOUNT
         </p>
-        <h2 className="mt-2 text-3xl font-bold text-slate-900">
+        <h2 className="mt-2 text-3xl font-bold text-codlumi-text">
           Developer Profile
         </h2>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-codlumi-muted">
           Tell us about your skills, experience, and career goals.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-codlumi-border bg-codlumi-surface p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-5">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-2xl font-bold text-indigo-700">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-950/60 text-2xl font-bold text-violet-300">
             {initials || <UserRound size={30} />}
           </div>
 
           <div className="min-w-0">
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-xl font-bold text-codlumi-text">
               {profile.full_name || "Developer"}
             </h3>
-            <p className="mt-1 break-all text-sm text-slate-500">
+            <p className="mt-1 break-all text-sm text-codlumi-muted">
               {email}
             </p>
-            <p className="mt-2 text-sm text-indigo-600">
+            <p className="mt-2 text-sm text-violet-300">
               {profile.headline || profile.target_role}
             </p>
           </div>
@@ -231,28 +231,28 @@ export default function DeveloperProfile() {
 
       <form
         onSubmit={saveProfile}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        className="rounded-3xl border border-codlumi-border bg-codlumi-surface p-6 shadow-sm sm:p-8"
       >
         <h3 className="text-xl font-semibold">
           Personal Information
         </h3>
 
         {error && (
-          <div role="alert" className="mt-5 flex gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="mt-5 flex gap-2 rounded-xl bg-red-950/60 p-4 text-sm text-red-300">
             <AlertCircle size={19} className="shrink-0" />
             {error}
           </div>
         )}
 
         {success && (
-          <div role="status" className="mt-5 flex gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+          <div role="status" className="mt-5 flex gap-2 rounded-xl bg-green-950/60 p-4 text-sm text-green-300">
             <CheckCircle2 size={19} className="shrink-0" />
             {success}
           </div>
         )}
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             Full Name
             <input
               value={profile.full_name || ""}
@@ -265,7 +265,7 @@ export default function DeveloperProfile() {
             />
           </label>
 
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             Target Job Role
             <select
               value={profile.target_role || "Software Engineer"}
@@ -285,7 +285,7 @@ export default function DeveloperProfile() {
             </select>
           </label>
 
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+          <label className="text-sm font-semibold text-codlumi-text sm:col-span-2">
             Professional Headline
             <input
               value={profile.headline || ""}
@@ -298,7 +298,7 @@ export default function DeveloperProfile() {
             />
           </label>
 
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             <span className="flex items-center gap-2">
               <BriefcaseBusiness size={16} />
               Experience Level
@@ -318,7 +318,7 @@ export default function DeveloperProfile() {
             </select>
           </label>
 
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             Technical Skills
             <input
               value={skillsText}
@@ -328,12 +328,12 @@ export default function DeveloperProfile() {
               placeholder="Java, React, SQL, Python"
               className={inputClass}
             />
-            <span className="mt-1 block text-xs font-normal text-slate-500">
+            <span className="mt-1 block text-xs font-normal text-codlumi-muted">
               Separate skills using commas.
             </span>
           </label>
 
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+          <label className="text-sm font-semibold text-codlumi-text sm:col-span-2">
             About Me
             <textarea
               value={profile.bio || ""}
@@ -347,7 +347,7 @@ export default function DeveloperProfile() {
             />
           </label>
 
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             <span className="flex items-center gap-2">
               <ExternalLink size={16} />
               GitHub Profile
@@ -363,7 +363,7 @@ export default function DeveloperProfile() {
             />
           </label>
 
-          <label className="text-sm font-semibold text-slate-700">
+          <label className="text-sm font-semibold text-codlumi-text">
             <span className="flex items-center gap-2">
               <ExternalLink size={16} />
               LinkedIn Profile
@@ -384,7 +384,7 @@ export default function DeveloperProfile() {
           <button
             type="submit"
             disabled={saving || !userId}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
           >
             {saving ? (
               <Loader2 size={18} className="animate-spin" />

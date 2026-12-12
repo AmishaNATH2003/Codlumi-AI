@@ -213,8 +213,8 @@ export default function AuthGate({ children }) {
   // INITIAL LOADING SCREEN
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3 text-indigo-600">
+      <div className="codlumi-dark flex min-h-screen items-center justify-center bg-codlumi-bg">
+        <div className="flex items-center gap-3 text-violet-300">
           <Loader2
             className="animate-spin"
             size={24}
@@ -256,27 +256,42 @@ export default function AuthGate({ children }) {
         : "Sign in to continue your Codlumi AI journey.";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="codlumi-dark codlumi-auth grid min-h-screen items-center gap-10 px-5 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:px-16">
+      <section className="mx-auto w-full max-w-2xl space-y-6 text-left">
+        <p className="text-xs font-semibold tracking-widest text-codlumi-accent">THE ENGINEERING PRACTICE LAB</p>
+        <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">Practice the work <span className="text-violet-300">real engineers do.</span></h2>
+        <p className="max-w-lg text-base leading-7 text-codlumi-muted">Debug multi-file projects, learn with an AI coach and explain your decisions in technical interviews.</p>
+        <div className="codlumi-terminal overflow-hidden rounded-2xl border border-violet-800/50" aria-label="Illustrative coding workspace preview">
+          <div className="flex items-center gap-2 border-b border-codlumi-border px-4 py-3 text-xs text-codlumi-muted"><span className="h-2 w-2 rounded-full bg-red-400"/><span className="h-2 w-2 rounded-full bg-amber-400"/><span className="h-2 w-2 rounded-full bg-green-400"/><span className="ml-2">workspace / Calculator.java</span></div>
+          <pre className="overflow-x-auto p-5 text-xs leading-7 text-violet-300 sm:text-sm">{"// Find the bug. Explain the fix.\n"}<span className="text-codlumi-accent">{"int total(int price, int quantity) {"}</span>{"\n  return price + quantity;\n}"}</pre>
+          <div className="border-t border-codlumi-border px-5 py-3 text-xs text-codlumi-muted"><span className="text-codlumi-accent">AI coach</span> · What should happen when quantity increases?</div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {["Debug projects", "AI feedback", "Interview practice"].map((label) => (
+            <div key={label} className="rounded-xl border border-codlumi-border bg-codlumi-surface p-4 text-sm font-medium">{label}</div>
+          ))}
+        </div>
+      </section>
+      <div className="mx-auto w-full max-w-md">
         {/* LOGO */}
         <div className="mb-8 flex items-center justify-center gap-3">
           <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
 
-          <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <span className="text-2xl font-extrabold tracking-tight text-codlumi-text">
             Codlumi{" "}
-            <span className="text-indigo-600">
+            <span className="text-violet-300">
               AI
             </span>
           </span>
         </div>
 
         {/* AUTHENTICATION CARD */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-          <h1 className="text-2xl font-bold text-slate-900">
+        <div className="codlumi-glass rounded-3xl border border-codlumi-border p-7 sm:p-9">
+          <h1 className="text-2xl font-bold text-codlumi-text">
             {heading}
           </h1>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-codlumi-muted">
             {description}
           </p>
 
@@ -284,7 +299,7 @@ export default function AuthGate({ children }) {
           {error && (
             <div
               role="alert"
-              className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+              className="mt-5 rounded-xl bg-red-950/60 p-4 text-sm text-red-300"
             >
               {error}
             </div>
@@ -294,7 +309,7 @@ export default function AuthGate({ children }) {
           {message && (
             <div
               role="status"
-              className="mt-5 rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-700"
+              className="mt-5 rounded-xl bg-green-950/60 p-4 text-sm leading-6 text-green-300"
             >
               {message}
             </div>
@@ -310,15 +325,15 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-codlumi-text"
                 >
                   Full name
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-xl border border-codlumi-border px-4">
                   <UserRound
                     size={19}
-                    className="text-slate-400"
+                    className="text-codlumi-muted"
                   />
 
                   <input
@@ -343,15 +358,15 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-codlumi-text"
                 >
                   Email address
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-xl border border-codlumi-border px-4">
                   <Mail
                     size={19}
-                    className="text-slate-400"
+                    className="text-codlumi-muted"
                   />
 
                   <input
@@ -375,17 +390,17 @@ export default function AuthGate({ children }) {
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-codlumi-text"
                 >
                   {isUpdatePassword
                     ? "New password"
                     : "Password"}
                 </label>
 
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4">
+                <div className="flex items-center gap-3 rounded-xl border border-codlumi-border px-4">
                   <LockKeyhole
                     size={19}
-                    className="text-slate-400"
+                    className="text-codlumi-muted"
                   />
 
                   <input
@@ -426,7 +441,7 @@ export default function AuthGate({ children }) {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="text-slate-500"
+                    className="text-codlumi-muted"
                   >
                     {showPassword ? (
                       <EyeOff size={19} />
@@ -445,7 +460,7 @@ export default function AuthGate({ children }) {
                 onClick={() =>
                   changeMode("forgot")
                 }
-                className="text-sm font-semibold text-indigo-600 hover:underline"
+                className="text-sm font-semibold text-violet-300 hover:underline"
               >
                 Forgot password?
               </button>
@@ -455,7 +470,7 @@ export default function AuthGate({ children }) {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-semibold text-white transition hover:bg-violet-700 disabled:opacity-60"
             >
               {loading && (
                 <Loader2
@@ -476,7 +491,7 @@ export default function AuthGate({ children }) {
 
           {/* LOGIN / SIGN UP NAVIGATION */}
           {!isUpdatePassword && (
-            <div className="mt-7 text-center text-sm text-slate-600">
+            <div className="mt-7 text-center text-sm text-codlumi-muted">
               {mode === "login" ? (
                 <>
                   Don't have an account?{" "}
@@ -486,7 +501,7 @@ export default function AuthGate({ children }) {
                     onClick={() =>
                       changeMode("signup")
                     }
-                    className="font-semibold text-indigo-600 hover:underline"
+                    className="font-semibold text-violet-300 hover:underline"
                   >
                     Sign Up
                   </button>
@@ -500,7 +515,7 @@ export default function AuthGate({ children }) {
                     onClick={() =>
                       changeMode("login")
                     }
-                    className="font-semibold text-indigo-600 hover:underline"
+                    className="font-semibold text-violet-300 hover:underline"
                   >
                     Sign In
                   </button>
@@ -511,7 +526,7 @@ export default function AuthGate({ children }) {
                   onClick={() =>
                     changeMode("login")
                   }
-                  className="inline-flex items-center gap-2 font-semibold text-indigo-600"
+                  className="inline-flex items-center gap-2 font-semibold text-violet-300"
                 >
                   <ArrowLeft size={16} />
                   Back to Login
@@ -522,7 +537,7 @@ export default function AuthGate({ children }) {
         </div>
 
         {/* FOOTER */}
-        <p className="mt-6 text-center text-xs leading-5 text-slate-500">
+        <p className="mt-6 text-center text-xs leading-5 text-codlumi-muted">
           Practice engineering assessments and interviews
           with AI-powered feedback.
         </p>
