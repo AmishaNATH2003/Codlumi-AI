@@ -15,6 +15,8 @@ const fakeChallenge = {
 
 async function login(page, email = "tester@example.com") {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Where developers become engineers." })).toBeVisible();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await page.getByLabel("Email address").fill(email);
   await page.locator("#auth-password").fill("testing-only-password");
@@ -54,6 +56,8 @@ async function signOut(page) {
 
 test("public login, signup and password reset screens", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Where developers become engineers." })).toBeVisible();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await page.getByRole("button", { name: "Sign Up" }).click();
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
