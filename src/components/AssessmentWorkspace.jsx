@@ -607,8 +607,8 @@ export default function AssessmentWorkspace({
         </ul>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-        <aside className="rounded-xl border border-codlumi-border bg-codlumi-surface p-4">
+      <div className="codlumi-ide grid min-w-0 gap-0 overflow-hidden rounded-xl border border-codlumi-border lg:grid-cols-[180px_minmax(0,1fr)] 2xl:grid-cols-[180px_minmax(0,1fr)_320px]">
+        <aside className="min-w-0 border-b border-codlumi-border bg-codlumi-surface p-3 lg:border-b-0 lg:border-r">
           <h3 className="mb-4 text-xs font-bold uppercase text-codlumi-muted">
             Project Explorer
           </h3>
@@ -635,7 +635,7 @@ export default function AssessmentWorkspace({
           ))}
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-codlumi-border bg-codlumi-surface">
+        <div className="min-w-0 overflow-hidden bg-codlumi-surface">
           <div className="flex items-center justify-between border-b border-codlumi-border px-4 py-3">
             <span className="truncate text-sm font-semibold">
               {activeFile}
@@ -654,7 +654,7 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="390px"
+            height="480px"
             language={languageFor(activeFile)}
             theme="vs-dark"
             path={`${assessment.id}/${activeFile}`}
@@ -664,6 +664,7 @@ export default function AssessmentWorkspace({
             }
             options={{
               minimap: { enabled: false },
+              padding: { top: 16 },
               fontSize: 14,
               automaticLayout: true,
               wordWrap: "on",
@@ -672,8 +673,7 @@ export default function AssessmentWorkspace({
             }}
           />
         </div>
-      </div>
-
+        <div className="min-w-0 border-t border-codlumi-border p-3 lg:col-span-2 2xl:col-span-1 2xl:border-l 2xl:border-t-0">
       <DebuggingCoach
         key={assessment.id}
         assessmentId={assessment.id}
@@ -684,8 +684,9 @@ export default function AssessmentWorkspace({
           ...(challenge.instructions || []),
         ].join("\n")}
       />
-
-      <div className="flex flex-wrap items-center gap-3">
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-codlumi-border bg-codlumi-surface p-3">
         {!isGenerated && (
           <>
             <button
