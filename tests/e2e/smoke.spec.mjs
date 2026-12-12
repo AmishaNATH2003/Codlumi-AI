@@ -124,3 +124,12 @@ test("a second user's account does not read the first user's saved draft", async
   await expect(page.locator(".monaco-editor .view-lines").first())
     .not.toContainText("private draft user one");
 });
+
+test("dark theme is applied to auth and dashboard without horizontal overflow", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".codlumi-auth")).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(9, 9, 11)");
+  await login(page);
+  await expect(page.locator(".codlumi-hero")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
