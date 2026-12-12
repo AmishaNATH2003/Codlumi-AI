@@ -174,3 +174,28 @@ body {
   .cl-product-details > div:last-child { border-bottom: 0; }
   .cl-hero-heading { font-size: clamp(2.1rem,7vw,3.5rem); }
 }
+
+/* Shared public identity and compact, scroll-safe authentication. */
+.cl-brand { color: #f5f5f5; font-size: 20px; line-height: 1.2; white-space: nowrap; letter-spacing: -.035em; }
+.cl-brand svg { flex-shrink: 0; width: 26px; height: 26px; }
+.cl-auth-layout { width: 100%; min-height: 100svh; padding: clamp(20px,3vh,36px) clamp(16px,5vw,72px); gap: clamp(24px,4vw,64px); }
+.cl-auth-layout > * { min-width: 0; }
+.cl-auth-content { max-width: 380px; }
+.cl-auth-brand { display: flex; justify-content: center; margin-bottom: 20px; }
+.cl-auth-home { min-height: 44px; margin-bottom: 8px; }
+.cl-auth-card { padding: clamp(20px,3vw,28px); border-radius: 12px; }
+.cl-auth-card h1 { font-size: 23px; line-height: 1.25; letter-spacing: -.025em; }
+.cl-auth-form { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.cl-auth-form > * + * { margin-top: 0; margin-bottom: 0; }
+.cl-auth-form label { margin-bottom: 6px; font-weight: 500; }
+.cl-auth-form input { min-width: 0; min-height: 44px; padding-block: 10px; font-size: 16px; }
+.cl-auth-form input::placeholder { color: #858585; }
+.cl-auth-form input:focus-visible { outline: none; }
+.cl-auth-form input + button { min-width: 32px; min-height: 44px; display: grid; place-items: center; }
+.cl-auth-form > button[type="submit"] { min-height: 44px; padding: 10px 16px; font-size: 14px; }
+.cl-auth-switch { margin-top: 20px; }
+.cl-auth-footer { margin-top: 16px; }
+.cl-auth-art .cl-stack { width: min(100%, 420px, 54svh); }
+.cl-auth-art > p { margin-top: 12px; font-size: 15px; }
+@media (min-width: 1024px) { .cl-auth-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+@media (max-width: 420px) { .cl-brand { font-size: 15px; } .cl-brand svg { width: 20px; height: 20px; } .cl-auth-brand .cl-brand { font-size: 20px; } }
