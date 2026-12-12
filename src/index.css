@@ -214,3 +214,23 @@ body {
   .cl-auth-story h2 { font-size: 27px; }
   .cl-auth-benefits { gap: 8px; padding-top: 12px; }
 }
+
+/* Authentication: a distinct architectural brand canvas, not a marketing card. */
+.cl-auth-layout { padding: 24px; gap: clamp(24px,5vw,80px); }
+.cl-auth-art { position: relative; isolation: isolate; overflow: hidden; align-self: stretch; border: 1px solid #282828; border-radius: 20px; background: radial-gradient(ellipse at 52% 38%,#292929 0%,#141414 40%,#0c0c0c 78%); }
+.cl-auth-art::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 40%,black,transparent 75%); }
+.cl-auth-editorial { min-height: 100%; max-width: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: clamp(24px,4vw,64px); text-align: center; }
+.cl-auth-editorial .cl-art-stage { width: 100%; }
+.cl-auth-editorial .cl-stack { width: min(100%,460px,52svh); margin-block: 0 24px; }
+.cl-auth-editorial h2 { max-width: 440px; font-size: clamp(28px,3vw,42px); text-wrap: balance; }
+.cl-auth-editorial > p { margin-top: 14px; color: #aaa; }
+.cl-auth-layout .cl-auth-content { width: 100%; max-width: 400px; }
+.cl-auth-layout .cl-auth-card { background: transparent; border: 0; box-shadow: none; padding: 16px 0; }
+.cl-auth-layout .cl-auth-form { gap: 16px; }
+.cl-auth-layout .cl-auth-form > * { margin-block: 0; }
+.cl-auth-layout .cl-auth-form > button[type="button"] { align-self: flex-end; min-height: 32px; }
+.cl-auth-layout .cl-auth-brand { justify-content: flex-start; margin-bottom: 16px; }
+.cl-auth-layout .cl-auth-footer { margin-top: 12px; }
+@media (min-width:1024px) { .cl-auth-layout { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } }
+@media (max-width:1023px) { .cl-auth-layout { grid-template-columns: minmax(0,1fr); padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { .cl-auth-art .cl-art-float { animation: none !important; } }
