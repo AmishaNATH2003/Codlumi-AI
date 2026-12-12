@@ -23,10 +23,15 @@ export async function protectAi(req, res, deps = {}) {
   }
   const match = /^Bearer ([^\s]{1,8192})$/i.exec(req.headers?.authorization || "");
   if (!match) { res.status(401).json({ error: "Please sign in." }); return false; }
+  let stage = "configuration";
   try {
     const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
     const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-    if (!deps.verify && (!url || !key)) return unavailable(res);
+    if (!deps.verify && (!url || !key)) {
+      console.error("[Codlumi security] Missing auth configuration", { url: Boolean(url), publishableKey: Boolean(key) });
+      return unavailable(res);
+    }
+    stage = "verify-user";
     const verify = deps.verify || (async (token) => {
       const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data, error } = await client.auth.getUser(token);
@@ -36,9 +41,10 @@ export async function protectAi(req, res, deps = {}) {
     const user = await verify(match[1]);
     if (!user?.id || user.is_anonymous) { res.status(401).json({ error: "Invalid or expired session." }); return false; }
     if (!user.email_confirmed_at) { res.status(403).json({ error: "Verify your email before using AI." }); return false; }
+    stage = "consume-quota";
     const consume = deps.consume || (async (id) => {
       const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-      if (!secret) throw new Error("Quota configuration missing");
+      if (!secret) { stage = "missing-service-role-key"; throw new Error("Quota configuration missing"); }
       const client = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data, error } = await client.rpc("codlumi_consume_ai_quota", { p_user_id: id });
       if (error) throw error;
@@ -49,9 +55,10 @@ export async function protectAi(req, res, deps = {}) {
       res.setHeader("Retry-After", "60");
       res.status(429).json({ error: "AI usage limit reached. Try again later." }); return false;
     }
-    if (allowed !== true) return unavailable(res);
+    if (allowed !== true) { console.error("[Codlumi security] Unexpected quota result", { type: typeof allowed }); return unavailable(res); }
     return true;
-  } catch {
+  } catch (error) {
+    console.error("[Codlumi security]", { stage, code: error?.code, status: error?.status, name: error?.name });
     return unavailable(res);
   }
 }
