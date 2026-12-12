@@ -296,16 +296,10 @@ export default function AuthGate({ children }) {
   return (
     <div className="codlumi-dark cl-auth-layout grid min-h-screen items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:px-16">
       {!isForgot && !isUpdatePassword && <aside className="cl-auth-art hidden lg:block" aria-label="The Codlumi experience">
-        <div className="cl-auth-story">
-          <span className="cl-auth-kicker">The engineering experience</span>
-          <h2>Build skills beyond the classroom.</h2>
-          <p>Practice real engineering challenges, sharpen your problem-solving skills and prepare for technical interviews.</p>
+        <div className="cl-auth-story cl-auth-editorial">
           <MetalArtwork />
-          <ul className="cl-auth-benefits">
-            <li><CodeXml size={19} aria-hidden="true"/> Real-world coding challenges</li>
-            <li><Layers3 size={19} aria-hidden="true"/> Personalized AI code feedback</li>
-            <li><CalendarDays size={19} aria-hidden="true"/> Adaptive technical interviews</li>
-          </ul>
+          <h2>Where developers become engineers.</h2>
+          <p>Write code. Fix bugs. Build confidence.</p>
         </div>
       </aside>}
       <div className={`cl-auth-content mx-auto w-full max-w-sm ${isForgot || isUpdatePassword ? "lg:col-span-2" : ""}`}>
