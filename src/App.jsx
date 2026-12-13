@@ -557,6 +557,11 @@ export default function App() {
                   </>
                 )}
 
+                <div className="mt-6">
+                  {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></div>}
+                  {activePage === "Assessments" && <GenerateAssessment onStart={openAssessment} />}
+                </div>
                 {/* RESUME PREVIOUS ASSESSMENT */}
                 {savedAssessment && (
                   <section className="mt-8 rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
@@ -607,8 +612,6 @@ export default function App() {
 
                 {/* AI ASSESSMENT GENERATOR */}
                 <div className="mt-8">
-                  {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
-                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></div>}
                   {activePage === "Dashboard" && <><section className="cl-streak"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
                 </div>
 
