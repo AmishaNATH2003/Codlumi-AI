@@ -19,6 +19,7 @@ import {
 } from "./utils/assessmentSession";
 
 import Onboarding from "./components/Onboarding";
+import PracticeStreak from "./components/PracticeStreak";
 import { readUserStorage, writeUserStorage } from "./utils/userStorage";
 
 import {
@@ -600,6 +601,7 @@ export default function App() {
 
                 {/* AI ASSESSMENT GENERATOR */}
                 <div className="mt-8">
+                  {activePage === "Dashboard" && <PracticeStreak />}
                   {activePage === "Assessments" ? <GenerateAssessment onStart={openAssessment} /> : <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" onClick={() => choosePage("Assessments")}>Generate assessment</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
                 </div>
 
