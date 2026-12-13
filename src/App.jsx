@@ -625,9 +625,9 @@ export default function App() {
 
                 {activePage === "Assessments" && <div className="cl-library-filters" role="group" aria-label="Filter assessments">{["All","Java","SQL","React"].map(tech=><button type="button" key={tech} aria-pressed={assessmentFilter===tech} onClick={()=>setAssessmentFilter(tech)}>{tech}</button>)}</div>}
                 {/* PREDEFINED ASSESSMENTS */}
-                <div className="grid gap-5 lg:grid-cols-3">
+                <div className={activePage === "Assessments" ? "cl-library-list" : "grid gap-5 lg:grid-cols-3"}>
                   {(activePage === "Dashboard" ? recommended : assessments.filter(item=>assessmentFilter==="All" || item.id==={Java:1,SQL:2,React:3}[assessmentFilter])).map((item) => (
-                    <article
+                    activePage === "Assessments" ? <article key={item.id} className="cl-library-row"><button type="button" onClick={()=>openAssessment(item)} aria-label={"View challenge: "+item.title}><Code2 size={22}/><div><h4>{item.title}</h4><p>{({1:"Java",2:"SQL",3:"React"})[item.id]} · {item.difficulty} · {item.duration}</p></div><ArrowRight size={18}/></button></article> : <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                     >
