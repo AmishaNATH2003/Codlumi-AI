@@ -85,7 +85,7 @@ export default function GenerateAssessment({ onStart }) {
   };
 
   return (
-    <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
+    <section className="cl-generator rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="rounded-xl bg-indigo-600 p-3 text-white">
           <Sparkles size={22} />
@@ -93,11 +93,11 @@ export default function GenerateAssessment({ onStart }) {
 
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            AI Assessment Generator
+            Generate assessment with AI
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Generate realistic debugging projects using Gemini AI.
+            Practice with personalized debugging projects.
           </p>
         </div>
       </div>
@@ -167,7 +167,6 @@ export default function GenerateAssessment({ onStart }) {
           </>
         ) : (
           <>
-            <Sparkles size={18} />
             Generate Assessment
           </>
         )}
