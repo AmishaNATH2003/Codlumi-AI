@@ -134,6 +134,7 @@ function buildInterviewContext(assessment) {
 }
 
 export default function App() {
+  const [showGenerator, setShowGenerator] = useState(false);
   const [assessmentFilter, setAssessmentFilter] = useState("All");
   const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
@@ -465,7 +466,7 @@ export default function App() {
                     <button type="button" className="cl-button" onClick={() => choosePage("Assessments")}>Explore assessments <ArrowRight size={16}/></button>
                   </section>
                 )}
-                {activePage === "Assessments" && <section className="cl-dashboard-welcome"><div><p className="cl-muted text-xs">ENGINEERING PRACTICE</p><h2>Build skills by solving real problems.</h2><p className="cl-muted text-sm">Choose a debugging challenge or generate a project with AI.</p></div></section>}
+                {activePage === "Assessments" && <section className="cl-dashboard-welcome"><div><p className="cl-muted text-xs">ENGINEERING PRACTICE</p><h2>Build skills by solving real problems.</h2><p className="cl-muted text-sm">Choose a debugging challenge and practice your preferred technology.</p></div></section>}
                 {/* DASHBOARD STATISTICS */}
                 {activePage === "Dashboard" && (
                   <>
@@ -606,7 +607,8 @@ export default function App() {
 
                 {/* AI ASSESSMENT GENERATOR */}
                 <div className="mt-8">
-                  {activePage === "Assessments" ? <GenerateAssessment onStart={openAssessment} /> : <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" onClick={() => choosePage("Assessments")}>Generate assessment</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
+                  {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></div>}
                   {activePage === "Dashboard" && <><section className="cl-streak"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
                 </div>
 
