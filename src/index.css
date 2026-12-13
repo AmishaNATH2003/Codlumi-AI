@@ -312,3 +312,11 @@ body {
 .cl-dashboard .cl-profile-dropdown [role=menuitem]:hover,.cl-dashboard .cl-profile-dropdown [role=menuitem]:focus-visible { background:#292929; color:#fff; }
 .cl-dashboard .cl-profile-dropdown [role=menuitem].text-red-600 { color:#fca5a5; }
 .cl-dashboard .cl-profile-dropdown [role=menuitem].text-red-600:hover { background:#382020; color:#fecaca; }
+
+/* Auth must grow with its content, including signup and validation errors. */
+html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout) { height: auto; min-height: 100%; overflow-y: visible; }
+.cl-auth-layout { height: auto; max-height: none; min-height: 100svh; overflow: visible; align-items: center; align-content: center; padding-block: 24px; }
+.cl-auth-layout .cl-auth-art { min-height: 0; align-self: center; }
+.cl-auth-layout .cl-auth-editorial { min-height: 0; padding-block: 16px; }
+.cl-auth-layout .cl-auth-content { align-self: center; margin-block: 0; }
+@media (max-height: 850px) { .cl-auth-layout { align-content: start; padding-block: 20px; } .cl-auth-layout .cl-auth-home { margin-bottom: 4px; min-height: 32px; } .cl-auth-layout .cl-auth-brand { margin-bottom: 10px; } .cl-auth-layout .cl-auth-card { padding-block: 8px; } .cl-auth-layout .cl-auth-form { gap: 12px; margin-top: 16px; } .cl-auth-layout .cl-auth-switch { margin-top: 14px; } }
