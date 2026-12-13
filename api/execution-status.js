@@ -1,10 +1,10 @@
 import process from "node:process";
-import { protectAi } from "../server/security.mjs";
+import { protectExecution } from "../server/security.mjs";
 import { executionBackend } from "../server/executionBackend.mjs";
 export default async function handler(req,res) {
   res.setHeader("Cache-Control","no-store");
   if(process.env.EXECUTION_ENABLED!=="true") return res.status(503).json({error:"Code execution is not available yet."});
-  if(!(await protectAi(req,res))) return;
+  if(!(await protectExecution(req,res))) return;
   const {jobId}=req.body;
   if(typeof jobId!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) return res.status(400).json({error:"Invalid job ID."});
   try {
