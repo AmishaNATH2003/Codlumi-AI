@@ -320,3 +320,19 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-auth-layout .cl-auth-editorial { min-height: 0; padding-block: 16px; }
 .cl-auth-layout .cl-auth-content { align-self: center; margin-block: 0; }
 @media (max-height: 850px) { .cl-auth-layout { align-content: start; padding-block: 20px; } .cl-auth-layout .cl-auth-home { margin-bottom: 4px; min-height: 32px; } .cl-auth-layout .cl-auth-brand { margin-bottom: 10px; } .cl-auth-layout .cl-auth-card { padding-block: 8px; } .cl-auth-layout .cl-auth-form { gap: 12px; margin-top: 16px; } .cl-auth-layout .cl-auth-switch { margin-top: 14px; } }
+
+/* Public forms own their scroll container, independent of app-shell sizing. */
+.cl-auth-layout, .cl-onboarding { box-sizing: border-box; height: 100dvh; min-height: 0; max-height: 100dvh; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; }
+.cl-auth-layout { align-content: start; align-items: start; grid-auto-rows: max-content; padding: clamp(16px,3dvh,32px) clamp(20px,5vw,64px); }
+.cl-auth-layout .cl-auth-content { align-self: start; margin-block: clamp(0px,calc((100dvh - 760px) / 2),80px) 16px; }
+.cl-auth-layout .cl-auth-art { align-self: center; }
+.cl-auth-layout .cl-auth-editorial .cl-stack { width: min(100%,420px,46dvh); }
+.cl-auth-layout .cl-auth-home { min-height: 32px; margin-bottom: 4px; }
+.cl-auth-layout .cl-auth-brand { margin-bottom: 10px; }
+.cl-auth-layout .cl-auth-form { gap: 12px; margin-top: 16px; }
+.cl-onboarding { padding: clamp(16px,3dvh,24px); }
+.cl-onboarding-panel { margin: clamp(24px,5dvh,64px) auto 24px; }
+.cl-onboarding-panel h1 { font-size: clamp(24px,3vw,32px); line-height: 1.2; margin: 18px 0 8px; }
+.cl-onboarding-options { gap: 8px; margin: 20px 0; }
+.cl-onboarding-options button { min-height: 48px; padding: 10px 16px; }
+@media (max-height: 650px) { .cl-onboarding-panel { margin-top: 20px; } .cl-auth-layout .cl-auth-content { margin-top: 0; } }
