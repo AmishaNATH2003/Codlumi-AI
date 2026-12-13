@@ -414,3 +414,11 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-workspace-actions{padding:14px;border:1px solid #333;border-radius:10px;background:#111;}
 @media(min-width:900px){.cl-workbench{grid-template-columns:170px minmax(0,1fr);}.cl-workbench-coach{grid-column:1/-1;}}
 @media(min-width:1500px){.cl-workbench{grid-template-columns:160px minmax(0,1fr) minmax(260px,30%);}.cl-workbench-coach{grid-column:auto;}}
+
+.cl-coach-reply{white-space:normal;overflow-wrap:anywhere;display:grid;gap:10px;line-height:1.65;}
+.cl-coach-reply h4{font-size:14px;font-weight:700;margin-top:6px;color:inherit;}
+.cl-coach-reply p{margin:0;}
+.cl-coach-reply ul{list-style:disc;padding-left:20px;display:grid;gap:5px;}
+.cl-coach-reply code{font-family:ui-monospace,monospace;font-size:.9em;background:#8882;border:1px solid #8883;border-radius:4px;padding:1px 4px;}
+.cl-coach-reply pre{white-space:pre;overflow-x:auto;max-width:100%;background:#101010;color:#eee;border:1px solid #444;border-radius:8px;padding:12px;}
+.cl-coach-reply pre code{background:none;border:0;padding:0;}
