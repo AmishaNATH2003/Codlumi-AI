@@ -450,33 +450,16 @@ export default function App() {
             ) : activePage === "Dashboard" ||
               activePage === "Assessments" ? (
               <>
-                {/* HERO */}
-                <div className="rounded-3xl bg-slate-900 p-7 text-white md:p-10">
-                  <p className="text-sm font-medium text-indigo-300">
-                    ENGINEERING PRACTICE PLATFORM
-                  </p>
-
-                  <h2 className="mt-4 max-w-2xl text-3xl font-bold md:text-4xl">
-                    Learn to solve problems like a real
-                    software engineer.
-                  </h2>
-
-                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
-                    Debug existing projects, improve code,
-                    get guided assistance and practice
-                    technical explanations.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => choosePage("Assessments")}
-                    className="mt-7 flex items-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold hover:bg-indigo-400"
-                  >
-                    Explore assessments
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-
+                {activePage === "Dashboard" && (
+                  <section className="cl-dashboard-welcome">
+                    <div>
+                      <p className="cl-muted text-xs">YOUR ENGINEERING WORKSPACE</p>
+                      <h2>Welcome to your workspace.</h2>
+                      <p className="cl-muted text-sm">{preferences.goal ? `Your focus: ${preferences.goal.toLowerCase()}.` : "Build practical skills, one challenge at a time."}</p>
+                    </div>
+                    <button type="button" className="cl-button" onClick={() => choosePage("Assessments")}>Explore assessments <ArrowRight size={16}/></button>
+                  </section>
+                )}
                 {/* DASHBOARD STATISTICS */}
                 {activePage === "Dashboard" && (
                   <>
@@ -617,7 +600,7 @@ export default function App() {
 
                 {/* AI ASSESSMENT GENERATOR */}
                 <div className="mt-8">
-                  <GenerateAssessment onStart={openAssessment} />
+                  {activePage === "Assessments" ? <GenerateAssessment onStart={openAssessment} /> : <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" onClick={() => choosePage("Assessments")}>Generate assessment</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
                 </div>
 
                 {/* ASSESSMENTS HEADING */}
