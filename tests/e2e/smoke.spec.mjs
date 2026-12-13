@@ -21,6 +21,7 @@ async function login(page, email = "tester@example.com") {
   await page.getByLabel("Email address").fill(email);
   await page.locator("#auth-password").fill("testing-only-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByRole("button", { name: "Skip setup" }).click();
   await expect(page.getByRole("heading", { name: /Learn to solve problems/i })).toBeVisible();
 }
 
@@ -127,4 +128,21 @@ test("a second user's account does not read the first user's saved draft", async
   expect(secondDraft).toBeNull();
   await expect(page.locator(".monaco-editor .view-lines").first())
     .not.toContainText("private draft user one");
+});
+
+test("onboarding preferences prioritize the selected technology and persist on reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByLabel("Email address").fill("onboarding@example.com");
+  await page.locator("#auth-password").fill("testing-only-password");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByRole("button", { name: "Student", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "SQL", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Build practical skills", exact: true }).click();
+  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page.locator("article").first()).toContainText("Fix a SQL Query");
+  await page.reload();
+  await expect(page.locator("article").first()).toContainText("Fix a SQL Query");
 });
