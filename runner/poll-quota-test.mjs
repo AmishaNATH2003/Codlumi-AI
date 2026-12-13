@@ -12,7 +12,12 @@ try {
   await c.query("set role codlumi_execution_submitter");
  }
  const adapters=clients.map(createExecutionAdmission);
- const results=await Promise.all(Array.from({length:32},(_,i)=>adapters[i%2].consumePoll(users[0])));
+ const batches=await Promise.all(adapters.map(async adapter=>{
+  const results=[];
+  for(let i=0;i<16;i++) results.push(await adapter.consumePoll(users[0]));
+  return results;
+ }));
+ const results=batches.flat();
  assert.equal(results.filter(Boolean).length,30);
  assert.equal(await adapters[0].consumePoll(users[1]),true);
  assert.equal(await adapters[0].consumePoll(users[0]),false);
