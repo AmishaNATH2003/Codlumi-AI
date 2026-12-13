@@ -289,3 +289,12 @@ body {
 .cl-dashboard aside nav { padding-inline:12px; }
 .cl-dashboard aside nav button { border-radius:8px; padding-block:10px; }
 .cl-dashboard main > header { padding-block:14px; }
+
+/* Give the two practice actions stronger typography and interactive feedback. */
+.cl-dashboard .cl-dashboard-quick h3 { font-size:20px; font-weight:700; }
+.cl-dashboard .cl-dashboard-quick p { font-size:15px; line-height:1.6; }
+.cl-dashboard .cl-dashboard-quick .cl-button-secondary { font-size:16px; font-weight:700; min-height:48px; padding:12px 20px; border:1px solid #444; border-radius:8px; color:#f5f5f5; background:#151515; transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease; }
+@media (hover:hover) { .cl-dashboard .cl-dashboard-quick .cl-button-secondary:hover { background:#f5f5f5; color:#080808; border-color:#f5f5f5; box-shadow:0 4px 20px #ffffff15; } }
+.cl-dashboard .cl-dashboard-quick .cl-button-secondary:focus-visible { outline:2px solid #eee; outline-offset:4px; }
+@media (max-width:480px) { .cl-dashboard .cl-dashboard-quick > div:last-child { width:100%; } .cl-dashboard .cl-dashboard-quick .cl-button-secondary { flex:1 1 100%; justify-content:center; } }
+@media (prefers-reduced-motion:reduce) { .cl-dashboard .cl-dashboard-quick .cl-button-secondary { transition:none; } }
