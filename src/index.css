@@ -387,3 +387,10 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-dashboard .cl-generator { border-color:#484848; background:linear-gradient(145deg,#181818,#0b0b0b 65%); box-shadow:0 16px 40px #0009,inset 0 1px 0 #ffffff18,0 0 24px #ffffff0a; transition:box-shadow .2s,border-color .2s; }
 .cl-dashboard .cl-dashboard-quick:hover,.cl-dashboard .cl-dashboard-quick:focus-within,.cl-dashboard .cl-generator:hover,.cl-dashboard .cl-generator:focus-within { border-color:#666; box-shadow:0 16px 40px #000a,inset 0 1px 0 #ffffff20,0 0 28px #ffffff12; }
 @media(prefers-reduced-motion:reduce){.cl-dashboard .cl-dashboard-quick,.cl-dashboard .cl-generator{transition:none;}}
+
+/* Ambient dashboard backdrop: no pointer interception or layout changes. */
+.cl-dashboard { position:relative; isolation:isolate; background-color:#080808; background-image:linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px); background-size:64px 64px; }
+.cl-dashboard::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 50% 0%,#ffffff10,transparent 65%); opacity:.7; animation:cl-ambient-light 14s ease-in-out infinite alternate; }
+.cl-dashboard main { background-color:transparent; }
+@keyframes cl-ambient-light { from { transform:translateX(-8%); opacity:.45; } to { transform:translateX(8%); opacity:.9; } }
+@media(prefers-reduced-motion:reduce){.cl-dashboard::before{animation:none;transform:none;}}
