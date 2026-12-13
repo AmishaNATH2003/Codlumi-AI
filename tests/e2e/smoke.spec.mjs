@@ -22,7 +22,7 @@ async function login(page, email = "tester@example.com") {
   await page.locator("#auth-password").fill("testing-only-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByRole("button", { name: "Skip setup" }).click();
-  await expect(page.getByRole("heading", { name: /Learn to solve problems/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
 }
 
 async function navigate(page, name) {
