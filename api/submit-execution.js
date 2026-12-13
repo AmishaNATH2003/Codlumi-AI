@@ -1,4 +1,5 @@
 import process from "node:process";
+import { executionBackend } from "../server/executionBackend.mjs";
 import { protectAi } from "../server/security.mjs";
 
 export default async function handler(req,res) {
@@ -12,6 +13,11 @@ export default async function handler(req,res) {
   const allowed = ["UserService.java","UserController.java","UserServiceTest.java"];
   if (!names.includes("UserService.java") || !names.includes("UserController.java") || names.some(name=>!allowed.includes(name) || typeof files[name] !== "string" || files[name].length > 12000)) return res.status(400).json({error:"Invalid Java project files."});
   // No browser-supplied owner, score, test manifest or lease is accepted.
-  // Queue writer intentionally not connected until restricted credentials are provisioned.
-  return res.status(503).json({error:"Private execution queue is not connected."});
+  try {
+    const backend=await executionBackend();
+    return res.status(202).json(await backend.submit(req.codlumiUserId,files));
+  } catch(error) {
+    if (["Active execution exists","Submission limit reached","Queue capacity reached"].includes(error?.message)) return res.status(429).json({error:"Execution capacity or submission limit reached."});
+    return res.status(503).json({error:"Execution temporarily unavailable."});
+  }
 }
