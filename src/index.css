@@ -399,3 +399,18 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-ambient-shell:not(.cl-dashboard) main { background-color:#e9e9ec; background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px),radial-gradient(ellipse at center,#ffffff 0%,#ffffff60 35%,transparent 68%),linear-gradient(125deg,transparent 35%,#ffffff80 48%,transparent 62%); }
 @keyframes cl-centered-ambient { from { background-position:0 0,0 0,42% 50%,15% 50%; } to { background-position:0 0,0 0,58% 50%,85% 50%; } }
 @media(prefers-reduced-motion:reduce){.cl-ambient-shell main{animation:none;background-position:0 0,0 0,50% 50%,50% 50%;}}
+
+.cl-workbench{display:grid;grid-template-columns: minmax(0,1fr);gap:12px;align-items:start;}
+.cl-workbench-coach{min-width:0;overflow-wrap:anywhere;}
+.cl-workspace .cl-explorer{padding:12px;background:#111;border-color:#333;}
+.cl-workspace .cl-explorer button{border:1px solid transparent;}
+.cl-workspace .cl-explorer button.bg-indigo-50{background:#292929;border-color:#444;color:#fff;}
+.cl-workspace .cl-explorer button:hover{background:#222;}
+.cl-workspace :is(.bg-white,.bg-violet-50,.bg-indigo-50,.bg-slate-50,.bg-amber-50){background:#151515;border-color:#333;color:#eee;}
+.cl-workspace :is(.text-violet-600,.text-violet-700,.text-indigo-600,.text-indigo-700,.text-slate-700){color:#ddd;}
+.cl-workspace :is(.text-green-600,.text-green-700){color:#86d6a0;}
+.cl-workspace :is(.text-red-600,.text-red-700,.text-red-500){color:#f5a1a1;}
+.cl-workspace :is(.border-violet-200,.border-slate-100,.border-amber-200){border-color:#333;}
+.cl-workspace-actions{padding:14px;border:1px solid #333;border-radius:10px;background:#111;}
+@media(min-width:900px){.cl-workbench{grid-template-columns:170px minmax(0,1fr);}.cl-workbench-coach{grid-column:1/-1;}}
+@media(min-width:1500px){.cl-workbench{grid-template-columns:160px minmax(0,1fr) minmax(260px,30%);}.cl-workbench-coach{grid-column:auto;}}
