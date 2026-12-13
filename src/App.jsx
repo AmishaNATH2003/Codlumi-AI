@@ -329,7 +329,7 @@ export default function App() {
   const dayIndex = Math.floor(Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) / 86400000);
   const dailyChallenge = assessments[dayIndex % assessments.length];
   return (
-    <div className={`min-h-screen cl-ambient-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : activePage === "Assessments" && !selectedAssessment ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
+    <div className={`min-h-screen cl-ambient-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : selectedAssessment ? "codlumi-dark cl-dashboard cl-workspace-shell" : activePage === "Assessments" ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
