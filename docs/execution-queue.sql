@@ -28,4 +28,30 @@ language sql security invoker set search_path = '' as $$
  returning j.*;
 $$;
 revoke all on function codlumi_private.claim_execution_job() from public, anon, authenticated;
+-- Terminal results are accepted only from the current, unexpired lease.
+create function codlumi_private.finish_execution_job(p_id uuid, p_lease uuid, p_result jsonb)
+returns boolean language sql security invoker set search_path = '' as $
+ with finished as (
+ update codlumi_private.execution_jobs
+ set status = 'completed', result = p_result, lease_id = null, lease_until = null, files = '{}'::jsonb
+ where id = p_id and status = 'running' and lease_id = p_lease and lease_until > now()
+ and jsonb_typeof(p_result) = 'object' and octet_length(p_result::text) <= 65536
+ returning id
+ ) select exists(select 1 from finished);
+$;
+revoke all on function codlumi_private.finish_execution_job(uuid,uuid,jsonb) from public, anon, authenticated;
+
+-- Expired jobs fail closed rather than silently running twice.
+create function codlumi_private.expire_execution_jobs()
+returns bigint language sql security invoker set search_path = '' as $
+ with expired as (
+ update codlumi_private.execution_jobs
+ set status = 'failed', lease_id = null, lease_until = null,
+ result = '{"error":"Execution lease expired"}'::jsonb, files = '{}'::jsonb
+ where (status = 'running' and lease_until <= now())
+ or (status = 'queued' and created_at <= now() - interval '5 minutes')
+ returning id
+ ) select count(*) from expired;
+$;
+revoke all on function codlumi_private.expire_execution_jobs() from public, anon, authenticated;
 commit;
