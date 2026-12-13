@@ -56,6 +56,7 @@ export async function protectAi(req, res, deps = {}) {
       res.status(429).json({ error: "AI usage limit reached. Try again later." }); return false;
     }
     if (allowed !== true) { console.error("[Codlumi security] Unexpected quota result", { type: typeof allowed }); return unavailable(res); }
+    req.codlumiUserId = user.id;
     return true;
   } catch (error) {
     console.error("[Codlumi security]", { stage, code: error?.code, status: error?.status, name: error?.name });
