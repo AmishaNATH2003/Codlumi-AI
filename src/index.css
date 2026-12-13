@@ -280,3 +280,12 @@ body {
 .cl-dashboard article { box-shadow:none; border-radius:12px; }
 .cl-dashboard main > div > .bg-slate-900 { border:1px solid #292929; border-radius:14px; background:radial-gradient(ellipse at top right,#292929,#111 65%); }
 .cl-dashboard input,.cl-dashboard select { background:#151515; color:#eee; border-color:#444; }
+
+.cl-dashboard-welcome { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; padding:12px 0 24px; border-bottom:1px solid #292929; }
+.cl-dashboard-welcome h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.04em; font-weight:650; margin:8px 0; }
+.cl-dashboard-welcome .cl-button,.cl-dashboard-quick .cl-button-secondary { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; font-size:13px; }
+.cl-dashboard-quick { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:20px 0; border-block:1px solid #292929; }
+.cl-dashboard-quick h3 { font-size:16px; font-weight:600; margin-bottom:6px; }
+.cl-dashboard aside nav { padding-inline:12px; }
+.cl-dashboard aside nav button { border-radius:8px; padding-block:10px; }
+.cl-dashboard main > header { padding-block:14px; }
