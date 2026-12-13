@@ -368,3 +368,16 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-library select,.cl-library input,.cl-library textarea { background:#151515; color:#eee; border-color:#444; color-scheme:dark; }
 .cl-library article { transition:border-color .2s,background .2s; }
 .cl-library article:hover { border-color:#777; background:#191919; }
+
+.cl-library .cl-generator { background:#0b0b0b; border:1px solid #303030; border-radius:12px; padding:20px; box-shadow:none; }
+.cl-library .cl-generator > div:first-child > div:first-child { background:transparent; padding:0; color:#eee; }
+.cl-library .cl-generator > button { background:#eee; color:#111; border-radius:8px; margin-top:12px; }
+.cl-library .cl-generator > button:hover { background:#ccc; }
+.cl-library .cl-generator select { background:#0b0b0b; border:1px solid #333; border-radius:8px; min-height:46px; }
+.cl-library-filters button { border-color:transparent; background:transparent; border-radius:24px; }
+.cl-library-filters button[aria-pressed=true] { background:#252525; color:#eee; border-color:transparent; }
+.cl-library-list { display:grid; gap:12px; }
+.cl-library .cl-library-row { border:1px solid #303030; border-radius:12px; background:#0b0b0b; }
+.cl-library-row button { display:grid; grid-template-columns:24px minmax(0,1fr) 20px; align-items:center; gap:14px; padding:18px; width:100%; text-align:left; color:#eee; }
+.cl-library-row h4 { font-size:17px; font-weight:600; }
+.cl-library-row p { font-size:13px; color:#aaa; margin-top:5px; }
