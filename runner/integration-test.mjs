@@ -4,7 +4,7 @@ import { createPostgresQueue } from "./postgresQueue.mjs";
 import { runOneJob } from "./worker.mjs";
 
 // Local disposable database only. Never point this test at production.
-const pool = new Pool({host:"127.0.0.1",port:55432,user:"postgres",password:"local-test-only",database:"postgres",connectionTimeoutMillis:5000,statement_timeout:10000,max:1});
+const pool = new Pool({host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres",connectionTimeoutMillis:5000,statement_timeout:10000,max:1});
 const client = await pool.connect().catch(async error=>{await pool.end();throw error;});
 try {
   await client.query("begin");
