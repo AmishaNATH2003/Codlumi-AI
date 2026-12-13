@@ -8,10 +8,16 @@ const base = new URL(process.env.TEST_BASE_URL || "http://localhost:3000");
 assert(["localhost","127.0.0.1"].includes(base.hostname) && base.protocol === "http:", "Local HTTP server required");
 assert(process.env.TEST_ACCESS_TOKEN, "Set TEST_ACCESS_TOKEN for a dedicated verified test account");
 assert.equal(process.env.TEST_ALLOW_ACTIVITY_WRITE, "yes", "Explicit test activity write consent required");
-const token = process.env.TEST_ACCESS_TOKEN;
+const token = process.env.TEST_ACCESS_TOKEN.trim().replace(/^Bearer\\s+/i, "");
 const client = createClient(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: "Bearer " + token } } });
 const {data: identity, error: authError} = await client.auth.getUser(token);
-assert(!authError && identity.user?.email_confirmed_at, "Verified test account required");
+if (authError) {
+  console.error("Supabase authentication failed:", { status: authError.status, code: authError.code, name: authError.name });
+  process.exit(1);
+}
+assert(identity?.user?.id, "Supabase returned no authenticated user");
+assert(!identity.user.is_anonymous, "Anonymous accounts cannot run this test");
+assert(identity.user.email_confirmed_at, "Account email is not verified");
 async function post(path, body) {
   const response = await fetch(new URL(path, base), {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+token}, body:JSON.stringify(body), signal:AbortSignal.timeout(90000)});
   assert.equal(response.status,200,path+" returned HTTP "+response.status);
