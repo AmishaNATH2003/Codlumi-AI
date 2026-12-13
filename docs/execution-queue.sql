@@ -21,16 +21,16 @@ create index execution_pending on codlumi_private.execution_jobs(created_at) whe
 -- Invoker only: a dedicated worker role and restricted grants must be provisioned separately.
 create function codlumi_private.claim_execution_job()
 returns setof codlumi_private.execution_jobs
-language sql security invoker set search_path = '' as $$
+language sql security invoker set search_path = '' as $queue_body$
  update codlumi_private.execution_jobs j
  set status = 'running', lease_id = gen_random_uuid(), lease_until = now() + interval '180 seconds'
  where j.id = (select q.id from codlumi_private.execution_jobs q where q.status = 'queued' and q.created_at > now() - interval '5 minutes' order by q.created_at, q.id for update skip locked limit 1)
  returning j.*;
-$$;
+$queue_body$;
 revoke all on function codlumi_private.claim_execution_job() from public, anon, authenticated;
 -- Terminal results are accepted only from the current, unexpired lease.
 create function codlumi_private.finish_execution_job(p_id uuid, p_lease uuid, p_result jsonb)
-returns boolean language sql security invoker set search_path = '' as $
+returns boolean language sql security invoker set search_path = '' as $queue_body$
  with finished as (
  update codlumi_private.execution_jobs
  set status = 'completed', result = p_result, lease_id = null, lease_until = null, files = '{}'::jsonb
@@ -38,12 +38,12 @@ returns boolean language sql security invoker set search_path = '' as $
  and jsonb_typeof(p_result) = 'object' and octet_length(p_result::text) <= 65536
  returning id
  ) select exists(select 1 from finished);
-$;
+$queue_body$;
 revoke all on function codlumi_private.finish_execution_job(uuid,uuid,jsonb) from public, anon, authenticated;
 
 -- Expired jobs fail closed rather than silently running twice.
 create function codlumi_private.expire_execution_jobs()
-returns bigint language sql security invoker set search_path = '' as $
+returns bigint language sql security invoker set search_path = '' as $queue_body$
  with expired as (
  update codlumi_private.execution_jobs
  set status = 'failed', lease_id = null, lease_until = null,
@@ -52,6 +52,6 @@ returns bigint language sql security invoker set search_path = '' as $
  or (status = 'queued' and created_at <= now() - interval '5 minutes')
  returning id
  ) select count(*) from expired;
-$;
+$queue_body$;
 revoke all on function codlumi_private.expire_execution_jobs() from public, anon, authenticated;
 commit;
