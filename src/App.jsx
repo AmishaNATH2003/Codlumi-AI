@@ -18,7 +18,8 @@ import {
   getAssessmentSession,
 } from "./utils/assessmentSession";
 
-import { readUserStorage } from "./utils/userStorage";
+import Onboarding from "./components/Onboarding";
+import { readUserStorage, writeUserStorage } from "./utils/userStorage";
 
 import {
   LayoutDashboard,
@@ -132,6 +133,7 @@ function buildInterviewContext(assessment) {
 }
 
 export default function App() {
+  const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
     useState("Dashboard");
 
@@ -316,8 +318,12 @@ export default function App() {
         ? "—"
         : attemptsCount;
 
+  if (!preferences) return <Onboarding onFinish={value => { writeUserStorage("onboarding:v1", value); setPreferences(value); }} />;
+
+  const preferredId = { Java: 1, SQL: 2, React: 3 }[preferences.technology];
+  const recommended = [...assessments].sort((a,b) => Number(b.id === preferredId) - Number(a.id === preferredId));
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
+    <div className={`min-h-screen bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : ""}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
@@ -343,14 +349,8 @@ export default function App() {
           {/* LOGO */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-7">
             <div className="flex items-center gap-2">
-              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
-
-              <span className="text-xl font-bold tracking-tight">
-                Codlumi{" "}
-                <span className="text-indigo-600">
-                  AI
-                </span>
-              </span>
+              <Code2 size={26} aria-hidden="true" />
+              <span className="text-xl font-bold tracking-tight">Codlumi AI</span>
             </div>
 
             <button
@@ -487,7 +487,7 @@ export default function App() {
                         </h3>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          Assessment statistics from Supabase
+                          Your recorded assessment activity
                         </p>
                       </div>
 
@@ -629,13 +629,13 @@ export default function App() {
                   </h3>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    Start with a realistic development challenge.
+                    {activePage === "Dashboard" && preferredId ? `Prioritized for your ${preferences.technology} practice goal.` : "Start with a realistic development challenge."}
                   </p>
                 </div>
 
                 {/* PREDEFINED ASSESSMENTS */}
                 <div className="grid gap-5 lg:grid-cols-3">
-                  {assessments.map((item) => (
+                  {(activePage === "Dashboard" ? recommended : assessments).map((item) => (
                     <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
