@@ -12,7 +12,7 @@ create table codlumi_private.execution_jobs (
  lease_id uuid,
  lease_until timestamptz,
  result jsonb,
- check ((status = 'running') = (lease_id is not null and lease_until is not null))
+ check ((status = 'running' and lease_id is not null and lease_until is not null) or (status <> 'running' and lease_id is null and lease_until is null))
 );
 alter table codlumi_private.execution_jobs enable row level security;
 revoke all on codlumi_private.execution_jobs from public, anon, authenticated;
@@ -23,8 +23,8 @@ create function codlumi_private.claim_execution_job()
 returns setof codlumi_private.execution_jobs
 language sql security invoker set search_path = '' as $$
  update codlumi_private.execution_jobs j
- set status = 'running', lease_id = gen_random_uuid(), lease_until = now() + interval '60 seconds'
- where j.id = (select q.id from codlumi_private.execution_jobs q where q.status = 'queued' order by q.created_at, q.id for update skip locked limit 1)
+ set status = 'running', lease_id = gen_random_uuid(), lease_until = now() + interval '180 seconds'
+ where j.id = (select q.id from codlumi_private.execution_jobs q where q.status = 'queued' and q.created_at > now() - interval '5 minutes' order by q.created_at, q.id for update skip locked limit 1)
  returning j.*;
 $$;
 revoke all on function codlumi_private.claim_execution_job() from public, anon, authenticated;
