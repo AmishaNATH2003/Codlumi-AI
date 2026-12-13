@@ -5,6 +5,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { challenges } from "../src/data/challenges.js";
 
+import { validateExecutionResult } from "../server/executionResult.mjs";
+
 const root = mkdtempSync(join(tmpdir(), "codlumi-fixture-"));
 try {
   for (const variant of ["reference", "broken"]) {
@@ -31,7 +33,16 @@ try {
     if (count("tests") !== 4 || count("skipped") !== 0) throw new Error("Incomplete test suite");
     const failed = count("failures") + count("errors");
     if (!Number.isFinite(failed) || (variant === "reference" ? run.status !== 0 || failed !== 0 : run.status !== 1 || failed === 0)) throw new Error("Unexpected result for " + variant);
-    console.log(variant + ": " + (4-failed) + "/4 passed");
+    // Trusted fixture reports only; candidate-controlled XML is not a grading oracle.
+    const expectedIds = ["zeroRejected", "negativeRejected", "existingUser", "missingUser"];
+    const tests = [...report.matchAll(/<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)].map(match => ({
+      id: match[1].match(/\bname="([^"]+)"/)?.[1],
+      status: /<(?:failure|error)\b/.test(match[2] || "") ? "failed" : /<skipped\b/.test(match[2] || "") ? "timeout" : "passed"
+    }));
+    const score = validateExecutionResult({tests}, expectedIds);
+    if (!score.testsExecuted || score.passed !== 4-failed) throw new Error("Inconsistent fixture report");
+    console.log(variant + ": " + score.passed + "/" + score.total + " passed; correctness=" + score.correctness);
+    console.log(JSON.stringify({variant, tests, ...score}));
   }
   console.log("CODLUMI_FIXTURE_VERIFICATION_PASSED");
 } finally {
