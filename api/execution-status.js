@@ -9,6 +9,10 @@ export default async function handler(req,res) {
   if(typeof jobId!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) return res.status(400).json({error:"Invalid job ID."});
   try {
     const backend=await executionBackend();
+    if (!(await backend.consumePoll(req.codlumiUserId))) {
+      res.setHeader("Retry-After","60");
+      return res.status(429).json({error:"Execution status limit reached."});
+    }
     const job=await backend.status(req.codlumiUserId,jobId);
     return job?res.status(200).json(job):res.status(404).json({error:"Execution not found."});
   } catch {
