@@ -145,6 +145,7 @@ export default function AssessmentWorkspace({
     useState("");
   const [cloudStatus, setCloudStatus] = useState("");
 
+  const [completionProof, setCompletionProof] = useState(null);
   const [evaluation, setEvaluation] = useState(() => {
     const saved =
       getAssessmentResults()[assessment.id];
@@ -225,6 +226,7 @@ export default function AssessmentWorkspace({
     shareCodeWithInterview(updatedFiles);
 
     setResults(null);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -306,7 +308,8 @@ export default function AssessmentWorkspace({
     );
 
     if (changedFiles.length === 0) {
-      setEvaluation(null);
+      setCompletionProof(null);
+    setEvaluation(null);
       setSubmitted(false);
       setCloudStatus("");
       setSaveError("");
@@ -317,6 +320,7 @@ export default function AssessmentWorkspace({
     }
 
     setEvaluating(true);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -361,6 +365,7 @@ export default function AssessmentWorkspace({
         );
       }
 
+      setCompletionProof(typeof data.completionProof === "string" ? data.completionProof : null);
       setEvaluation(data.evaluation);
 
       if (Array.isArray(data.sourceChecks?.checks)) {
@@ -469,9 +474,19 @@ export default function AssessmentWorkspace({
     try {
       await saveCloudAssessment(savedResult);
 
-      setCloudStatus(
-        "Assessment saved to Supabase successfully."
-      );
+      setCloudStatus("Assessment saved to Supabase successfully.");
+      if (completionProof) {
+        try {
+          const response = await authenticatedFetch("/api/complete-assessment", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ completionProof }),
+          });
+          if (!response.ok || (await response.json()).recorded !== true) throw new Error("Activity not recorded");
+          setCloudStatus("Assessment saved. Verified practice activity recorded.");
+        } catch {
+          setCloudStatus("Assessment saved, but verified activity could not be recorded. Evaluate again to retry.");
+        }
+      }
     } catch (error) {
       console.error(
         "Assessment cloud save failed:",
@@ -541,6 +556,7 @@ export default function AssessmentWorkspace({
 
     setResults(null);
     setShowHint(false);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
