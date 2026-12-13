@@ -134,6 +134,7 @@ function buildInterviewContext(assessment) {
 }
 
 export default function App() {
+  const [assessmentFilter, setAssessmentFilter] = useState("All");
   const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
     useState("Dashboard");
@@ -327,7 +328,7 @@ export default function App() {
   const dayIndex = Math.floor(Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) / 86400000);
   const dailyChallenge = assessments[dayIndex % assessments.length];
   return (
-    <div className={`min-h-screen bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : ""}`}>
+    <div className={`min-h-screen bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : activePage === "Assessments" && !selectedAssessment ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
@@ -464,6 +465,7 @@ export default function App() {
                     <button type="button" className="cl-button" onClick={() => choosePage("Assessments")}>Explore assessments <ArrowRight size={16}/></button>
                   </section>
                 )}
+                {activePage === "Assessments" && <section className="cl-dashboard-welcome"><div><p className="cl-muted text-xs">ENGINEERING PRACTICE</p><h2>Build skills by solving real problems.</h2><p className="cl-muted text-sm">Choose a debugging challenge or generate a project with AI.</p></div></section>}
                 {/* DASHBOARD STATISTICS */}
                 {activePage === "Dashboard" && (
                   <>
@@ -621,9 +623,10 @@ export default function App() {
                   </p>
                 </div>
 
+                {activePage === "Assessments" && <div className="cl-library-filters" role="group" aria-label="Filter assessments">{["All","Java","SQL","React"].map(tech=><button type="button" key={tech} aria-pressed={assessmentFilter===tech} onClick={()=>setAssessmentFilter(tech)}>{tech}</button>)}</div>}
                 {/* PREDEFINED ASSESSMENTS */}
                 <div className="grid gap-5 lg:grid-cols-3">
-                  {(activePage === "Dashboard" ? recommended : assessments).map((item) => (
+                  {(activePage === "Dashboard" ? recommended : assessments.filter(item=>assessmentFilter==="All" || item.id==={Java:1,SQL:2,React:3}[assessmentFilter])).map((item) => (
                     <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
