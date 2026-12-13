@@ -251,3 +251,32 @@ body {
 .cl-auth-layout .cl-auth-form label + div:focus-within { border-color: #aaa; box-shadow: 0 0 0 3px #ffffff12; }
 @media (max-width:1023px) { .cl-auth-layout { background: radial-gradient(ellipse at 50% 30%,#191919,#080808 80%); } .cl-auth-layout .cl-auth-content::before { inset: -10px; } }
 @media (prefers-reduced-motion:reduce) { .cl-auth-layout .cl-auth-content::before, .cl-auth-layout .cl-auth-form label + div { transition: none; } }
+
+/* Onboarding and dashboard: scoped to avoid restyling unfinished workspaces. */
+.cl-onboarding { min-height:100svh; background:radial-gradient(ellipse at 50% 15%,#202020,#080808 65%); padding:24px; color:#f5f5f5; }
+.cl-onboarding-header { display:flex; justify-content:space-between; align-items:center; max-width:1120px; margin:auto; gap:16px; }
+.cl-onboarding-header button { color:#aaa; font-size:14px; }
+.cl-onboarding-panel { max-width:480px; margin:clamp(48px,12vh,120px) auto 40px; }
+.cl-onboarding-panel h1 { font-size:clamp(26px,4vw,36px); font-weight:650; letter-spacing:-.035em; margin:24px 0 8px; }
+.cl-onboarding-track { display:flex; gap:6px; margin-top:12px; }
+.cl-onboarding-track span { flex:1; height:3px; background:#303030; border-radius:3px; }
+.cl-onboarding-track .active { background:#eee; }
+.cl-onboarding-options { display:grid; gap:10px; margin:28px 0; }
+.cl-onboarding-options button { display:flex; align-items:center; justify-content:space-between; text-align:left; min-height:58px; padding:14px 18px; border:1px solid #333; border-radius:10px; background:#111; color:#eee; }
+.cl-onboarding-options button:hover,.cl-onboarding-options button[aria-pressed=true] { border-color:#aaa; background:#202020; }
+.cl-onboarding button:focus-visible { outline:2px solid #ddd; outline-offset:4px; }
+.cl-onboarding button:disabled { opacity:.4; cursor:not-allowed; }
+.cl-onboarding-panel .cl-button,.cl-onboarding-panel .cl-button-secondary { display:inline-flex; align-items:center; gap:8px; padding:12px 18px; }
+.cl-dashboard { background:#080808; color:#f5f5f5; }
+.cl-dashboard :is(aside,header,article,.bg-white) { background:#111; border-color:#292929; color:#f5f5f5; }
+.cl-dashboard :is(.bg-indigo-50,.bg-slate-900,.bg-slate-100) { background:#151515; border-color:#292929; }
+.cl-dashboard :is(.text-slate-900,.text-indigo-700,.text-indigo-600,.text-indigo-300) { color:#eee; }
+.cl-dashboard :is(.text-slate-500,.text-slate-600,.text-slate-300) { color:#aaa; }
+.cl-dashboard :is(.bg-indigo-600,.bg-indigo-500,.bg-violet-600) { background:#eee; color:#111; }
+.cl-dashboard :is(.bg-indigo-600,.bg-indigo-500,.bg-violet-600):hover { background:#ccc; }
+.cl-dashboard nav button:hover { background:#222; }
+.cl-dashboard nav button[aria-current=page] { background:#252525; color:#fff; }
+.cl-dashboard :is(.border-slate-200,.border-slate-100,.border-indigo-200) { border-color:#292929; }
+.cl-dashboard article { box-shadow:none; border-radius:12px; }
+.cl-dashboard main > div > .bg-slate-900 { border:1px solid #292929; border-radius:14px; background:radial-gradient(ellipse at top right,#292929,#111 65%); }
+.cl-dashboard input,.cl-dashboard select { background:#151515; color:#eee; border-color:#444; }
