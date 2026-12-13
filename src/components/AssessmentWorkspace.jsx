@@ -584,7 +584,7 @@ export default function AssessmentWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="cl-workspace space-y-5">
       <button
         type="button"
         onClick={onBack}
@@ -623,8 +623,8 @@ export default function AssessmentWorkspace({
         </ul>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-        <aside className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="cl-workbench">
+        <aside className="cl-explorer rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">
             Project Explorer
           </h3>
@@ -670,7 +670,7 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="390px"
+            height="480px"
             language={languageFor(activeFile)}
             theme="vs-dark"
             path={`${assessment.id}/${activeFile}`}
@@ -688,8 +688,7 @@ export default function AssessmentWorkspace({
             }}
           />
         </div>
-      </div>
-
+      <div className="cl-workbench-coach">
       <DebuggingCoach
         key={assessment.id}
         assessmentId={assessment.id}
@@ -700,8 +699,10 @@ export default function AssessmentWorkspace({
           ...(challenge.instructions || []),
         ].join("\n")}
       />
+      </div>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="cl-workspace-actions flex flex-wrap items-center gap-3">
         {!isGenerated && (
           <>
             <button
