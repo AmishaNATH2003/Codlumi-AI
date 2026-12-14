@@ -756,6 +756,22 @@ export default function AssessmentWorkspace({
         <ExecutionPanel key={assessment.id} files={files} disabled={saving || evaluating} />
       )}
 
+      {(isGenerated || assessment.id !== 1) && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold">Execution tests</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Runtime testing is not yet supported for this project. Use AI evaluation for static feedback.
+              </p>
+            </div>
+            <button type="button" disabled className="cl-button flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold opacity-50">
+              <Play size={16} aria-hidden="true" /> Run Tests
+            </button>
+          </div>
+        </section>
+      )}
+
       {evaluationError && (
         <p
           role="alert"
