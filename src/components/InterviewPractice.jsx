@@ -220,11 +220,13 @@ export default function InterviewPractice({
   const [experience, setExperience] = useState("guided");
   const [startedAt, setStartedAt] = useState(null);
   const [elapsed, setElapsed] = useState(0);
+  const [pausedAt, setPausedAt] = useState(null);
+  const [confirmExit, setConfirmExit] = useState(false);
   useEffect(() => {
-    if (!startedAt || finished) return;
+    if (!startedAt || finished || pausedAt) return;
     const timer = window.setInterval(() => setElapsed(Math.floor((Date.now()-startedAt)/1000)),1000);
     return () => window.clearInterval(timer);
-  }, [startedAt, finished]);
+  }, [startedAt, finished, pausedAt]);
   const [speechRate, setSpeechRate] = useState(0.95);
   const [autoNarrate, setAutoNarrate] = useState(false);
   const [voiceName, setVoiceName] = useState("");
@@ -460,6 +462,8 @@ export default function InterviewPractice({
         );
       }
 
+      setPausedAt(null);
+      setConfirmExit(false);
       setStartedAt(Date.now());
       setElapsed(0);
       setCurrentQuestion(data.question);
@@ -654,7 +658,25 @@ export default function InterviewPractice({
   };
 
   // Restart interview while retaining the selected mode.
+  const pauseInterview = () => {
+    if (loading || finished || pausedAt) return;
+    stopPlayback(); stopListening();
+    setPausedAt(Date.now());
+  };
+  const resumeInterview = () => {
+    if (!pausedAt) return;
+    setStartedAt(previous => previous + Date.now() - pausedAt);
+    setPausedAt(null);
+  };
+  useEffect(() => {
+    if (!currentQuestion || finished) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [currentQuestion, finished]);
   const restart = () => {
+    setPausedAt(null);
+    setConfirmExit(false);
     setStartedAt(null);
     setElapsed(0);
     requestIdRef.current += 1;
@@ -1152,6 +1174,10 @@ export default function InterviewPractice({
               : "Assignment-based interview"}
           </p>
 
+          <div className="mt-3 flex flex-wrap gap-3"><button type="button" disabled={loading} onClick={pausedAt ? resumeInterview : pauseInterview} className="rounded-lg border border-slate-200 px-4 py-2 text-sm">{pausedAt ? "Resume interview" : "Pause interview"}</button><button type="button" disabled={loading} onClick={()=>{pauseInterview();setConfirmExit(true);}} className="rounded-lg border border-slate-200 px-4 py-2 text-sm">End interview</button></div>
+          {confirmExit && <div role="alert" className="mt-3 rounded-xl border border-slate-200 p-4"><p>End this interview? Unfinished practice will not be saved.</p><div className="mt-3 flex gap-3"><button type="button" onClick={restart} className="cl-interview-primary">End interview</button><button type="button" onClick={()=>setConfirmExit(false)} className="rounded-lg border border-slate-200 px-4">Keep practicing</button></div></div>}
+          {pausedAt && <p role="status" className="mt-3">Interview paused. Resume when you are ready.</p>}
+          <fieldset disabled={Boolean(pausedAt)} className="min-w-0">
           <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
           <div className="cl-interviewer"><div className={`cl-interviewer-orb ${speaking || listening ? "cl-voice-active" : ""}`} aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong>{(speaking || listening) && <div className="cl-voice-bars" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i} style={{animationDelay:`${i*100}ms`}}/>)}</div>}<span>{loading ? "Evaluating your answer" : speaking ? "Reading question aloud" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
           <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={loading || listening} onClick={speaking ? stopPlayback : () => playQuestion()} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50">{speaking ? <VolumeX size={18}/> : <Volume2 size={18}/>} {speaking ? "Stop playback" : "Read question aloud"}</button><span role="status" className="text-sm">{speaking ? "Interviewer speaking" : loading ? "Evaluating" : listening ? "Listening / connecting" : "Ready"}</span></div>
@@ -1324,6 +1350,7 @@ export default function InterviewPractice({
               </div>
             </div>
           )}
+          </fieldset>
         </section>
       )}
 
