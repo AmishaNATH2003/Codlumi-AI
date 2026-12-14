@@ -10,7 +10,8 @@ import ProfileHeader from "./components/ProfileHeader";
 import AccountSettings from "./components/AccountSettings";
 
 import { challenges } from "./data/challenges";
-import { getCloudAssessments } from "./lib/cloudProgress";
+import { supabase } from "./lib/supabase";
+import { calculateVerifiedStats } from "./lib/verifiedStats.mjs";
 import { getAssessmentResults } from "./utils/progressStorage";
 
 import {
@@ -179,7 +180,18 @@ export default function App() {
 
     async function loadDashboardStats() {
       try {
-        const rows = await getCloudAssessments();
+        const rows = [];
+        for (let offset = 0; !cancelled; offset += 500) {
+          const { data, error } = await supabase.from("codlumi_verified_activity")
+            .select("proof_id,kind,subject_id,score,completed_at")
+            .eq("kind", "assessment")
+            .order("completed_at", { ascending: true })
+            .order("proof_id", { ascending: true })
+            .range(offset, offset + 499);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < 500) break;
+        }
 
         if (cancelled) return;
 
@@ -216,11 +228,7 @@ export default function App() {
 
   // Statistics are calculated exclusively from
   // the signed-in user's cloud assessment rows.
-  const completedCount = cloudAssessments.filter(
-    (row) => row.status === "completed"
-  ).length;
-
-  const attemptsCount = cloudAssessments.length;
+  const { uniqueAssessments: completedCount, attempts: attemptsCount, averageScore } = calculateVerifiedStats(cloudAssessments);
 
   const savedAssessmentResult = savedAssessment
     ? progress[savedAssessment.id]
@@ -477,7 +485,7 @@ export default function App() {
                         </h3>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          Your recorded assessment activity
+                          Server-recorded AI static reviews · not runtime-tested
                         </p>
                       </div>
 
@@ -517,7 +525,7 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       {[
                         [
                           "Available Challenges",
@@ -525,15 +533,16 @@ export default function App() {
                           Code2,
                         ],
                         [
-                          "Completed",
+                          "Verified completions",
                           completedDisplay,
                           CheckCircle2,
                         ],
                         [
-                          "Attempts Recorded",
+                          "Verified attempts",
                           attemptsDisplay,
                           Clock3,
                         ],
+                        ["Average review score", cloudStatus === "ready" && averageScore !== null ? `${averageScore}%` : "—", BarChart3],
                       ].map(([label, value, Icon]) => (
                         <div
                           key={label}
