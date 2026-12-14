@@ -18,6 +18,7 @@ import {
 
 import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
+import ExecutionPanel from "./ExecutionPanel.jsx";
 
 import {
   ArrowLeft,
@@ -751,6 +752,10 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
+      {!isGenerated && assessment.id === 1 && (
+        <ExecutionPanel key={assessment.id} files={files} disabled={saving || evaluating} />
+      )}
+
       {evaluationError && (
         <p
           role="alert"
@@ -834,7 +839,7 @@ export default function AssessmentWorkspace({
           <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
             Scores are based on static AI review.
             Predefined challenges also use source-pattern
-            checks. Candidate code was not compiled or executed.
+            checks. This AI report does not use runtime test outcomes.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
