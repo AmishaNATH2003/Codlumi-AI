@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   Mic,
+  Volume2,
+  VolumeX,
   MicOff,
   Send,
   RotateCcw,
@@ -214,6 +216,8 @@ export default function InterviewPractice({
   const [finished, setFinished] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const [speaking, setSpeaking] = useState(false);
+  const speechRef = useRef(null);
   const recognitionRef = useRef(null);
   const transcriptRef = useRef("");
   const requestIdRef = useRef(0);
@@ -237,6 +241,7 @@ export default function InterviewPractice({
       const recognition = recognitionRef.current;
       recognitionRef.current = null;
       recognition?.abort();
+      if (speechRef.current) { speechRef.current = null; window.speechSynthesis?.cancel(); }
     };
   }, []);
 
@@ -247,8 +252,27 @@ export default function InterviewPractice({
     setListening(false);
   };
 
+  const stopPlayback = () => {
+    if (speechRef.current) { speechRef.current = null; window.speechSynthesis?.cancel(); }
+    setSpeaking(false);
+  };
+  const playQuestion = () => {
+    if (recognitionRef.current || loading || !currentQuestion || finished) return;
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { setError("Question playback is unavailable in this browser."); return; }
+    stopPlayback();
+    const utterance = new window.SpeechSynthesisUtterance(currentQuestion);
+    utterance.lang = "en-IN";
+    utterance.rate = 0.95;
+    speechRef.current = utterance;
+    const finish = () => { if (speechRef.current === utterance) { speechRef.current = null; setSpeaking(false); } };
+    utterance.onend = finish;
+    utterance.onerror = () => { if (speechRef.current === utterance) { finish(); setError("Question playback interrupted. You can read the question below."); } };
+    setSpeaking(true);
+    try { window.speechSynthesis.speak(utterance); } catch { finish(); setError("Unable to play question."); }
+  };
+
   const startListening = () => {
-    if (recognitionRef.current || loading || feedback || !currentQuestion || finished) return;
+    if (speechRef.current || recognitionRef.current || loading || feedback || !currentQuestion || finished) return;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setError("Voice input is unavailable in this browser. You can type your answer.");
@@ -377,6 +401,7 @@ export default function InterviewPractice({
   const startInterview = async () => {
     if (loading || parsingResume || !chosenContext) return;
 
+    stopPlayback();
     stopListening();
 
     const requestId = ++requestIdRef.current;
@@ -433,7 +458,7 @@ export default function InterviewPractice({
       loading ||
       feedback !== null ||
       !currentQuestion ||
-      listening || recognitionRef.current
+      listening || speechRef.current || recognitionRef.current
     ) {
       return;
     }
@@ -1088,7 +1113,8 @@ export default function InterviewPractice({
           </p>
 
           <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
-          <div className="cl-interviewer"><div className="cl-interviewer-orb" aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong><span>{loading ? "Evaluating your answer" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
+          <div className="cl-interviewer"><div className={`cl-interviewer-orb ${speaking || listening ? "cl-voice-active" : ""}`} aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong>{(speaking || listening) && <div className="cl-voice-bars" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i} style={{animationDelay:`${i*100}ms`}}/>)}</div>}<span>{loading ? "Evaluating your answer" : speaking ? "Reading question aloud" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={loading || listening} onClick={speaking ? stopPlayback : playQuestion} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50">{speaking ? <VolumeX size={18}/> : <Volume2 size={18}/>} {speaking ? "Stop playback" : "Read question aloud"}</button><span role="status" className="text-sm">{speaking ? "Interviewer speaking" : loading ? "Evaluating" : listening ? "Listening / connecting" : "Ready"}</span></div>
           <h3 className="mt-5 text-xl font-semibold leading-8">
             {currentQuestion}
           </h3>
@@ -1117,7 +1143,7 @@ export default function InterviewPractice({
                     ? stopListening
                     : startListening
                 }
-                disabled={loading}
+                disabled={loading || speaking}
                 className={`flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 ${
                   listening
                     ? "bg-red-500"
@@ -1140,7 +1166,7 @@ export default function InterviewPractice({
                 onClick={submitAnswer}
                 disabled={
                   loading ||
-                  listening ||
+                  listening || speaking ||
                   !answer.trim()
                 }
                 className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-3 text-sm font-semibold text-indigo-700 disabled:opacity-50"
