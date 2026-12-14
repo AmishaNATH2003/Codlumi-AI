@@ -10,6 +10,11 @@ export function createPostgresQueue(db) {
       if (!Array.isArray(rows) || rows.length > 1) throw new Error("Invalid claim response");
       return rows[0] ?? null;
     },
+    async readGeneratedManifest(id, lease) {
+      const {rows} = await db.query("select codlumi_private.read_generated_grading_manifest($1::uuid,$2::uuid) as manifest",[id,lease]);
+      if (rows.length !== 1 || !rows[0].manifest) throw new Error("Grading manifest unavailable");
+      return rows[0].manifest;
+    },
     async finish(id, lease, result) {
       const { rows } = await db.query(
         "select codlumi_private.finish_execution_job($1::uuid, $2::uuid, $3::jsonb) as accepted",
