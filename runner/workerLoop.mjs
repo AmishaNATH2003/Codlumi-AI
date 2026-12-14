@@ -3,14 +3,14 @@ import { runOneJob } from "./worker.mjs";
 
 // A trusted host supplies the database adapter and isolated executor.
 // Shutdown stops new claims and allows the current job to finish.
-export async function runWorkerLoop({queue, executor, signal, enabled = false, onEvent = () => {}, wait = sleep}) {
+export async function runWorkerLoop({queue, executor, generatedEnabled = false, generatedObserve, signal, enabled = false, onEvent = () => {}, wait = sleep}) {
   if (enabled !== true) return;
   if (!signal || typeof executor !== "function") throw new Error("Worker configuration required");
   let failures = 0;
   while (!signal.aborted) {
     let delay = 1000;
     try {
-      const result = await runOneJob({queue, executor, enabled:true});
+      const result = await runOneJob({queue, executor, generatedEnabled, generatedObserve, enabled:true});
       failures = 0;
       onEvent({status:result.status});
       delay = result.status === "idle" ? 2000 : 250;
