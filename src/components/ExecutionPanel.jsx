@@ -7,7 +7,7 @@ const outcomes = { passed: "Passed", failed: "Failed", compile_error: "Compilati
 const post = (path, body, signal) => authenticatedFetch(path, {
   method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
 });
-export default function ExecutionPanel({ files, disabled }) {
+export default function ExecutionPanel({ files, disabled, assessmentId = 1, testDescriptions = [] }) {
   const [job, setJob] = useState(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export default function ExecutionPanel({ files, disabled }) {
     const deadline = Date.now() + 500000;
     const timeout = setTimeout(() => request.abort(), 500000);
     try {
-      const response = await post("/api/submit-execution", { assessmentId: 1, files }, signal);
+      const response = await post("/api/submit-execution", { assessmentId, files }, signal);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to submit execution.");
       if (typeof data.id !== "string" || data.status !== "queued") throw new Error("Invalid execution response.");
@@ -76,7 +76,7 @@ export default function ExecutionPanel({ files, disabled }) {
         <p className="text-sm font-semibold">{result.passed}/{result.total} passed</p>
         {!result.testsExecuted && <p className="text-xs text-slate-500">Not all tests executed successfully.</p>}
         <ul className="mt-2 divide-y divide-slate-500/20">
-          {tests.map(test => <li key={test.id} className="flex justify-between gap-3 py-3 text-sm"><span>{labels[test.id] || "Test"}</span><span className={test.status === "passed" ? "text-green-500" : "text-amber-500"}>{outcomes[test.status] || "Unknown"}</span></li>)}
+          {tests.map(test => <li key={test.id} className="flex justify-between gap-3 py-3 text-sm"><span>{testDescriptions.find(item => item.id === test.id)?.description || labels[test.id] || "Test"}</span><span className={test.status === "passed" ? "text-green-500" : "text-amber-500"}>{outcomes[test.status] || "Unknown"}</span></li>)}
         </ul>
       </div>}
     </section>
