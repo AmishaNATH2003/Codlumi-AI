@@ -5,6 +5,11 @@ export function createExecutionAdmission(db) {
       if(rows.length!==1 || typeof rows[0].id!=="string") throw new Error("Invalid admission response");
       return {id:rows[0].id,status:"queued"};
     },
+    async submitGenerated(userId,artifactId,files) {
+      const {rows}=await db.query("select codlumi_private.admit_generated_execution($1::uuid,$2::uuid,$3::jsonb) as id",[userId,artifactId,JSON.stringify(files)]);
+      if(rows.length!==1 || typeof rows[0].id!=="string") throw new Error("Invalid admission response");
+      return {id:rows[0].id,status:"queued"};
+    },
     async consumePoll(userId) {
       const {rows}=await db.query("select codlumi_private.consume_execution_poll($1::uuid) as allowed",[userId]);
       return rows.length===1 && rows[0].allowed===true;
