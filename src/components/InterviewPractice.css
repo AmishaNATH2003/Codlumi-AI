@@ -20,3 +20,15 @@
 .cl-score-progress{width:100%;height:6px;accent-color:#ddd}
 .cl-interview-primary{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.cl-interviewer-orb{animation:none}}
+
+/* Keep the interview surface readable even inside the legacy light dashboard. */
+.cl-interview{background:#080808;border:1px solid #292929;border-radius:20px;padding:clamp(16px,3vw,32px);overflow-wrap:anywhere}
+.cl-interview>div:first-child h2{color:#f5f5f5;letter-spacing:-.035em}
+.cl-interview>div:first-child p{color:#bcbcbc}
+.cl-interview :is(section,button,label,div)[class*="bg-green-50"]{background:#14221a;color:#a9dfb7}
+.cl-interview [class*="text-green-700"]{color:#a9dfb7}
+.cl-interview [class*="bg-red-50"]{background:#291719;color:#ffb8b8}
+.cl-interview [class*="bg-amber-50"]{background:#282116;color:#f4d59c}
+.cl-interview label:has(input:checked){border-color:#ddd;background:#252525}
+.cl-interview textarea::placeholder{color:#aaa}
+@media(max-width:600px){.cl-interview{padding:14px;border-radius:14px}.cl-interview section{padding:16px}.cl-interviewer{padding:18px 10px}}
