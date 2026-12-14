@@ -217,6 +217,14 @@ export default function InterviewPractice({
   const [saved, setSaved] = useState(false);
 
   const [speaking, setSpeaking] = useState(false);
+  const [experience, setExperience] = useState("guided");
+  const [startedAt, setStartedAt] = useState(null);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!startedAt || finished) return;
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now()-startedAt)/1000)),1000);
+    return () => window.clearInterval(timer);
+  }, [startedAt, finished]);
   const [speechRate, setSpeechRate] = useState(0.95);
   const [autoNarrate, setAutoNarrate] = useState(false);
   const [voiceName, setVoiceName] = useState("");
@@ -452,6 +460,8 @@ export default function InterviewPractice({
         );
       }
 
+      setStartedAt(Date.now());
+      setElapsed(0);
       setCurrentQuestion(data.question);
       if (autoNarrate) playQuestion(data.question);
     } catch (err) {
@@ -602,7 +612,16 @@ export default function InterviewPractice({
           }
         }
       } else {
-        setNextQuestionText(data.nextQuestion);
+        if (experience === "simulation") {
+          setCurrentQuestion(data.nextQuestion);
+          setQuestionIndex(previous => previous + 1);
+          setAnswer("");
+          setFeedback(null);
+          transcriptRef.current = "";
+          if (autoNarrate) playQuestion(data.nextQuestion);
+        } else {
+          setNextQuestionText(data.nextQuestion);
+        }
       }
     } catch (err) {
       if (requestId === requestIdRef.current) {
@@ -636,6 +655,8 @@ export default function InterviewPractice({
 
   // Restart interview while retaining the selected mode.
   const restart = () => {
+    setStartedAt(null);
+    setElapsed(0);
     requestIdRef.current += 1;
     stopListening();
 
@@ -683,6 +704,7 @@ export default function InterviewPractice({
       </div>
 
       <details className="cl-voice-settings"><summary>Interviewer voice settings</summary><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-sm">Speaking speed<select className="mt-2 block w-full rounded-lg border p-2" value={speechRate} onChange={e=>setSpeechRate(Number(e.target.value))}><option value={0.8}>Slow</option><option value={0.95}>Normal</option><option value={1.15}>Fast</option></select></label><label className="text-sm">Interviewer voice<select className="mt-2 block w-full rounded-lg border p-2" value={voiceName} onChange={e=>setVoiceName(e.target.value)}><option value="">Browser default</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={autoNarrate} onChange={e=>setAutoNarrate(e.target.checked)}/> Automatically read new questions aloud</label></div><p className="mt-2 text-xs">Voice playback never enables the microphone.</p></details>
+      {!currentQuestion && <fieldset disabled={loading} className="cl-voice-settings"><legend className="px-2 font-semibold">Practice experience</legend><div className="grid gap-3 sm:grid-cols-2">{[{value:"guided",title:"Guided Practice",description:"Review feedback after every answer."},{value:"simulation",title:"Real Interview Simulation",description:"Answer continuously. Review feedback at the end."}].map(option=><label key={option.value} className="rounded-xl border border-slate-200 p-4 cursor-pointer"><input type="radio" name="practice-experience" checked={experience===option.value} onChange={()=>setExperience(option.value)}/><strong className="ml-2">{option.title}</strong><p className="mt-2 text-sm text-slate-500">{option.description}</p></label>)}</div></fieldset>}
       {/* INTERVIEW MODE SELECTION */}
       {!currentQuestion && !mode && (
         <div className="grid gap-5 md:grid-cols-2">
@@ -1117,6 +1139,7 @@ export default function InterviewPractice({
               Question {questionIndex + 1} of {MAX_QUESTIONS}
             </span>
 
+            <span className="text-sm tabular-nums" aria-label="Elapsed interview time">{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</span>
             <MessageSquare
               size={20}
               className="text-indigo-600"
@@ -1331,10 +1354,10 @@ export default function InterviewPractice({
       )}
 
       {/* INTERVIEW SUMMARY */}
-      {history.length > 0 && (
+      {history.length > 0 && (experience === "guided" || finished) && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
           <h3 className="font-semibold">Interview Summary</h3>
-          {finished && <div className="cl-report-score"><div className="cl-score-ring" style={{"--score":`${averageScore}%`}}><strong>{averageScore}</strong><span>OUT OF 100</span></div><div><h3>Interview complete</h3><p>AI-estimated performance</p><button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button></div></div>}
+          {finished && <div className="cl-report-score"><div className="cl-score-ring" style={{"--score":`${averageScore}%`}}><strong>{averageScore}</strong><span>OUT OF 100</span></div><div><h3>Interview complete</h3><p>AI-estimated performance</p><p className="text-sm">Duration: {Math.floor(elapsed/60)}m {elapsed%60}s</p><button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button></div></div>}
 
           <p className="mt-3 text-sm text-slate-600">
             Questions answered: {history.length}/{MAX_QUESTIONS}
