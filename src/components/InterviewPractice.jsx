@@ -1,3 +1,4 @@
+import "./InterviewPractice.css";
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useEffect, useRef, useState } from "react";
@@ -286,7 +287,7 @@ export default function InterviewPractice({
         .filter(Boolean)
         .join(" ");
 
-      setAnswer(combined.trim());
+      setAnswer(combined.trim().slice(0,5000));
     };
 
     recognition.onerror = (event) => {
@@ -645,16 +646,16 @@ export default function InterviewPractice({
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="cl-interview space-y-6">
       {/* PAGE HEADER */}
       <div>
         <p className="flex items-center gap-2 text-sm font-semibold text-indigo-600">
           <Sparkles size={17} />
-          GEMINI AI INTERVIEW PRACTICE
+          WORKSPACE / AI INTERVIEW
         </p>
 
         <h2 className="mt-2 text-3xl font-bold">
-          Practice real-world interviews
+          {finished ? "Your performance report" : currentQuestion ? "Your interview workspace" : "Prepare for your next opportunity."}
         </h2>
 
         <p className="mt-3 text-slate-600">
@@ -1090,7 +1091,7 @@ export default function InterviewPractice({
       )}
 
       {/* CURRENT INTERVIEW QUESTION */}
-      {currentQuestion && (
+      {currentQuestion && !finished && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-indigo-600">
@@ -1109,6 +1110,8 @@ export default function InterviewPractice({
               : "Assignment-based interview"}
           </p>
 
+          <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
+          <div className="cl-interviewer"><div className="cl-interviewer-orb" aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong><span>{loading ? "Evaluating your answer" : "AI interview practice"}</span></div>
           <h3 className="mt-5 text-xl font-semibold leading-8">
             {currentQuestion}
           </h3>
@@ -1119,6 +1122,8 @@ export default function InterviewPractice({
             onChange={(event) =>
               setAnswer(event.target.value)
             }
+            aria-label="Interview answer"
+            maxLength={5000}
             placeholder="Speak or type your explanation here..."
             disabled={feedback !== null || loading}
             className="mt-6 min-h-40 w-full rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
@@ -1306,9 +1311,8 @@ export default function InterviewPractice({
       {/* INTERVIEW SUMMARY */}
       {history.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="font-semibold">
-            Interview Summary
-          </h3>
+          <h3 className="font-semibold">Interview Summary</h3>
+          {finished && <div className="cl-report-score"><div className="cl-score-ring" style={{"--score":`${averageScore}%`}}><strong>{averageScore}</strong><span>OUT OF 100</span></div><div><h3>Interview complete</h3><p>AI-estimated performance</p><button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button></div></div>}
 
           <p className="mt-3 text-sm text-slate-600">
             Questions answered: {history.length}/{MAX_QUESTIONS}
@@ -1332,9 +1336,9 @@ export default function InterviewPractice({
                   {item.question}
                 </p>
 
-                <p className="mt-2 text-sm font-semibold text-indigo-700">
-                  AI Score: {item.score}%
-                </p>
+                <p className="mt-2 text-sm font-semibold text-indigo-700">AI Score: {item.score}%</p>
+                <progress className="cl-score-progress" max={100} value={item.score} aria-label={`Question ${index+1} score`}/>
+                {finished && <div className="mt-3 space-y-2 text-sm"><p>{item.feedback}</p>{item.strengths?.length>0 && <p><strong>Strengths:</strong> {item.strengths.join(" · ")}</p>}{item.improvements?.length>0 && <p><strong>Improve:</strong> {item.improvements.join(" · ")}</p>}</div>}
               </div>
             ))}
           </div>
