@@ -217,6 +217,18 @@ export default function InterviewPractice({
   const [saved, setSaved] = useState(false);
 
   const [speaking, setSpeaking] = useState(false);
+  const [speechRate, setSpeechRate] = useState(0.95);
+  const [autoNarrate, setAutoNarrate] = useState(false);
+  const [voiceName, setVoiceName] = useState("");
+  const [voices, setVoices] = useState([]);
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    const refresh = () => setVoices(synth.getVoices().filter(v => v.lang.toLowerCase().startsWith("en")));
+    refresh();
+    synth.addEventListener("voiceschanged", refresh);
+    return () => synth.removeEventListener("voiceschanged", refresh);
+  }, []);
   const speechRef = useRef(null);
   const recognitionRef = useRef(null);
   const transcriptRef = useRef("");
@@ -256,13 +268,15 @@ export default function InterviewPractice({
     if (speechRef.current) { speechRef.current = null; window.speechSynthesis?.cancel(); }
     setSpeaking(false);
   };
-  const playQuestion = () => {
-    if (recognitionRef.current || loading || !currentQuestion || finished) return;
+  const playQuestion = (text = currentQuestion) => {
+    if (recognitionRef.current || !text || finished) return;
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { setError("Question playback is unavailable in this browser."); return; }
     stopPlayback();
-    const utterance = new window.SpeechSynthesisUtterance(currentQuestion);
+    const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = "en-IN";
-    utterance.rate = 0.95;
+    utterance.rate = speechRate;
+    const voice = voices.find(v => v.voiceURI === voiceName);
+    if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
     speechRef.current = utterance;
     const finish = () => { if (speechRef.current === utterance) { speechRef.current = null; setSpeaking(false); } };
     utterance.onend = finish;
@@ -439,6 +453,7 @@ export default function InterviewPractice({
       }
 
       setCurrentQuestion(data.question);
+      if (autoNarrate) playQuestion(data.question);
     } catch (err) {
       if (requestId === requestIdRef.current) {
         setError(
@@ -609,6 +624,7 @@ export default function InterviewPractice({
     stopListening();
 
     setCurrentQuestion(nextQuestionText);
+    if (autoNarrate) playQuestion(nextQuestionText);
     setNextQuestionText(null);
     setQuestionIndex((previous) => previous + 1);
     setAnswer("");
@@ -666,6 +682,7 @@ export default function InterviewPractice({
         </p>
       </div>
 
+      <details className="cl-voice-settings"><summary>Interviewer voice settings</summary><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-sm">Speaking speed<select className="mt-2 block w-full rounded-lg border p-2" value={speechRate} onChange={e=>setSpeechRate(Number(e.target.value))}><option value={0.8}>Slow</option><option value={0.95}>Normal</option><option value={1.15}>Fast</option></select></label><label className="text-sm">Interviewer voice<select className="mt-2 block w-full rounded-lg border p-2" value={voiceName} onChange={e=>setVoiceName(e.target.value)}><option value="">Browser default</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={autoNarrate} onChange={e=>setAutoNarrate(e.target.checked)}/> Automatically read new questions aloud</label></div><p className="mt-2 text-xs">Voice playback never enables the microphone.</p></details>
       {/* INTERVIEW MODE SELECTION */}
       {!currentQuestion && !mode && (
         <div className="grid gap-5 md:grid-cols-2">
@@ -1114,7 +1131,7 @@ export default function InterviewPractice({
 
           <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
           <div className="cl-interviewer"><div className={`cl-interviewer-orb ${speaking || listening ? "cl-voice-active" : ""}`} aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong>{(speaking || listening) && <div className="cl-voice-bars" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i} style={{animationDelay:`${i*100}ms`}}/>)}</div>}<span>{loading ? "Evaluating your answer" : speaking ? "Reading question aloud" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
-          <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={loading || listening} onClick={speaking ? stopPlayback : playQuestion} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50">{speaking ? <VolumeX size={18}/> : <Volume2 size={18}/>} {speaking ? "Stop playback" : "Read question aloud"}</button><span role="status" className="text-sm">{speaking ? "Interviewer speaking" : loading ? "Evaluating" : listening ? "Listening / connecting" : "Ready"}</span></div>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={loading || listening} onClick={speaking ? stopPlayback : () => playQuestion()} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50">{speaking ? <VolumeX size={18}/> : <Volume2 size={18}/>} {speaking ? "Stop playback" : "Read question aloud"}</button><span role="status" className="text-sm">{speaking ? "Interviewer speaking" : loading ? "Evaluating" : listening ? "Listening / connecting" : "Ready"}</span></div>
           <h3 className="mt-5 text-xl font-semibold leading-8">
             {currentQuestion}
           </h3>
@@ -1133,6 +1150,7 @@ export default function InterviewPractice({
           />
 
           <p role="status" aria-live="polite" className="mt-2 text-sm">{listening ? "Voice input active or connecting — stop speaking to edit your answer." : "Microphone off. Start Speaking to enable voice input."}</p>
+          <p className="text-right text-xs" aria-live="off">{answer.length}/5000 characters</p>
           {/* MICROPHONE AND SUBMIT */}
           {!feedback && (
             <div className="mt-5 flex flex-wrap gap-3">
