@@ -1,10 +1,11 @@
+import { gradeGeneratedJava } from "./generatedGrader.mjs";
 import { validateExecutionResult } from "../server/executionResult.mjs";
 
 const expectedIds = ["zeroRejected", "negativeRejected", "existingUser", "missingUser"];
 
 // Trusted control plane only. The executor must provide independently observed
 // outcomes from a hardened sandbox. No Docker-only production fallback.
-export async function runOneJob({ queue, executor, enabled = false }) {
+export async function runOneJob({ queue, executor, enabled = false, generatedObserve, generatedEnabled = false }) {
   if (enabled !== true) return { status: "disabled" };
   if (typeof executor !== "function") throw new Error("Trusted executor required");
   await queue.expire();
@@ -12,6 +13,11 @@ export async function runOneJob({ queue, executor, enabled = false }) {
   if (!job) return { status: "idle" };
   let result;
   try {
+    if (job.artifact_id != null) {
+      if (generatedEnabled !== true || job.assessment_id !== null || typeof generatedObserve !== "function") throw new Error("Generated execution disabled");
+      const manifest = await queue.readGeneratedManifest(job.id, job.lease_id);
+      result = await gradeGeneratedJava({files:job.files,manifest,observe:generatedObserve,signal:AbortSignal.timeout(120000)});
+    } else {
     if (job.assessment_id !== 1 || !job.files || typeof job.files !== "object" || Array.isArray(job.files)) throw new Error("Invalid job");
     const names = Object.keys(job.files);
     if (!["UserService.java","UserController.java"].every(n => names.includes(n)) ||
@@ -21,6 +27,7 @@ export async function runOneJob({ queue, executor, enabled = false }) {
     const output = await executor({ files, signal: AbortSignal.timeout(120000) });
     const score = validateExecutionResult(output, expectedIds);
     result = { ...score, tests: output.tests.map(({id,status}) => ({id,status})) };
+    }
   } catch {
     result = { error: "Execution unavailable", testsExecuted: false };
   }
