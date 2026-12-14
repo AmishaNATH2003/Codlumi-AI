@@ -34,3 +34,5 @@
 @media(max-width:600px){.cl-interview{padding:14px;border-radius:14px}.cl-interview section{padding:16px}.cl-interviewer{padding:18px 10px}}
 
 .cl-voice-bars{display:flex;align-items:center;gap:4px;height:24px}.cl-voice-bars span{width:4px;height:18px;border-radius:4px;background:#ddd;animation:cl-voice-pulse .8s ease-in-out infinite alternate}.cl-voice-active{box-shadow:0 0 0 10px #ffffff15,0 0 32px #ffffff25}@keyframes cl-voice-pulse{from{transform:scaleY(.3)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.cl-voice-bars span{animation:none}}
+
+.cl-voice-settings{border:1px solid #333;background:#111;border-radius:12px;padding:16px}.cl-voice-settings summary{cursor:pointer;font-weight:600}.cl-voice-settings input[type=checkbox]{accent-color:#aaa}
