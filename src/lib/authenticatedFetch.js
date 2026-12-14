@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 export async function authenticatedFetch(path, options = {}) {
-  if (!["/api/coach", "/api/evaluate", "/api/interview", "/api/generate-assessment"].includes(path)) throw new Error("Invalid AI endpoint.");
+  if (!["/api/coach", "/api/evaluate", "/api/interview", "/api/generate-assessment", "/api/complete-assessment", "/api/submit-execution", "/api/execution-status"].includes(path)) throw new Error("Invalid API endpoint.");
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session?.access_token) throw new Error("Please sign in again.");
   const headers = new Headers(options.headers);
@@ -10,7 +10,7 @@ export async function authenticatedFetch(path, options = {}) {
   try {
     JSON.parse(body);
   } catch {
-    throw new Error(`AI API returned an empty or invalid response (HTTP ${response.status}). Start the full backend with npx vercel dev and check the server logs.`);
+    throw new Error(`API returned an empty or invalid response (HTTP ${response.status}). Start the full backend with npx vercel dev and check the server logs.`);
   }
   return response;
 }
