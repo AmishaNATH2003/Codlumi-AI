@@ -116,6 +116,7 @@ export default function AssessmentWorkspace({
     assessment.generatedChallenge ||
     challenges[assessment.id];
 
+  const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
   const isGenerated = Boolean(
     assessment.generatedChallenge
   );
@@ -752,11 +753,11 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
-      {!isGenerated && assessment.id === 1 && (
-        <ExecutionPanel key={assessment.id} files={files} disabled={saving || evaluating} />
+      {((!isGenerated && assessment.id === 1) || verifiedRuntime) && (
+        <ExecutionPanel key={assessment.id} assessmentId={assessment.id} testDescriptions={verifiedRuntime ? assessment.generatedChallenge.tests : []} files={files} disabled={saving || evaluating} />
       )}
 
-      {(isGenerated || assessment.id !== 1) && (
+      {!verifiedRuntime && (isGenerated || assessment.id !== 1) && (
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
