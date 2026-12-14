@@ -230,86 +230,63 @@ export default function InterviewPractice({
     codeSummary: "",
   };
 
-  // Stop microphone and invalidate requests on unmount.
+  // Invalidate callbacks before aborting on navigation.
   useEffect(() => {
     return () => {
       requestIdRef.current += 1;
-      recognitionRef.current?.abort();
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      recognition?.abort();
     };
   }, []);
 
   const stopListening = () => {
-    recognitionRef.current?.stop();
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.abort();
     setListening(false);
   };
 
-  // Speech-to-text.
   const startListening = () => {
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
+    if (recognitionRef.current || loading || feedback || !currentQuestion || finished) return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setError(
-        "Speech recognition is unavailable in this browser. Please type your answer."
-      );
+      setError("Voice input is unavailable in this browser. You can type your answer.");
       return;
     }
-
     setError("");
     transcriptRef.current = answer.trim();
-
     const recognition = new SpeechRecognition();
-
     recognition.lang = "en-IN";
     recognition.continuous = true;
     recognition.interimResults = true;
-
-    recognition.onresult = (event) => {
-      let finalized = "";
-      let interim = "";
-
-      for (let i = 0; i < event.results.length; i++) {
-        const text = event.results[i][0].transcript;
-
-        if (event.results[i].isFinal) {
-          finalized += " " + text;
-        } else {
-          interim += " " + text;
-        }
-      }
-
-      const combined = [
-        transcriptRef.current,
-        finalized.trim(),
-        interim.trim(),
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      setAnswer(combined.trim().slice(0,5000));
-    };
-
-    recognition.onerror = (event) => {
-      setError(
-        `Speech recognition error: ${event.error}`
-      );
-      setListening(false);
-    };
-
-    recognition.onend = () => {
-      setListening(false);
-      recognitionRef.current = null;
-    };
-
     recognitionRef.current = recognition;
-
-    try {
-      recognition.start();
-      setListening(true);
-    } catch {
+    const active = () => recognitionRef.current === recognition;
+    recognition.onstart = () => { if (active()) setListening(true); };
+    recognition.onresult = (event) => {
+      if (!active()) return;
+      const speech = Array.from(event.results, result => result[0].transcript).join(" ");
+      setAnswer([transcriptRef.current,speech].filter(Boolean).join(" ").trim().slice(0,5000));
+    };
+    recognition.onerror = (event) => {
+      if (!active()) return;
+      recognitionRef.current = null;
+      recognition.abort();
       setListening(false);
-      setError("Unable to start speech recognition.");
+      setError(event.error === "not-allowed" ? "Microphone permission denied. Allow access or type your answer." : "Voice input interrupted. Try again or type your answer.");
+    };
+    recognition.onend = () => {
+      if (!active()) return;
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    try {
+      setListening(true);
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      setError("Unable to start speech recognition. Please try again.");
     }
   };
 
@@ -456,7 +433,7 @@ export default function InterviewPractice({
       loading ||
       feedback !== null ||
       !currentQuestion ||
-      listening
+      listening || recognitionRef.current
     ) {
       return;
     }
@@ -1111,7 +1088,7 @@ export default function InterviewPractice({
           </p>
 
           <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
-          <div className="cl-interviewer"><div className="cl-interviewer-orb" aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong><span>{loading ? "Evaluating your answer" : "AI interview practice"}</span></div>
+          <div className="cl-interviewer"><div className="cl-interviewer-orb" aria-hidden="true"><Code2 size={42}/></div><strong>Codlumi Interviewer</strong><span>{loading ? "Evaluating your answer" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
           <h3 className="mt-5 text-xl font-semibold leading-8">
             {currentQuestion}
           </h3>
@@ -1125,10 +1102,11 @@ export default function InterviewPractice({
             aria-label="Interview answer"
             maxLength={5000}
             placeholder="Speak or type your explanation here..."
-            disabled={feedback !== null || loading}
+            disabled={feedback !== null || loading || listening}
             className="mt-6 min-h-40 w-full rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
           />
 
+          <p role="status" aria-live="polite" className="mt-2 text-sm">{listening ? "Voice input active or connecting — stop speaking to edit your answer." : "Microphone off. Start Speaking to enable voice input."}</p>
           {/* MICROPHONE AND SUBMIT */}
           {!feedback && (
             <div className="mt-5 flex flex-wrap gap-3">
