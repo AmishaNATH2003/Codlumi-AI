@@ -9,7 +9,9 @@ import { validateExecutionResult } from "../server/executionResult.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "codlumi-fixture-"));
 try {
-  for (const variant of ["reference", "broken"]) {
+  const requested = process.argv[2];
+  if (requested !== undefined && !["reference", "broken"].includes(requested)) throw new Error("Unknown trusted fixture");
+  for (const variant of requested ? [requested] : ["reference", "broken"]) {
     const project = join(root, variant);
     cpSync(fileURLToPath(new URL("./java-rest/", import.meta.url)), project, {
       recursive: true, filter: path => !/[\\/]target(?:[\\/]|$)/.test(path)
@@ -22,7 +24,7 @@ try {
     const name = "codlumi-fixture-" + variant + "-" + process.pid;
     let run;
     try {
-      run = spawnSync("docker", ["run", "--rm", "--name", name, "--network=none", "--memory=768m", "--cpus=1", "--pids-limit=128", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--mount", "type=bind,source=" + project + ",target=/project", "-v", "codlumi-maven-cache:/root/.m2:ro", "-w", "/project", "maven:3.9-eclipse-temurin-21", "mvn", "-o", "-B", "test"], {stdio:"inherit", timeout:120000});
+      run = spawnSync("docker", ["run", "--rm", "--name", name, "--network=none", "--log-driver=none", "--memory=768m", "--cpus=1", "--pids-limit=128", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--mount", "type=bind,source=" + project + ",target=/project", "-v", "codlumi-maven-cache:/root/.m2:ro", "-w", "/project", "maven:3.9-eclipse-temurin-21", "mvn", "-o", "-B", "test"], {stdio:"inherit", timeout:120000});
     } finally {
       spawnSync("docker", ["rm", "-f", name], {stdio:"ignore", timeout:15000});
     }
