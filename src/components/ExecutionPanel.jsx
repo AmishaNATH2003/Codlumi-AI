@@ -57,6 +57,9 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
   }
   const result = job?.result;
   const tests = Array.isArray(result?.tests) ? result.tests : [];
+  const compileFailed = tests.some(test => test.status === "compile_error");
+  const runtimeFailed = tests.some(test => test.status === "runtime_error");
+  const timedOut = tests.some(test => test.status === "timeout");
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -73,7 +76,14 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
       {job?.status === "failed" && <p className="mt-2 text-sm">Execution did not finish. No test score is available.</p>}
       {job?.status === "completed" && result?.error && <p className="mt-2 text-sm">No verified test outcomes are available.</p>}
       {tests.length > 0 && <div className="mt-4">
-        <p className="text-sm font-semibold">{result.passed}/{result.total} passed</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-semibold">{result.passed}/{result.total} passed</p>
+          {result.testsExecuted === true && Number.isInteger(result.correctness) && <span className="text-sm font-semibold">Correctness: {result.correctness}%</span>}
+        </div>
+        {Number.isInteger(result.total) && result.total > 0 && Number.isInteger(result.passed) && <div role="progressbar" aria-label="Tests passed" aria-valuemin={0} aria-valuemax={result.total} aria-valuenow={result.passed} className="mt-2 h-2 overflow-hidden rounded-full bg-slate-500/20"><div className="h-full rounded-full bg-green-500" style={{width: Math.max(0, Math.min(100, 100 * result.passed / result.total)) + "%"}} /></div>}
+        {compileFailed && <p className="mt-3 text-sm text-red-500">Compilation failed. Check your Java syntax, imports and class definitions.</p>}
+        {runtimeFailed && <p className="mt-3 text-sm text-red-500">The program encountered a runtime error.</p>}
+        {timedOut && <p className="mt-3 text-sm text-amber-500">Execution exceeded the allowed time.</p>}
         {!result.testsExecuted && <p className="text-xs text-slate-500">Not all tests executed successfully.</p>}
         <ul className="mt-2 divide-y divide-slate-500/20">
           {tests.map(test => <li key={test.id} className="flex justify-between gap-3 py-3 text-sm"><span>{testDescriptions.find(item => item.id === test.id)?.description || labels[test.id] || "Test"}</span><span className={test.status === "passed" ? "text-green-500" : "text-amber-500"}>{outcomes[test.status] || "Unknown"}</span></li>)}
