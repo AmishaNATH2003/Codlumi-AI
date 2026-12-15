@@ -32,7 +32,11 @@ try {
  await db.query("alter table codlumi_private.execution_jobs drop constraint execution_generated_release_gate");
  await db.query("grant execute on function codlumi_private.read_generated_grading_manifest(uuid,uuid) to codlumi_execution_worker");
  const address=await listenLocalRuntime(server,{port:0});
- const generatedObserve=createIsolatedObserver({transport:createRuntimeTransport({endpoint:"https://127.0.0.1:"+address.port+"/execute",token})});
+ const generatedObserve=createIsolatedObserver({transport:async request=>{
+  const observation=await createRuntimeTransport({endpoint:"https://127.0.0.1:"+address.port+"/execute",token})(request);
+  console.log("Fixture observation:",JSON.stringify({stdin:request.stdin,...observation}));
+  return observation;
+ }});
  for(const [files,score] of [[reference,100],[starter,50]]){
   const {rows:[job]}=await db.query("insert into codlumi_private.execution_jobs(user_id,assessment_id,artifact_id,files) values($1,null,$2,$3) returning id",[owner,artifact,JSON.stringify(files)]);
   await db.query("set local role codlumi_execution_worker");
@@ -42,6 +46,7 @@ try {
   assert.deepEqual(row.files,{});
   await db.query("reset role");
   assert.equal(result.status,"recorded");
+  console.log("Expected score:",score,"Actual result:",JSON.stringify(stored));
   assert.equal(stored.correctness,score);
   assert.equal(stored.testsExecuted,true);
   console.log("Worker received runtime results: "+score+"%");
