@@ -1,6 +1,6 @@
 // Development adapter: explicitly bounded sessions, no public execution.
-export function createE2BConsoleAdapter({createSandbox, templateId, enabled=false, maxSessions=0}={}){
-  if(typeof createSandbox!=="function" || !/^[a-zA-Z0-9_-]{1,100}$/.test(templateId??"") || !Number.isSafeInteger(maxSessions) || maxSessions<0) throw new Error("Invalid sandbox configuration");
+export function createE2BConsoleAdapter({createSandbox, templateId, enabled=false, maxSessions=0,reserve=async()=>{}}={}){
+  if(typeof reserve!=="function" || typeof createSandbox!=="function" || !/^[a-zA-Z0-9_-]{1,100}$/.test(templateId??"") || !Number.isSafeInteger(maxSessions) || maxSessions<0) throw new Error("Invalid sandbox configuration");
   let sessions=0, busy=false, quarantined=false;
   return async function execute({files,entryClass,stdin,signal}={}){
     if(!enabled || busy || quarantined || sessions>=maxSessions) throw new Error("Sandbox unavailable");
@@ -15,6 +15,8 @@ export function createE2BConsoleAdapter({createSandbox, templateId, enabled=fals
     const abort=()=>{if(sandbox) void close().catch(()=>{quarantined=true;});};
     signal?.addEventListener("abort",abort,{once:true});
     try{
+      await reserve();
+      signal?.throwIfAborted();
       sandbox=await createSandbox(templateId,{timeoutMs:30000,allowInternetAccess:false,network:{allowPublicTraffic:false}});
       signal?.throwIfAborted();
       for(const name of names) await sandbox.files.write("/tmp/"+name,files[name]);
