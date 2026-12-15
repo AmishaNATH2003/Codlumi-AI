@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 import { createPostgresQueue } from "./postgresQueue.mjs";
@@ -12,12 +13,6 @@ const reference = Object.fromEntries(names.map(name => [name, readFileSync(new U
 const broken = Object.fromEntries(names.map(name => [name, challenges[1].files[name]]));
 const pool = new Pool({host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres",connectionTimeoutMillis:5000,statement_timeout:10000,max:1});
 try {
-  const run = spawnSync(process.execPath, [new URL("./verify-fixtures.mjs", import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/, "")], {encoding:"utf8",timeout:280000,maxBuffer:2097152});
-  assert.ifError(run.error);
-  assert.equal(run.status,0,run.stderr);
-  assert.match(run.stdout,/CODLUMI_FIXTURE_VERIFICATION_PASSED/);
-  const reports = run.stdout.split(/\r?\n/).filter(line => line.startsWith('{"variant":')).map(line => JSON.parse(line));
-  assert.equal(reports.length,2);
   const client = await pool.connect();
   try {
     await client.query("begin");
@@ -26,10 +21,18 @@ try {
       await client.query("set local role codlumi_execution_worker");
       const queue = createPostgresQueue(client);
       let invoked = false;
-      const result = await runOneJob({queue,enabled:true,executor:async ({files:submitted}) => {
+      const result = await runOneJob({queue,enabled:true,executor:async ({files:submitted,signal}) => {
         assert.deepEqual(submitted,files);
         invoked = true;
-        return {tests:reports.find(report => report.variant === variant).tests};
+        assert.equal(signal.aborted,false);
+        const run = spawnSync(process.execPath,[fileURLToPath(new URL("./verify-fixtures.mjs",import.meta.url)),variant],{encoding:"utf8",timeout:110000,maxBuffer:2097152});
+        assert.ifError(run.error);
+        assert.equal(run.status,0,run.stderr);
+        assert.match(run.stdout,/CODLUMI_FIXTURE_VERIFICATION_PASSED/);
+        const reports = run.stdout.split(/\r?\n/).filter(line => line.startsWith('{"variant":')).map(line => JSON.parse(line));
+        assert.equal(reports.length,1);
+        assert.equal(reports[0].variant,variant);
+        return {tests:reports[0].tests};
       }});
       assert.equal(invoked,true);
       assert.equal(result.status,"recorded");
@@ -38,7 +41,7 @@ try {
       assert.equal(stored.result.testsExecuted,true);
       assert.deepEqual(stored.files,{});
       await client.query("reset role");
-      console.log(variant + ": actual fixture result persisted, score=" + expected);
+      console.log(variant + ": live fixture result persisted, score=" + expected);
     }
     console.log("CODLUMI_COMPILER_PIPELINE_PASSED");
   } finally {
