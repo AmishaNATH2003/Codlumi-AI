@@ -14,6 +14,12 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
   const [snapshot, setSnapshot] = useState("");
   const controller = useRef(null);
   useEffect(() => () => { controller.current?.abort(); }, []);
+  function stopWaiting() {
+    controller.current?.abort();
+    controller.current = null;
+    setBusy(false);
+    setMessage("Stopped waiting. The server may still be processing your job.");
+  }
   async function run() {
     if (controller.current || disabled) return;
     const request = new AbortController();
@@ -33,7 +39,12 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
       setJob(data);
       setMessage("Queued");
       while (!signal.aborted && Date.now() < deadline) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
+        await new Promise(resolve => {
+          const done = () => { clearTimeout(timer); signal.removeEventListener("abort", done); resolve(); };
+          const timer = setTimeout(done, 5000);
+          signal.addEventListener("abort", done, {once:true});
+          if (signal.aborted) done();
+        });
         if (signal.aborted) break;
         const status = await post("/api/execution-status", { jobId: data.id }, signal);
         const current = await status.json();
@@ -60,6 +71,7 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
   const compileFailed = tests.some(test => test.status === "compile_error");
   const runtimeFailed = tests.some(test => test.status === "runtime_error");
   const timedOut = tests.some(test => test.status === "timeout");
+  const terminal = job?.status === "completed" || job?.status === "failed";
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -71,11 +83,12 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
           <Play size={16} aria-hidden="true" />{busy ? "Execution in progress" : "Run Tests"}
         </button>
       </div>
+      {busy && <button type="button" onClick={stopWaiting} className="mt-3 text-xs underline">Stop waiting</button>}
       <p role="status" aria-live="polite" className="mt-3 text-sm">{message}</p>
       {snapshot && snapshot !== JSON.stringify(files) && <p className="mt-2 text-xs text-amber-500">These results refer to an earlier code snapshot.</p>}
       {job?.status === "failed" && <p className="mt-2 text-sm">Execution did not finish. No test score is available.</p>}
       {job?.status === "completed" && result?.error && <p className="mt-2 text-sm">No verified test outcomes are available.</p>}
-      {tests.length > 0 && <div className="mt-4">
+      {terminal && tests.length > 0 && <div className="mt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">{result.passed}/{result.total} passed</p>
           {result.testsExecuted === true && Number.isInteger(result.correctness) && <span className="text-sm font-semibold">Correctness: {result.correctness}%</span>}
