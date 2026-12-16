@@ -32,7 +32,7 @@ export async function startGenerationWorker({Pool,transport,env=process.env,host
   while(!controller.signal.aborted){
    let delay;
    try{
-    const result=await runOneGeneration({queue,generate,observe,enabled:true});
+    const result=await runOneGeneration({queue,generate,observe,enabled:true,onDiagnostic:diagnostic=>log({status:"generation_diagnostic",...diagnostic})});
     failures=0;
     log({status:result.status});
     delay=result.status==="idle"?2000:250;
