@@ -1,14 +1,24 @@
-export function createGeneratedGemini({apiKey=process.env.GEMINI_API_KEY,fetchImpl=fetch}={}){
+import {setTimeout as sleep} from "node:timers/promises";
+
+export function createGeneratedGemini({apiKey=process.env.GEMINI_API_KEY,fetchImpl=fetch,wait=sleep}={}){
  if(typeof apiKey!=="string"||!apiKey.trim()) throw new Error("Gemini configuration missing");
  return async function generate({prompt,signal}){
   if(typeof prompt!=="string"||!prompt.length||prompt.length>20000) throw new Error("Invalid generation prompt");
   const deadline=AbortSignal.timeout(30000);
   const combined=signal?AbortSignal.any([signal,deadline]):deadline;
-  const response=await fetchImpl("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+  let response;
+  for(let attempt=0;attempt<3;attempt++){
+   combined.throwIfAborted();
+   response=await fetchImpl("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
    body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:8192}}),signal:combined
   });
-  if(!response.ok) throw new Error("Generation provider unavailable");
+   if(response.ok)break;
+   await response.body?.cancel().catch(()=>{});
+   if(![502,503,504].includes(response.status)||attempt===2)throw new Error("Generation provider unavailable (HTTP "+response.status+")");
+   await wait(1000*2**attempt,undefined,{signal:combined});
+  }
+  if(!response.body)throw new Error("Missing generation response");
   const reader=response.body.getReader();
   const decoder=new TextDecoder();
   let raw="",bytes=0;
