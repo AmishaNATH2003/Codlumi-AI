@@ -3,6 +3,31 @@ import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 import { useState } from "react";
 import { Bot, Send, Sparkles, Loader2 } from "lucide-react";
 
+// Render a small safe Markdown subset as React text, never raw HTML.
+function inline(text) {
+  return text.split(/(\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part,i) => part.startsWith("\x60") && part.endsWith("\x60") && part.length>1 ? <code key={i}>{part.slice(1,-1)}</code> : part.startsWith("**") && part.endsWith("**") && part.length>4 ? <strong key={i}>{part.slice(2,-2)}</strong> : part.startsWith("*") && part.endsWith("*") && part.length>2 ? <em key={i}>{part.slice(1,-1)}</em> : part);
+}
+function CoachReply({text}) {
+  const blocks = [];
+  let code = null;
+  let list = null;
+  for (const line of String(text || "").split(/\r?\n/)) {
+    if (line.trim().startsWith("\x60\x60\x60")) {
+      if (code !== null) { blocks.push({type:"code",text:code.join("\n")}); code=null; } else {code=[];list=null;}
+      continue;
+    }
+    if (code !== null) {code.push(line);continue;}
+    const item = line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)$/);
+    if (item) {if (!list) {list=[];blocks.push({type:"list",items:list});} list.push(item[1]);continue;}
+    list=null;
+    if (!line.trim()) continue;
+    const heading=line.match(/^#{1,6}\s+(.+)$/);
+    blocks.push({type:heading?"heading":"paragraph",text:heading?heading[1]:line});
+  }
+  if(code!==null) blocks.push({type:"code",text:code.join("\n")});
+  return <div className="cl-coach-reply">{blocks.map((block,i)=>block.type==="code"?<pre key={i}><code>{block.text}</code></pre>:block.type==="list"?<ul key={i}>{block.items.map((item,j)=><li key={j}>{inline(item)}</li>)}</ul>:block.type==="heading"?<h4 key={i}>{inline(block.text)}</h4>:<p key={i}>{inline(block.text)}</p>)}</div>;
+}
+
 const suggestions = [
   "Explain this file",
   "Find the bug",
@@ -87,12 +112,12 @@ export default function DebuggingCoach({
             Codlumi AI Debugging Coach
           </h3>
           <p className="text-xs text-slate-500">
-            Powered by Codlumi AI
+            Context-aware debugging guidance
           </p>
         </div>
       </div>
 
-      <div className="max-h-80 space-y-4 overflow-y-auto p-5" aria-live="polite">
+      <div className="max-h-[480px] space-y-4 overflow-y-auto p-5" aria-live="polite">
         {messages.map((message, index) => (
           <div
             key={index}
@@ -109,7 +134,7 @@ export default function DebuggingCoach({
                   : "bg-slate-100 text-slate-700"
               }`}
             >
-              {message.text}
+              {message.role === "coach" ? <CoachReply text={message.text} /> : message.text}
             </div>
           </div>
         ))}

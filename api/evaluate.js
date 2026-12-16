@@ -1,3 +1,4 @@
+import { issueCompletionProof } from "../server/completionProof.mjs";
 import { protectAi } from "../server/security.mjs";
 
 import process from "node:process";
@@ -492,7 +493,17 @@ Return JSON only, without Markdown.
       ) / 3
     );
 
+    // Only canonical predefined assessments qualify for signed proofs for now.
+    // Generated baselines still require server-side persistence.
+    const completionProof = predefinedChallenge && process.env.COMPLETION_SIGNING_KEY
+      ? issueCompletionProof(req.codlumiUserId, "assessment", {
+          assessmentId: String(assessmentId), overallScore, evaluation,
+          evaluationType: "ai-static-review", testsExecuted: false,
+        })
+      : null;
+
     return res.status(200).json({
+      completionProof,
       evaluation,
       overallScore,
       evaluationType: "ai-static-review",

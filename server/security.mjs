@@ -6,7 +6,7 @@ const MAX_BYTES = 256 * 1024;
 const unavailable = (res) => { res.status(503).json({ error: "AI service temporarily unavailable." }); return false; };
 
 // Dependency injection is for unit tests only; production uses verified Supabase users.
-export async function protectAi(req, res, deps = {}) {
+async function protectRequest(req, res, deps, consumeQuota) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -41,6 +41,7 @@ export async function protectAi(req, res, deps = {}) {
     const user = await verify(match[1]);
     if (!user?.id || user.is_anonymous) { res.status(401).json({ error: "Invalid or expired session." }); return false; }
     if (!user.email_confirmed_at) { res.status(403).json({ error: "Verify your email before using AI." }); return false; }
+    if (!consumeQuota) { req.codlumiUserId = user.id; return true; }
     stage = "consume-quota";
     const consume = deps.consume || (async (id) => {
       const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -56,9 +57,13 @@ export async function protectAi(req, res, deps = {}) {
       res.status(429).json({ error: "AI usage limit reached. Try again later." }); return false;
     }
     if (allowed !== true) { console.error("[Codlumi security] Unexpected quota result", { type: typeof allowed }); return unavailable(res); }
+    req.codlumiUserId = user.id;
     return true;
   } catch (error) {
     console.error("[Codlumi security]", { stage, code: error?.code, status: error?.status, name: error?.name });
     return unavailable(res);
   }
 }
+
+export function protectAi(req,res,deps={}) { return protectRequest(req,res,deps,true); }
+export function protectExecution(req,res,deps={}) { return protectRequest(req,res,deps,false); }

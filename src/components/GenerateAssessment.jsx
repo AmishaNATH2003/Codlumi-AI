@@ -1,6 +1,8 @@
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { generateVerifiedJava } from "../lib/verifiedGeneration";
+const verifiedEnabled = import.meta.env.VITE_VERIFIED_GENERATION_ENABLED === "true";
 
 import {
   Sparkles,
@@ -19,15 +21,27 @@ export default function GenerateAssessment({ onStart }) {
   const [error, setError] = useState("");
   const [assessment, setAssessment] = useState(null);
 
+  const controller = useRef(null);
+  const [phase, setPhase] = useState("");
+  const [jobId, setJobId] = useState(null);
+  useEffect(() => () => controller.current?.abort(), []);
   const generateAssessment = async () => {
-    if (loading) return;
+    if (controller.current) return;
+    const current = new AbortController();
+    controller.current = current;
 
     setLoading(true);
     setError("");
     setAssessment(null);
 
     try {
+      if (verifiedEnabled && technology === "java") {
+        const generated = await generateVerifiedJava({difficulty, jobId, signal:current.signal, onStatus:({status,jobId:id})=>{if(!current.signal.aborted){setPhase(status);setJobId(id);}}});
+        if (!current.signal.aborted) {setAssessment(generated);setJobId(null);}
+        return;
+      }
       const response = await authenticatedFetch("/api/generate-assessment", {
+        signal: current.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -63,11 +77,11 @@ export default function GenerateAssessment({ onStart }) {
         throw new Error("Invalid assessment data received.");
       }
 
-      setAssessment(generated);
+      if (!current.signal.aborted) setAssessment(generated);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      if (!current.signal.aborted) setError(err.message || "Something went wrong.");
     } finally {
-      setLoading(false);
+      if (controller.current === current) {controller.current = null;setLoading(false);setPhase("");}
     }
   };
 
@@ -75,7 +89,7 @@ export default function GenerateAssessment({ onStart }) {
     if (!assessment || typeof onStart !== "function") return;
 
     onStart({
-      id: `ai-${Date.now()}`,
+      id: assessment.runtime === "java21" ? assessment.id : `ai-${Date.now()}`,
       title: assessment.title,
       description: assessment.description,
       category: assessment.technology,
@@ -85,7 +99,7 @@ export default function GenerateAssessment({ onStart }) {
   };
 
   return (
-    <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
+    <section className="cl-generator rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="rounded-xl bg-indigo-600 p-3 text-white">
           <Sparkles size={22} />
@@ -93,11 +107,11 @@ export default function GenerateAssessment({ onStart }) {
 
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            AI Assessment Generator
+            Generate assessment with AI
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Generate realistic debugging projects using Gemini AI.
+            Practice with personalized debugging projects.
           </p>
         </div>
       </div>
@@ -114,7 +128,7 @@ export default function GenerateAssessment({ onStart }) {
           <select
             id="assessment-technology"
             value={technology}
-            disabled={loading}
+            disabled={loading || Boolean(jobId)}
             onChange={(event) => {
               setTechnology(event.target.value);
               setAssessment(null);
@@ -139,7 +153,7 @@ export default function GenerateAssessment({ onStart }) {
           <select
             id="assessment-difficulty"
             value={difficulty}
-            disabled={loading}
+            disabled={loading || Boolean(jobId)}
             onChange={(event) => {
               setDifficulty(event.target.value);
               setAssessment(null);
@@ -163,16 +177,17 @@ export default function GenerateAssessment({ onStart }) {
         {loading ? (
           <>
             <Loader2 size={18} className="animate-spin" />
-            Generating your project...
+            {phase === "running" ? "Generating and verifying project..." : phase === "queued" ? "Waiting for generation worker..." : "Generating your project..."}
           </>
         ) : (
           <>
-            <Sparkles size={18} />
-            Generate Assessment
+            {jobId ? "Resume generation status" : "Generate Assessment"}
           </>
         )}
       </button>
 
+      {loading && verifiedEnabled && technology === "java" && <button type="button" className="cl-button-secondary mt-3" onClick={()=>controller.current?.abort()}>Stop waiting</button>}
+      {!loading && jobId && <button type="button" className="cl-button-secondary mt-3" onClick={()=>setJobId(null)}>Forget job (does not cancel generation)</button>}
       {error && (
         <p
           role="alert"

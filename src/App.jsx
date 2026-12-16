@@ -10,7 +10,8 @@ import ProfileHeader from "./components/ProfileHeader";
 import AccountSettings from "./components/AccountSettings";
 
 import { challenges } from "./data/challenges";
-import { getCloudAssessments } from "./lib/cloudProgress";
+import { supabase } from "./lib/supabase";
+import { calculateVerifiedStats } from "./lib/verifiedStats.mjs";
 import { getAssessmentResults } from "./utils/progressStorage";
 
 import {
@@ -18,7 +19,9 @@ import {
   getAssessmentSession,
 } from "./utils/assessmentSession";
 
-import { readUserStorage } from "./utils/userStorage";
+import Onboarding from "./components/Onboarding";
+import PracticeStreak from "./components/PracticeStreak";
+import { readUserStorage, writeUserStorage } from "./utils/userStorage";
 
 import {
   LayoutDashboard,
@@ -132,6 +135,9 @@ function buildInterviewContext(assessment) {
 }
 
 export default function App() {
+  const [showGenerator, setShowGenerator] = useState(false);
+  const [assessmentFilter, setAssessmentFilter] = useState("All");
+  const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
     useState("Dashboard");
 
@@ -174,7 +180,18 @@ export default function App() {
 
     async function loadDashboardStats() {
       try {
-        const rows = await getCloudAssessments();
+        const rows = [];
+        for (let offset = 0; !cancelled; offset += 500) {
+          const { data, error } = await supabase.from("codlumi_verified_activity")
+            .select("proof_id,kind,subject_id,score,completed_at")
+            .eq("kind", "assessment")
+            .order("completed_at", { ascending: true })
+            .order("proof_id", { ascending: true })
+            .range(offset, offset + 499);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < 500) break;
+        }
 
         if (cancelled) return;
 
@@ -211,11 +228,7 @@ export default function App() {
 
   // Statistics are calculated exclusively from
   // the signed-in user's cloud assessment rows.
-  const completedCount = cloudAssessments.filter(
-    (row) => row.status === "completed"
-  ).length;
-
-  const attemptsCount = cloudAssessments.length;
+  const { uniqueAssessments: completedCount, attempts: attemptsCount, averageScore } = calculateVerifiedStats(cloudAssessments);
 
   const savedAssessmentResult = savedAssessment
     ? progress[savedAssessment.id]
@@ -316,8 +329,15 @@ export default function App() {
         ? "—"
         : attemptsCount;
 
+  if (!preferences) return <Onboarding onFinish={value => { writeUserStorage("onboarding:v1", value); setPreferences(value); }} />;
+
+  const preferredId = { Java: 1, SQL: 2, React: 3 }[preferences.technology];
+  const recommended = [...assessments].sort((a,b) => Number(b.id === preferredId) - Number(a.id === preferredId));
+  const localDate = new Date();
+  const dayIndex = Math.floor(Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) / 86400000);
+  const dailyChallenge = assessments[dayIndex % assessments.length];
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
+    <div className={`min-h-screen cl-ambient-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : selectedAssessment ? "codlumi-dark cl-dashboard cl-workspace-shell" : activePage === "Assessments" ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
@@ -343,14 +363,8 @@ export default function App() {
           {/* LOGO */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-7">
             <div className="flex items-center gap-2">
-              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
-
-              <span className="text-xl font-bold tracking-tight">
-                Codlumi{" "}
-                <span className="text-indigo-600">
-                  AI
-                </span>
-              </span>
+              <Code2 size={26} aria-hidden="true" />
+              <span className="text-xl font-bold tracking-tight">Codlumi AI</span>
             </div>
 
             <button
@@ -450,33 +464,17 @@ export default function App() {
             ) : activePage === "Dashboard" ||
               activePage === "Assessments" ? (
               <>
-                {/* HERO */}
-                <div className="rounded-3xl bg-slate-900 p-7 text-white md:p-10">
-                  <p className="text-sm font-medium text-indigo-300">
-                    ENGINEERING PRACTICE PLATFORM
-                  </p>
-
-                  <h2 className="mt-4 max-w-2xl text-3xl font-bold md:text-4xl">
-                    Learn to solve problems like a real
-                    software engineer.
-                  </h2>
-
-                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
-                    Debug existing projects, improve code,
-                    get guided assistance and practice
-                    technical explanations.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => choosePage("Assessments")}
-                    className="mt-7 flex items-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold hover:bg-indigo-400"
-                  >
-                    Explore assessments
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-
+                {activePage === "Dashboard" && (
+                  <section className="cl-dashboard-welcome">
+                    <div>
+                      <p className="cl-muted text-xs">YOUR ENGINEERING WORKSPACE</p>
+                      <h2>Welcome to your workspace.</h2>
+                      <p className="cl-muted text-sm">{preferences.goal ? `Your focus: ${preferences.goal.toLowerCase()}.` : "Build practical skills, one challenge at a time."}</p>
+                    </div>
+                    <button type="button" className="cl-button" onClick={() => choosePage("Assessments")}>Explore assessments <ArrowRight size={16}/></button>
+                  </section>
+                )}
+                {activePage === "Assessments" && <section className="cl-dashboard-welcome"><div><p className="cl-muted text-xs">ENGINEERING PRACTICE</p><h2>Build skills by solving real problems.</h2><p className="cl-muted text-sm">Choose a debugging challenge and practice your preferred technology.</p></div></section>}
                 {/* DASHBOARD STATISTICS */}
                 {activePage === "Dashboard" && (
                   <>
@@ -487,7 +485,7 @@ export default function App() {
                         </h3>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          Assessment statistics from Supabase
+                          Server-recorded AI static reviews · not runtime-tested
                         </p>
                       </div>
 
@@ -527,7 +525,7 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       {[
                         [
                           "Available Challenges",
@@ -535,15 +533,16 @@ export default function App() {
                           Code2,
                         ],
                         [
-                          "Completed",
+                          "Verified completions",
                           completedDisplay,
                           CheckCircle2,
                         ],
                         [
-                          "Attempts Recorded",
+                          "Verified attempts",
                           attemptsDisplay,
                           Clock3,
                         ],
+                        ["Average review score", cloudStatus === "ready" && averageScore !== null ? `${averageScore}%` : "—", BarChart3],
                       ].map(([label, value, Icon]) => (
                         <div
                           key={label}
@@ -567,6 +566,11 @@ export default function App() {
                   </>
                 )}
 
+                <div className="mt-6">
+                  {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></div>}
+                  {activePage === "Assessments" && <GenerateAssessment onStart={openAssessment} />}
+                </div>
                 {/* RESUME PREVIOUS ASSESSMENT */}
                 {savedAssessment && (
                   <section className="mt-8 rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
@@ -617,7 +621,7 @@ export default function App() {
 
                 {/* AI ASSESSMENT GENERATOR */}
                 <div className="mt-8">
-                  <GenerateAssessment onStart={openAssessment} />
+                  {activePage === "Dashboard" && <><section className="cl-streak"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
                 </div>
 
                 {/* ASSESSMENTS HEADING */}
@@ -629,14 +633,15 @@ export default function App() {
                   </h3>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    Start with a realistic development challenge.
+                    {activePage === "Dashboard" && preferredId ? `Prioritized for your ${preferences.technology} practice goal.` : "Start with a realistic development challenge."}
                   </p>
                 </div>
 
+                {activePage === "Assessments" && <div className="cl-library-filters" role="group" aria-label="Filter assessments">{["All","Java","SQL","React"].map(tech=><button type="button" key={tech} aria-pressed={assessmentFilter===tech} onClick={()=>setAssessmentFilter(tech)}>{tech}</button>)}</div>}
                 {/* PREDEFINED ASSESSMENTS */}
-                <div className="grid gap-5 lg:grid-cols-3">
-                  {assessments.map((item) => (
-                    <article
+                <div className={activePage === "Assessments" ? "cl-library-list" : "grid gap-5 lg:grid-cols-3"}>
+                  {(activePage === "Dashboard" ? recommended : assessments.filter(item=>assessmentFilter==="All" || item.id==={Java:1,SQL:2,React:3}[assessmentFilter])).map((item) => (
+                    activePage === "Assessments" ? <article key={item.id} className="cl-library-row"><button type="button" onClick={()=>openAssessment(item)} aria-label={"View challenge: "+item.title}><Code2 size={22}/><div><h4>{item.title}</h4><p>{({1:"Java",2:"SQL",3:"React"})[item.id]} · {item.difficulty} · {item.duration}</p></div><ArrowRight size={18}/></button></article> : <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                     >
