@@ -470,3 +470,32 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-premium-shell.cl-dashboard button:focus-visible { outline:2px solid #c4b1ff; outline-offset:3px; }
 @media(min-width:1200px) { .cl-premium-shell.cl-dashboard .cl-daily-grid { grid-template-columns:minmax(0,2fr) minmax(0,3fr); } }
 @media(max-width:480px) { .cl-premium-shell.cl-dashboard .cl-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .cl-premium-shell.cl-dashboard .cl-metric { padding:14px; } .cl-premium-shell.cl-dashboard .cl-metric p:last-child { font-size:12px; } }
+
+/* Shared feature surfaces and Cursor-inspired workbench. */
+.cl-premium-shell.cl-dashboard .cl-feature-shell,
+.cl-premium-shell.cl-dashboard .cl-feature-shell main { color:#eeedf4; }
+.cl-premium-shell.cl-dashboard :is(.cl-feature-shell,.cl-workspace) { color:#eeedf4; }
+.cl-premium-shell.cl-dashboard :is(.text-slate-700,.text-slate-800,.text-indigo-900,.text-violet-700,.text-violet-600) { color:#d5cce8; }
+.cl-premium-shell.cl-dashboard :is(.bg-violet-50,.bg-indigo-100,.bg-slate-50) { background:#242030; }
+.cl-premium-shell.cl-dashboard :is(.bg-indigo-600,.bg-indigo-500,.bg-violet-600) { background:#c4b1ff; color:#201532; }
+.cl-premium-shell.cl-dashboard :is(.bg-indigo-600,.bg-indigo-500,.bg-violet-600):hover { background:#d9ccff; }
+.cl-premium-shell.cl-dashboard :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { color:#eeedf4; background:#14141c; border-color:#393647; color-scheme:dark; }
+.cl-premium-shell.cl-dashboard :is(input,select,textarea):focus-visible { outline:2px solid #b6a0ff; outline-offset:2px; }
+.cl-premium-shell.cl-dashboard :is(.bg-red-50,.bg-red-100) { background:#301c27; }
+.cl-premium-shell.cl-dashboard :is(.bg-green-50,.bg-green-100) { background:#162c25; }
+.cl-premium-shell.cl-dashboard :is(.text-green-600,.text-green-700,.text-emerald-700) { color:#91ddb2; }
+.cl-premium-shell.cl-dashboard :is(.bg-amber-50,.bg-yellow-50) { background:#30281a; }
+.cl-premium-shell.cl-dashboard :is(.text-amber-700,.text-amber-600) { color:#f2cf91; }
+.cl-premium-shell.cl-dashboard .cl-voice-settings { background:#17171f; border:1px solid #363242; border-radius:12px; padding:18px; }
+.cl-premium-shell.cl-dashboard .cl-interview > div:first-child { border-bottom:1px solid #302d3b; padding-bottom:20px; }
+.cl-premium-shell.cl-dashboard.cl-feature-shell .cl-page-content :is(section.bg-white,form.bg-white,div.bg-white) { background:#17171f; border-color:#302d3b; box-shadow:none; }
+.cl-premium-shell.cl-dashboard.cl-workspace-shell .cl-page-content { max-width:1600px; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench { gap:8px; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-explorer { background:#15151c; border-color:#302e3b; border-radius:8px; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-explorer button.bg-indigo-50 { background:#30263f; color:#e0d4ff; border-color:#514066; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-explorer button:hover { background:#262331; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench > div.min-w-0 { background:#14141b; border-color:#302e3b; border-radius:8px; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workspace-actions { background:#17171f; border-color:#302e3b; }
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench-coach { background:#17171f; border-radius:8px; }
+@media(min-width:1500px) { .cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench { grid-template-columns:170px minmax(0,1fr) minmax(260px,28%); } }
+@media(prefers-reduced-motion:reduce) { .cl-premium-shell.cl-dashboard * { scroll-behavior:auto; } }
