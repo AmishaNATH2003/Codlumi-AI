@@ -655,3 +655,13 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-execution-output-header {display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#b7b7bf;margin-bottom:12px;letter-spacing:.04em;}
 .cl-execution-output p {font-family:ui-monospace,Consolas,monospace;line-height:1.6;}
 .cl-run-terminal button:disabled,.cl-workspace-actions button:disabled {cursor:not-allowed;}
+
+/* AI review report */
+.cl-premium-shell .cl-evaluation-report {background:#141416;border-color:#38383e;box-shadow:none;}
+.cl-premium-shell .cl-review-score {background:#1c1c20;border:1px solid #38383e;text-align:left;}
+.cl-premium-shell .cl-review-score > p:first-child {color:#e4dcef;font-variant-numeric:tabular-nums;}
+.cl-review-track {height:5px;background:#34343b;border-radius:8px;overflow:hidden;margin-top:12px;}
+.cl-review-track span {display:block;height:100%;background:linear-gradient(90deg,#82749f,#c5b6e0);border-radius:8px;}
+.cl-review-summary {padding:18px;border:1px solid #39393f;background:#19191c;border-radius:9px;}
+.cl-evaluation-report h4 {font-size:14px;letter-spacing:.01em;}
+.cl-evaluation-report > div.mt-6:not(.grid):not(.cl-review-summary) {border-top:1px solid #34343a;padding-top:18px;}
