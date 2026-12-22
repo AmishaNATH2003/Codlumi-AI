@@ -745,3 +745,16 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-settings-content [hidden] {display:none!important;}
 .cl-settings-content {min-width:0;}
 @media(max-width:700px){.cl-settings-body {grid-template-columns:1fr;}.cl-settings-body .cl-settings-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Pricing comparison */
+.cl-plan-recommended {display:block;color:#d6c9f1;font-size:11px;margin-bottom:10px;letter-spacing:.02em;}
+.cl-plan-comparison,.cl-pricing-cta {margin:48px auto;max-width:1100px;padding:24px;background:#151517;border:1px solid #39393f;border-radius:12px;}
+.cl-plan-comparison h2,.cl-pricing-cta h2 {font-size:22px;font-weight:600;margin-bottom:12px;}
+.cl-plan-comparison p,.cl-pricing-cta p {font-size:13px;color:#bdbdc7;}
+.cl-plan-table-scroll {overflow-x:auto;margin-top:20px;}
+.cl-plan-table-scroll table {border-collapse:collapse;width:100%;min-width:680px;font-size:12px;}
+.cl-plan-table-scroll th,.cl-plan-table-scroll td {padding:14px 12px;text-align:left;border-bottom:1px solid #36363d;}
+.cl-plan-table-scroll thead th {color:#e5e0ed;}
+.cl-plan-table-scroll tr > :nth-child(4) {background:#26222e;}
+.cl-pricing-cta {text-align:center;}
+.cl-pricing-cta .cl-extra-action {display:inline-flex;margin-top:20px;}
