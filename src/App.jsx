@@ -172,6 +172,8 @@ function buildInterviewContext(assessment) {
 export default function App() {
   const [showGenerator, setShowGenerator] = useState(false);
   const [assessmentFilter, setAssessmentFilter] = useState("All");
+  const [assessmentSearch, setAssessmentSearch] = useState("");
+  const filteredAssessments = assessments.filter(item => (assessmentFilter === "All" || item.id === {Java:1,SQL:2,React:3}[assessmentFilter]) && [item.title,item.description,item.category,item.difficulty,({1:"Java",2:"SQL",3:"React"})[item.id]].join(" ").toLowerCase().includes(assessmentSearch.trim().toLowerCase()));
   const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
     useState("Dashboard");
@@ -675,11 +677,13 @@ export default function App() {
                   </p>
                 </div>
 
+                {activePage === "Assessments" && <div className="cl-library-search"><label htmlFor="challenge-search">Search challenges</label><input id="challenge-search" type="search" value={assessmentSearch} onChange={event=>setAssessmentSearch(event.target.value)} placeholder="Search by title, technology or difficulty"/><span role="status">{filteredAssessments.length} challenges found</span></div>}
                 {activePage === "Assessments" && <div className="cl-library-filters" role="group" aria-label="Filter assessments">{["All","Java","SQL","React"].map(tech=><button type="button" key={tech} aria-pressed={assessmentFilter===tech} onClick={()=>setAssessmentFilter(tech)}>{tech}</button>)}</div>}
                 {/* PREDEFINED ASSESSMENTS */}
+                {activePage === "Assessments" && filteredAssessments.length === 0 && <p className="cl-library-empty">No matching challenges. Try another search or technology.</p>}
                 <div className={activePage === "Assessments" ? "cl-library-list" : "grid gap-5 lg:grid-cols-3"}>
-                  {(activePage === "Dashboard" ? recommended : assessments.filter(item=>assessmentFilter==="All" || item.id==={Java:1,SQL:2,React:3}[assessmentFilter])).map((item) => (
-                    activePage === "Assessments" ? <article key={item.id} className="cl-library-row"><button type="button" onClick={()=>openAssessment(item)} aria-label={"View challenge: "+item.title}><Code2 size={22}/><div><h4>{item.title}</h4><p>{({1:"Java",2:"SQL",3:"React"})[item.id]} · {item.difficulty} · {item.duration}</p></div><ArrowRight size={18}/></button></article> : <article
+                  {(activePage === "Dashboard" ? recommended : filteredAssessments).map((item) => (
+                    activePage === "Assessments" ? <article key={item.id} className="cl-library-row"><button type="button" onClick={()=>openAssessment(item)} aria-label={"View challenge: "+item.title}><Code2 size={22}/><div className="cl-challenge-info"><h4>{item.title}</h4><p>{item.description}</p><div className="cl-challenge-tags"><span>{({1:"Java",2:"SQL",3:"React"})[item.id]}</span><span>{item.difficulty}</span><span>{item.duration}</span></div></div><ArrowRight size={18}/></button></article> : <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                     >
