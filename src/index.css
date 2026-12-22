@@ -776,3 +776,10 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-founder-layout main section {margin-top:16px;}
 .cl-founder-layout h3 {font-weight:600;margin-bottom:10px;}
 @media(max-width:800px){.cl-founder-layout {grid-template-columns:1fr;}.cl-founder-layout nav,.cl-founder-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.cl-founder-analytics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px;}
+.cl-founder-chart {background:#141416;border:1px solid #39393f;border-radius:9px;padding:16px;min-width:0;}
+.cl-founder-chart-empty {position:relative;margin-top:16px;}
+.cl-founder-chart-empty svg {display:block;width:100%;height:auto;opacity:.6;}
+.cl-founder-chart-empty span {position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#d0cbd8;text-shadow:0 1px 4px #101012;}
+@media(max-width:650px){.cl-founder-analytics {grid-template-columns:1fr;}}
