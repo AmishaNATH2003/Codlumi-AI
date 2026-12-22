@@ -116,56 +116,16 @@ export default function GenerateAssessment({ onStart }) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="assessment-technology"
-            className="mb-2 block text-sm font-medium"
-          >
-            Technology
-          </label>
-
-          <select
-            id="assessment-technology"
-            value={technology}
-            disabled={loading || Boolean(jobId)}
-            onChange={(event) => {
-              setTechnology(event.target.value);
-              setAssessment(null);
-              setError("");
-            }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
-          >
-            <option value="java">Java</option>
-            <option value="sql">SQL</option>
-            <option value="react">React</option>
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="assessment-difficulty"
-            className="mb-2 block text-sm font-medium"
-          >
-            Difficulty
-          </label>
-
-          <select
-            id="assessment-difficulty"
-            value={difficulty}
-            disabled={loading || Boolean(jobId)}
-            onChange={(event) => {
-              setDifficulty(event.target.value);
-              setAssessment(null);
-              setError("");
-            }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
-          >
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </div>
+      <div className="cl-generator-config">
+        <fieldset disabled={loading || Boolean(jobId)}>
+          <legend>01 · Choose technology</legend>
+          <div className="cl-generator-choices">{[["java","Java","Object-oriented projects"],["sql","SQL","Database queries"],["react","React","Frontend applications"]].map(([value,label,detail])=><label key={value} className="cl-generator-choice"><input type="radio" name="assessment-technology" value={value} checked={technology===value} onChange={()=>{setTechnology(value);setAssessment(null);setError("");}}/><span><strong>{label}</strong><small>{detail}</small></span></label>)}</div>
+        </fieldset>
+        <fieldset disabled={loading || Boolean(jobId)}>
+          <legend>02 · Choose difficulty</legend>
+          <div className="cl-generator-choices">{[["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]].map(([value,label])=><label key={value} className="cl-generator-choice"><input type="radio" name="assessment-difficulty" value={value} checked={difficulty===value} onChange={()=>{setDifficulty(value);setAssessment(null);setError("");}}/><span><strong>{label}</strong></span></label>)}</div>
+        </fieldset>
+        <div className="cl-generator-summary"><FileCode2 size={20}/><div><strong>Project configuration</strong><p>{technology.toUpperCase()} · {difficulty} · {verifiedEnabled && technology==="java"?"Verified generation":"AI static review"}</p></div></div>
       </div>
 
       <button
@@ -186,6 +146,7 @@ export default function GenerateAssessment({ onStart }) {
         )}
       </button>
 
+      {loading && <p role="status" className="cl-generator-status"> {phase === "queued" ? "Waiting for worker" : phase === "running" ? "Generating and verifying" : "Preparing your project"} </p>}
       {loading && verifiedEnabled && technology === "java" && <button type="button" className="cl-button-secondary mt-3" onClick={()=>controller.current?.abort()}>Stop waiting</button>}
       {!loading && jobId && <button type="button" className="cl-button-secondary mt-3" onClick={()=>setJobId(null)}>Forget job (does not cancel generation)</button>}
       {error && (
@@ -199,7 +160,7 @@ export default function GenerateAssessment({ onStart }) {
       )}
 
       {assessment && (
-        <div className="mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
+        <div className="cl-generator-result mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
           <div className="flex items-center gap-2 text-sm font-medium text-indigo-700">
             <CheckCircle2 size={18} />
             Assessment generated successfully
