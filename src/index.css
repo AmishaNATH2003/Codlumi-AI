@@ -568,3 +568,17 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-setup-grid .cl-onboarding-options button {min-height:58px;border-color:#3b3b40;background:#19191c;}
 .cl-setup-grid .cl-onboarding-options button[aria-pressed=true] {border-color:#b5a5db;background:#24212b;}
 @media(max-width:720px){.cl-setup-grid {grid-template-columns:1fr;gap:12px;margin:16px auto;}.cl-setup-sidebar {padding:16px;}.cl-setup-sidebar h2,.cl-setup-sidebar > p {display:none;}.cl-setup-sidebar ol {display:flex;justify-content:space-between;gap:8px;margin:0;}.cl-setup-sidebar li {flex-direction:column;align-items:flex-start;font-size:11px;}.cl-setup-sidebar li small {display:none;}}
+
+/* Dashboard: metallic hero and focused bento actions. */
+.cl-premium-shell.cl-dashboard .cl-bento-welcome {position:relative;isolation:isolate;overflow:hidden;min-height:150px;background:linear-gradient(115deg,#18181b,#101012);border-color:#343438;}
+.cl-bento-welcome > div:not(.cl-bento-art),.cl-bento-welcome > button {position:relative;z-index:1;}
+.cl-bento-art {position:absolute;right:15%;top:0;bottom:0;display:flex;align-items:center;gap:8px;transform:skewX(-28deg);opacity:.24;pointer-events:none;z-index:-1;}
+.cl-bento-art i {width:25px;height:160%;background:linear-gradient(90deg,#232327,#c4c4ca 45%,#505055 55%,#161619);border:1px solid #777;}
+.cl-bento-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.cl-bento-actions article {display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;background:#151517;border:1px solid #333337;border-radius:12px;}
+.cl-bento-actions article > svg {color:#c7c2d4;}
+.cl-bento-actions h3 {font-size:16px;font-weight:600;}
+.cl-bento-actions button {margin-top:auto;}
+.cl-premium-shell.cl-dashboard .cl-metric {background:#151517;border-color:#333337;}
+.cl-premium-shell.cl-dashboard .cl-daily-card {background:linear-gradient(120deg,#1c1b21,#151517);border-color:#3b3744;}
+@media(max-width:600px){.cl-bento-actions {grid-template-columns:1fr;}.cl-bento-art {right:4%;opacity:.12;}}
