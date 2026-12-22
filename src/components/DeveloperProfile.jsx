@@ -25,6 +25,8 @@ const EMPTY_PROFILE = {
 export default function DeveloperProfile() {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [skillsText, setSkillsText] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [savedProfile, setSavedProfile] = useState(EMPTY_PROFILE);
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -69,6 +71,7 @@ export default function DeveloperProfile() {
         };
 
         setProfile(initialProfile);
+        setSavedProfile(initialProfile);
         setSkillsText(
           Array.isArray(initialProfile.skills)
             ? initialProfile.skills.join(", ")
@@ -168,6 +171,7 @@ export default function DeveloperProfile() {
         ...payload,
       }));
 
+      setSavedProfile(previous => ({...previous,...payload}));
       setSuccess("Profile saved successfully!");
     } catch (err) {
       setError(err.message || "Unable to save profile.");
@@ -176,7 +180,7 @@ export default function DeveloperProfile() {
     }
   }
 
-  const initials = (profile.full_name || email || "D")
+  const initials = (savedProfile.full_name || email || "D")
     .split(/[\s@]+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -218,19 +222,23 @@ export default function DeveloperProfile() {
 
           <div className="min-w-0">
             <h3 className="text-xl font-bold text-slate-900">
-              {profile.full_name || "Developer"}
+              {savedProfile.full_name || "Developer"}
             </h3>
             <p className="mt-1 break-all text-sm text-slate-500">
               {email}
             </p>
             <p className="mt-2 text-sm text-indigo-600">
-              {profile.headline || profile.target_role}
+              {savedProfile.headline || savedProfile.target_role}
             </p>
           </div>
+          <button type="button" className="cl-button-secondary cl-profile-edit" aria-expanded={editing} aria-controls="edit-profile" onClick={()=>setEditing(v=>!v)}>{editing?"Close editor":"Edit Profile"}</button>
         </div>
+        <p className="cl-profile-bio">{savedProfile.bio || "Add a short introduction to your profile."}</p>
+        <p className="cl-muted text-xs">Private account profile · Not published as a public portfolio</p>
       </div>
-
-      <form id="edit-profile"
+      <div className="cl-profile-overview"><section><h3>Career overview</h3><dl><dt>Target role</dt><dd>{savedProfile.target_role}</dd><dt>Experience</dt><dd>{savedProfile.experience_level}</dd></dl></section><section><h3>Technical skills</h3><div className="cl-profile-skills">{Array.isArray(savedProfile.skills)&&savedProfile.skills.length?savedProfile.skills.map(skill=><span key={skill}>{skill}</span>):<p className="cl-muted text-sm">No skills added yet.</p>}</div></section></div>
+      {!editing && error && <p role="alert">{error}</p>}
+      <form hidden={!editing} id="edit-profile"
         onSubmit={saveProfile}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
       >
