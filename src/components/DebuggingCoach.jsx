@@ -1,6 +1,6 @@
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, Send, Sparkles, Loader2 } from "lucide-react";
 
 // Render a small safe Markdown subset as React text, never raw HTML.
@@ -52,6 +52,9 @@ export default function DebuggingCoach({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const messageList = useRef(null);
+  useEffect(() => { if (messageList.current) messageList.current.scrollTop = messageList.current.scrollHeight; }, [messages, loading]);
+
   const sendMessage = async (text) => {
     const question = text.trim();
 
@@ -101,7 +104,7 @@ export default function DebuggingCoach({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <section className="cl-coach-panel overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex items-center gap-3 border-b border-slate-100 bg-indigo-50 p-5">
         <div className="rounded-xl bg-indigo-600 p-2 text-white">
           <Bot size={20} />
@@ -117,7 +120,8 @@ export default function DebuggingCoach({
         </div>
       </div>
 
-      <div className="max-h-[480px] space-y-4 overflow-y-auto p-5" aria-live="polite">
+      <div className="cl-coach-context"><span>Current file</span><code>{activeFile || "No file selected"}</code></div>
+      <div ref={messageList} className="cl-coach-messages max-h-[480px] space-y-4 overflow-y-auto p-5" role="log" aria-label="Debugging conversation" aria-live="polite">
         {messages.map((message, index) => (
           <div
             key={index}
@@ -128,7 +132,7 @@ export default function DebuggingCoach({
             }`}
           >
             <div
-              className={`max-w-[90%] whitespace-pre-wrap rounded-2xl p-4 text-sm leading-6 ${
+              className={`cl-coach-message cl-coach-${message.role} max-w-[90%] whitespace-pre-wrap rounded-2xl p-4 text-sm leading-6 ${
                 message.role === "user"
                   ? "bg-indigo-600 text-white"
                   : "bg-slate-100 text-slate-700"
@@ -153,8 +157,8 @@ export default function DebuggingCoach({
         </p>
       )}
 
-      <div className="border-t border-slate-100 p-4">
-        <div className="mb-4 flex flex-wrap gap-2">
+      <div className="cl-coach-composer border-t border-slate-100 p-4">
+        <div className="cl-coach-suggestions mb-4 flex flex-wrap gap-2">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}
@@ -176,10 +180,11 @@ export default function DebuggingCoach({
           }}
           className="flex gap-2"
         >
-          <input
+          <textarea
+            rows={2}
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Ask Codlumi AI about your code..."
+            placeholder="Ask about your code..."
             aria-label="Ask the debugging coach"
             className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
           />
@@ -193,6 +198,7 @@ export default function DebuggingCoach({
             <Send size={18} />
           </button>
         </form>
+        <p className="cl-coach-note">AI guidance uses your project files. Review suggestions before applying them.</p>
       </div>
     </section>
   );
