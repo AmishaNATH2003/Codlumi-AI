@@ -729,7 +729,7 @@ export default function InterviewPractice({
       {!currentQuestion && <fieldset disabled={loading} className="cl-voice-settings"><legend className="px-2 font-semibold">Practice experience</legend><div className="grid gap-3 sm:grid-cols-2">{[{value:"guided",title:"Guided Practice",description:"Review feedback after every answer."},{value:"simulation",title:"Real Interview Simulation",description:"Answer continuously. Review feedback at the end."}].map(option=><label key={option.value} className="rounded-xl border border-slate-200 p-4 cursor-pointer"><input type="radio" name="practice-experience" checked={experience===option.value} onChange={()=>setExperience(option.value)}/><strong className="ml-2">{option.title}</strong><p className="mt-2 text-sm text-slate-500">{option.description}</p></label>)}</div></fieldset>}
       {/* INTERVIEW MODE SELECTION */}
       {!currentQuestion && !mode && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="cl-interview-modes grid gap-5 md:grid-cols-2">
           <button
             type="button"
             onClick={() => {
@@ -752,6 +752,7 @@ export default function InterviewPractice({
               testing approach and technical solutions.
             </p>
 
+            <div className="cl-interview-tags"><span>Code decisions</span><span>Debugging</span><span>Testing</span></div>
             <p className="mt-5 font-semibold text-indigo-700">
               Select an assignment →
             </p>
@@ -779,6 +780,7 @@ export default function InterviewPractice({
               technical, HR, or mixed interviews.
             </p>
 
+            <div className="cl-interview-tags"><span>Technical</span><span>HR</span><span>Mixed</span></div>
             <p className="mt-5 font-semibold text-violet-700">
               Upload resume →
             </p>
@@ -788,7 +790,7 @@ export default function InterviewPractice({
 
       {/* ASSIGNMENT-BASED INTERVIEW */}
       {!currentQuestion && mode === "assignment" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="cl-interview-config rounded-2xl border border-slate-200 bg-white p-6">
           <button
             type="button"
             onClick={returnToModes}
@@ -808,6 +810,7 @@ export default function InterviewPractice({
             your implementation to an AI interviewer.
           </p>
 
+          <div className="cl-interview-focus"><strong>Interview focus</strong><div className="cl-interview-tags">{["Implementation decisions","Debugging approach","Technical concepts","Testing trade-offs"].map(topic=><span key={topic}>{topic}</span>)}</div></div>
           {assessment &&
             chosenContext === assessment && (
               <div className="mt-5 rounded-xl bg-indigo-50 p-4">
@@ -901,7 +904,7 @@ export default function InterviewPractice({
 
       {/* RESUME-BASED INTERVIEW */}
       {!currentQuestion && mode === "resume" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="cl-interview-config rounded-2xl border border-slate-200 bg-white p-6">
           <button
             type="button"
             onClick={returnToModes}
@@ -938,7 +941,7 @@ export default function InterviewPractice({
                 Upload your resume
               </label>
 
-              <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+              <div className="cl-resume-upload rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
                 <Upload
                   size={28}
                   className="mx-auto text-indigo-600"
