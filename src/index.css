@@ -422,3 +422,51 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-coach-reply code{font-family:ui-monospace,monospace;font-size:.9em;background:#8882;border:1px solid #8883;border-radius:4px;padding:1px 4px;}
 .cl-coach-reply pre{white-space:pre;overflow-x:auto;max-width:100%;background:#101010;color:#eee;border:1px solid #444;border-radius:8px;padding:12px;}
 .cl-coach-reply pre code{background:none;border:0;padding:0;}
+
+/* Premium dashboard: scoped, low-motion, no external assets. */
+.cl-premium-shell.cl-dashboard { background:#0d0d12; color:#eeedf4; }
+.cl-premium-shell.cl-dashboard main { background:#101016; background-image:radial-gradient(ellipse at 80% 0%,#211a35 0%,transparent 48%); background-attachment:scroll; animation:none; }
+.cl-premium-shell.cl-dashboard aside { background:#101015; border-color:#252530; }
+.cl-premium-shell.cl-dashboard aside > div:first-child { padding:22px 20px; }
+.cl-premium-shell.cl-dashboard aside > div:first-child svg { color:#b6a0ff; }
+.cl-premium-shell.cl-dashboard aside nav { padding:18px 12px; }
+.cl-premium-shell.cl-dashboard aside nav button { padding:10px 12px; border:1px solid transparent; color:#b5b2c2; }
+.cl-premium-shell.cl-dashboard aside nav button:hover { background:#1c1b25; color:#fff; }
+.cl-premium-shell.cl-dashboard aside nav button[aria-current=page] { background:#272139; border-color:#42335d; color:#e0d4ff; }
+.cl-premium-shell.cl-dashboard .cl-sidebar-note { background:#191723; border:1px solid #302a40; }
+.cl-premium-shell.cl-dashboard main > header { background:#101016; border-color:#282733; padding-block:16px; }
+.cl-premium-shell.cl-dashboard .cl-page-content { max-width:1280px; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-welcome { border:1px solid #393047; border-radius:18px; padding:clamp(20px,3vw,34px); background:linear-gradient(115deg,#201a30,#17151f 72%); }
+.cl-premium-shell.cl-dashboard .cl-dashboard-welcome h2 { font-size:clamp(25px,3vw,38px); }
+.cl-premium-shell.cl-dashboard .cl-dashboard-welcome .cl-muted { color:#bcb5cd; }
+.cl-premium-shell.cl-dashboard .cl-button { background:#c4b1ff; color:#201532; border:1px solid #c4b1ff; font-weight:650; border-radius:9px; }
+.cl-premium-shell.cl-dashboard .cl-button:hover { background:#d9ccff; }
+.cl-premium-shell.cl-dashboard .cl-metric { background:#17171f; border-color:#2c2b38; border-radius:14px; padding:20px; min-width:0; }
+.cl-premium-shell.cl-dashboard .cl-metric svg { color:#b9a4f6; box-sizing:content-box; background:#292238; border-radius:9px; padding:9px; }
+.cl-premium-shell.cl-dashboard .cl-metric p:nth-child(2) { font-size:30px; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-quick { background:#1a1725; border-color:#3a304d; box-shadow:none; border-radius:14px; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-quick:hover,.cl-premium-shell.cl-dashboard .cl-dashboard-quick:focus-within { box-shadow:none; border-color:#5c487c; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-quick .cl-button-secondary { background:#22202e; color:#e8e1f5; border-color:#494054; font-size:14px; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-quick .cl-button-secondary:first-child { background:#c4b1ff; color:#201532; border-color:#c4b1ff; }
+.cl-premium-shell.cl-dashboard .cl-dashboard-quick .cl-button-secondary:hover { background:#d9ccff; color:#201532; box-shadow:none; }
+.cl-premium-shell.cl-dashboard .cl-generator { background:#17151f; border-color:#393047; box-shadow:none; }
+.cl-premium-shell.cl-dashboard .cl-generator:hover,.cl-premium-shell.cl-dashboard .cl-generator:focus-within { box-shadow:none; border-color:#5c487c; }
+.cl-premium-shell.cl-dashboard .cl-generator > button { background:#c4b1ff; color:#201532; }
+.cl-premium-shell.cl-dashboard .cl-generator > button:hover { background:#d9ccff; }
+.cl-premium-shell.cl-dashboard .cl-generator select { background:#101016; border-color:#41394e; }
+.cl-premium-shell.cl-dashboard .cl-daily-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; }
+.cl-premium-shell.cl-dashboard .cl-daily-grid > .cl-streak { margin:0; background:#17171f; border-color:#2c2b38; border-radius:14px; }
+.cl-premium-shell.cl-dashboard .cl-daily-grid > .cl-daily-card { background:linear-gradient(150deg,#241c36,#17171f 80%); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; }
+.cl-premium-shell.cl-dashboard .cl-streak [data-level="0"] { background:#292632; }
+.cl-premium-shell.cl-dashboard .cl-streak [data-level="1"] { background:#4a386a; }
+.cl-premium-shell.cl-dashboard .cl-streak [data-level="2"] { background:#7356a1; }
+.cl-premium-shell.cl-dashboard .cl-streak [data-level="3"] { background:#a68add; }
+.cl-premium-shell.cl-dashboard .cl-streak [data-level="4"] { background:#d2bfff; }
+.cl-premium-shell.cl-dashboard .cl-streak-week div>span.done { background:#c4b1ff; color:#201532; }
+.cl-premium-shell.cl-dashboard article { background:#17171f; border-color:#2c2b38; }
+.cl-premium-shell.cl-dashboard article:hover { border-color:#625078; }
+.cl-premium-shell.cl-dashboard :is(.text-indigo-600,.text-indigo-700) { color:#c4b1ff; }
+.cl-premium-shell.cl-dashboard :is(.text-red-600,.text-red-700,.text-red-500) { color:#fda4af; }
+.cl-premium-shell.cl-dashboard button:focus-visible { outline:2px solid #c4b1ff; outline-offset:3px; }
+@media(min-width:1200px) { .cl-premium-shell.cl-dashboard .cl-daily-grid { grid-template-columns:minmax(0,2fr) minmax(0,3fr); } }
+@media(max-width:480px) { .cl-premium-shell.cl-dashboard .cl-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .cl-premium-shell.cl-dashboard .cl-metric { padding:14px; } .cl-premium-shell.cl-dashboard .cl-metric p:last-child { font-size:12px; } }
