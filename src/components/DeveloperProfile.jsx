@@ -260,7 +260,7 @@ export default function DeveloperProfile() {
           </div>
         )}
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <fieldset className="cl-profile-fieldset"><legend>General information</legend><p className="cl-muted text-xs">Your name, headline and introduction.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             Full Name
             <input
@@ -274,6 +274,35 @@ export default function DeveloperProfile() {
             />
           </label>
 
+          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+            Professional Headline
+            <input
+              value={profile.headline || ""}
+              onChange={(event) =>
+                update("headline", event.target.value)
+              }
+              maxLength={150}
+              placeholder="Aspiring Software Engineer | Java, React and SQL"
+              className={inputClass}
+            />
+          </label>
+
+          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+            About Me
+            <textarea
+              value={profile.bio || ""}
+              onChange={(event) =>
+                update("bio", event.target.value)
+              }
+              rows={4}
+              maxLength={1000}
+              placeholder="Write a short introduction about yourself..."
+              className={inputClass}
+            />
+          </label>
+
+        </div></fieldset>
+        <fieldset className="cl-profile-fieldset"><legend>Career & skills</legend><p className="cl-muted text-xs">Your target role, experience and technical skills.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             Target Job Role
             <select
@@ -292,19 +321,6 @@ export default function DeveloperProfile() {
               <option>Machine Learning Engineer</option>
               <option>Other</option>
             </select>
-          </label>
-
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-            Professional Headline
-            <input
-              value={profile.headline || ""}
-              onChange={(event) =>
-                update("headline", event.target.value)
-              }
-              maxLength={150}
-              placeholder="Aspiring Software Engineer | Java, React and SQL"
-              className={inputClass}
-            />
           </label>
 
           <label className="text-sm font-semibold text-slate-700">
@@ -342,20 +358,8 @@ export default function DeveloperProfile() {
             </span>
           </label>
 
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-            About Me
-            <textarea
-              value={profile.bio || ""}
-              onChange={(event) =>
-                update("bio", event.target.value)
-              }
-              rows={4}
-              maxLength={1000}
-              placeholder="Write a short introduction about yourself..."
-              className={inputClass}
-            />
-          </label>
-
+        </div></fieldset>
+        <fieldset className="cl-profile-fieldset"><legend>Social links</legend><p className="cl-muted text-xs">Optional professional profile links.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             <span className="flex items-center gap-2">
               <ExternalLink size={16} />
@@ -387,9 +391,8 @@ export default function DeveloperProfile() {
               className={inputClass}
             />
           </label>
-        </div>
-
-        <div className="mt-8 flex justify-end">
+        </div></fieldset>
+        <div className="mt-8 flex flex-wrap justify-end gap-3"><button type="button" disabled={saving} className="cl-button-secondary" onClick={()=>{setProfile(savedProfile);setSkillsText(Array.isArray(savedProfile.skills)?savedProfile.skills.join(", "):"");setError("");setSuccess("");setEditing(false);}}>Cancel</button>
           <button
             type="submit"
             disabled={saving || !userId}
