@@ -126,7 +126,7 @@ export default function AccountSettings() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="cl-settings-layout mx-auto max-w-5xl space-y-6">
       <div>
         <p className="text-sm font-semibold text-indigo-600">
           ACCOUNT PREFERENCES
@@ -161,8 +161,9 @@ export default function AccountSettings() {
         </div>
       )}
 
+      <nav className="cl-settings-nav" aria-label="Settings sections"><a href="#settings-account">Account</a><a href="#settings-security">Security</a><a href="#settings-session">Session</a></nav>
       {/* ACCOUNT INFORMATION */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section id="settings-account" className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-3">
           <UserRound className="text-indigo-600" />
 
@@ -210,7 +211,7 @@ export default function AccountSettings() {
       </section>
 
       {/* PASSWORD MANAGEMENT */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section id="settings-security" className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-3">
           <LockKeyhole className="text-indigo-600" />
 
@@ -311,7 +312,7 @@ export default function AccountSettings() {
       </section>
 
       {/* SESSION MANAGEMENT */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section id="settings-session" className="rounded-2xl border border-slate-200 bg-white p-6">
         <h3 className="text-lg font-semibold">
           Session Management
         </h3>
