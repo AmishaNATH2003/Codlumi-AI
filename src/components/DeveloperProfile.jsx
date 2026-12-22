@@ -196,20 +196,21 @@ export default function DeveloperProfile() {
     "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="cl-portfolio mx-auto max-w-4xl space-y-6">
       <div>
         <p className="text-sm font-semibold text-indigo-600">
           MY ACCOUNT
         </p>
         <h2 className="mt-2 text-3xl font-bold text-slate-900">
-          Developer Profile
+          My profile
         </h2>
         <p className="mt-2 text-sm text-slate-500">
           Tell us about your skills, experience, and career goals.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="cl-portfolio-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="cl-portfolio-banner"><span>CODLUMI AI</span><strong>Where developers become engineers.</strong></div>
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-2xl font-bold text-indigo-700">
             {initials || <UserRound size={30} />}
@@ -229,12 +230,12 @@ export default function DeveloperProfile() {
         </div>
       </div>
 
-      <form
+      <form id="edit-profile"
         onSubmit={saveProfile}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
       >
         <h3 className="text-xl font-semibold">
-          Personal Information
+          Edit profile
         </h3>
 
         {error && (
