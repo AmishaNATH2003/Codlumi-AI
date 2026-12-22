@@ -648,3 +648,10 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-coach-composer textarea {width:100%;min-width:0;resize:vertical;font-size:12px;background:#111113;border-color:#414147;padding:10px;}
 .cl-coach-suggestions button {font-size:11px;padding:6px 8px;}
 .cl-coach-note {margin-top:10px;color:#aaa;font-size:10px;line-height:1.5;}
+
+/* Separate program terminal and verified test console */
+.cl-premium-shell .cl-run-terminal,.cl-premium-shell .cl-execution-console {background:#141416;border-color:#36363c;}
+.cl-execution-output {background:#101012;border:1px solid #36363c;border-radius:8px;padding:14px;overflow-wrap:anywhere;}
+.cl-execution-output-header {display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#b7b7bf;margin-bottom:12px;letter-spacing:.04em;}
+.cl-execution-output p {font-family:ui-monospace,Consolas,monospace;line-height:1.6;}
+.cl-run-terminal button:disabled,.cl-workspace-actions button:disabled {cursor:not-allowed;}
