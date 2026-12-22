@@ -758,3 +758,21 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-plan-table-scroll tr > :nth-child(4) {background:#26222e;}
 .cl-pricing-cta {text-align:center;}
 .cl-pricing-cta .cl-extra-action {display:inline-flex;margin-top:20px;}
+
+/* Isolated founder console design */
+.cl-founder-preview {background:#101012;color:#eee;padding:24px;min-height:100vh;}
+.cl-founder-preview header {margin-bottom:24px;}
+.cl-founder-preview h1 {font-size:24px;font-weight:600;}
+.cl-founder-preview p,.cl-founder-preview small {color:#b5b5bf;font-size:13px;}
+.cl-founder-layout {display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;}
+.cl-founder-layout nav {display:flex;flex-direction:column;gap:5px;}
+.cl-founder-layout nav button {display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:7px;font-size:13px;}
+.cl-founder-layout nav button[aria-pressed=true] {background:#30283e;color:#e3d7fa;}
+.cl-founder-layout main {min-width:0;}
+.cl-founder-layout h2 {font-size:22px;margin-bottom:18px;}
+.cl-founder-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.cl-founder-metrics article,.cl-founder-layout main section {background:#19191c;border:1px solid #39393f;border-radius:10px;padding:18px;}
+.cl-founder-metrics strong {display:block;font-size:30px;margin:12px 0;}
+.cl-founder-layout main section {margin-top:16px;}
+.cl-founder-layout h3 {font-weight:600;margin-bottom:10px;}
+@media(max-width:800px){.cl-founder-layout {grid-template-columns:1fr;}.cl-founder-layout nav,.cl-founder-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
