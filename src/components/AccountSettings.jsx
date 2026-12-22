@@ -16,6 +16,7 @@ import {
 import { supabase } from "../lib/supabase";
 
 export default function AccountSettings() {
+  const [section, setSection] = useState("Account");
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
 
@@ -161,9 +162,9 @@ export default function AccountSettings() {
         </div>
       )}
 
-      <nav className="cl-settings-nav" aria-label="Settings sections"><a href="#settings-account">Account</a><a href="#settings-security">Security</a><a href="#settings-session">Session</a></nav>
+      <div className="cl-settings-body"><nav className="cl-settings-nav" aria-label="Settings sections">{["Account","Security","Appearance","Notifications","Privacy & Data","Billing"].map(label=><button key={label} type="button" aria-pressed={section===label} disabled={saving||signingOut} onClick={()=>{setSection(label);setShowPassword(false);setNewPassword("");setConfirmPassword("");setMessage("");}}>{label}</button>)}</nav><div className="cl-settings-content space-y-5">
       {/* ACCOUNT INFORMATION */}
-      <section id="settings-account" className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={section!=="Account"} id="settings-account" className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-3">
           <UserRound className="text-indigo-600" />
 
@@ -211,7 +212,7 @@ export default function AccountSettings() {
       </section>
 
       {/* PASSWORD MANAGEMENT */}
-      <section id="settings-security" className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={section!=="Security"} id="settings-security" className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-3">
           <LockKeyhole className="text-indigo-600" />
 
@@ -312,13 +313,13 @@ export default function AccountSettings() {
       </section>
 
       {/* SESSION MANAGEMENT */}
-      <section id="settings-session" className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={section!=="Security"} id="settings-session" className="rounded-2xl border border-slate-200 bg-white p-6">
         <h3 className="text-lg font-semibold">
           Session Management
         </h3>
 
         <p className="mt-2 text-sm text-slate-500">
-          Sign out of Codlumi AI on this device.
+          Sign out of Codlumi AI.
           Your cloud progress will remain saved.
         </p>
 
@@ -337,6 +338,8 @@ export default function AccountSettings() {
           {signingOut ? "Signing Out..." : "Sign Out"}
         </button>
       </section>
+      {["Appearance","Notifications","Privacy & Data","Billing"].includes(section) && <section className="rounded-2xl border border-slate-200 bg-white p-6"><h3 className="text-lg font-semibold">{section}</h3>{section==="Billing"?<><p className="mt-3 text-sm">Paid subscriptions and payment management are not enabled.</p><a className="cl-button-secondary mt-4 inline-block" href="/pricing">Explore plans</a></>:<p className="mt-3 text-sm">{section==="Appearance"?"Codlumi currently uses its default theme. Theme and editor preferences are not configurable here yet.":section==="Notifications"?"Notification preferences are not available yet.":"Data export and account deletion controls are not available here yet."}</p>}{section==="Privacy & Data"&&<a className="mt-4 inline-block underline text-sm" href="/privacy">Privacy information (draft)</a>}</section>}
+      </div></div>
     </div>
   );
 }
