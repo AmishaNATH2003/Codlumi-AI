@@ -597,3 +597,21 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-challenge-tags span {border:1px solid #424248;border-radius:5px;padding:4px 8px;font-size:11px;color:#d4d4db;}
 .cl-library-empty {padding:24px;border:1px dashed #444;border-radius:8px;color:#bcbcc3;}
 @media(max-width:600px){.cl-library-search {grid-template-columns:1fr;}.cl-premium-shell.cl-library .cl-library-row button {padding:14px;gap:10px;}}
+
+/* AI assessment configuration */
+.cl-generator-config {display:grid;gap:22px;margin-top:24px;}
+.cl-generator-config fieldset {min-width:0;border:0;padding:0;}
+.cl-generator-config legend {font-size:12px;font-weight:600;color:#c8c8ce;margin-bottom:12px;}
+.cl-generator-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.cl-generator-choice {display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #3a3a40;border-radius:9px;background:#18181b;cursor:pointer;}
+.cl-generator-choice:has(input:checked) {background:#25222d;border-color:#a99bc9;}
+.cl-generator-choice:focus-within {outline:2px solid #c5b8e3;outline-offset:2px;}
+.cl-generator-choice input[type=radio] {accent-color:#b5a6d8;flex-shrink:0;width:16px;height:16px;margin-top:3px;}
+.cl-generator-choice strong {display:block;font-size:14px;font-weight:600;}
+.cl-generator-choice small {display:block;font-size:11px;color:#b1b1b8;margin-top:5px;}
+.cl-generator-config fieldset:disabled {opacity:.6;}
+.cl-generator-summary {display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #36363c;background:#111113;border-radius:9px;font-size:13px;}
+.cl-generator-summary p {color:#b5b5be;font-size:12px;margin-top:4px;text-transform:capitalize;}
+.cl-generator-status {font-size:12px;color:#c6c0d4;margin-top:12px;}
+.cl-premium-shell .cl-generator-result {background:#151517;border-color:#3a3a40;}
+@media(max-width:650px){.cl-generator-choices {grid-template-columns:1fr;}.cl-generator-choice {padding:12px;}}
