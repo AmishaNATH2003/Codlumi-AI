@@ -704,3 +704,14 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-answer-review summary {cursor:pointer;font-size:12px;color:#d1c9df;}
 .cl-answer-review p {overflow-wrap:anywhere;color:#c5c5cc;}
 @media(max-width:600px){.cl-interview-report .cl-report-score {padding:16px;}.cl-interview-review-item {padding:12px;}}
+
+/* Progress overview */
+.cl-progress-tabs {display:flex;gap:20px;border-bottom:1px solid #39393f;overflow-x:auto;}
+.cl-progress-tabs button {padding:12px 4px;font-size:13px;color:#b9b9c2;border-bottom:2px solid transparent;}
+.cl-progress-tabs button[aria-pressed=true] {color:#eee;border-bottom-color:#b5a6d8;}
+.cl-progress-page [hidden] {display:none!important;}
+.cl-progress-trend {background:#151517;border-color:#39393f;}
+.cl-trend-bars {display:flex;gap:8px;align-items:end;min-height:130px;margin-top:12px;padding-top:22px;}
+.cl-trend-bars > div {position:relative;display:flex;flex:1;min-width:0;height:100px;align-items:end;justify-content:center;}
+.cl-trend-bars span {position:absolute;top:-20px;font-size:10px;color:#c6c2cf;}
+.cl-trend-bars i {display:block;width:70%;max-width:40px;background:linear-gradient(#b5a6d8,#625775);border-radius:4px 4px 0 0;}
