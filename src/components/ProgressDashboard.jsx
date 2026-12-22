@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from "react";
+import PracticeStreak from "./PracticeStreak";
 
 import {
-  Trophy,
   CheckCircle2,
   Target,
   Code2,
@@ -484,6 +484,7 @@ export default function ProgressDashboard() {
   const [activeFilter, setActiveFilter] =
     useState("all");
 
+  const [view, setView] = useState("Overview");
   const [loading, setLoading] = useState(true);
   const [cloudError, setCloudError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
@@ -587,14 +588,6 @@ export default function ProgressDashboard() {
       )
     : 0;
 
-  const bestInterviewScore = interviews.length
-    ? Math.max(
-        ...interviews.map((item) =>
-          safeScore(item.averageScore)
-        )
-      )
-    : 0;
-
   const filteredInterviews = interviews.filter(
     (item) =>
       activeFilter === "all" ||
@@ -665,7 +658,7 @@ export default function ProgressDashboard() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="cl-progress-page space-y-8">
       {/* PAGE HEADING */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -701,6 +694,8 @@ export default function ProgressDashboard() {
         </p>
       </div>
 
+      <nav className="cl-progress-tabs" aria-label="Progress views">{["Overview","Assessments","Interviews"].map(tab=><button type="button" key={tab} aria-pressed={view===tab} onClick={()=>setView(tab)}>{tab}</button>)}</nav>
+      {view==="Overview" && <PracticeStreak/>}
       {/* SUMMARY CARDS */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -717,19 +712,20 @@ export default function ProgressDashboard() {
 
         <StatCard
           label="Average Interview Score"
-          value={`${averageInterviewScore}%`}
+          value={interviews.length ? `${averageInterviewScore}%` : "—"}
           Icon={Target}
         />
 
         <StatCard
-          label="Best Interview Score"
-          value={`${bestInterviewScore}%`}
-          Icon={Trophy}
+          label="Average Coding Score"
+          value={attempts.length ? `${averageCodingScore}%` : "—"}
+          Icon={CheckCircle2}
         />
       </div>
 
+      {view==="Overview" && <section className="cl-progress-trend rounded-2xl border border-slate-200 p-5"><h3 className="font-semibold">Recent score trends</h3>{[["Coding assessments",attempts,"score"],["AI interviews",interviews,"averageScore"]].map(([label,items,field])=><div key={label} className="mt-4"><h4 className="text-sm">{label}</h4>{items.length ? <div className="cl-trend-bars">{items.slice(0,10).reverse().map((item,i)=><div key={i} title={`${formatDate(item.completedAt)}: ${safeScore(item[field])}%`}><span>{safeScore(item[field])}%</span><i style={{height:`${safeScore(item[field])}%`}}/></div>)}</div>:<p className="mt-2 text-xs">No recorded scores yet.</p>}</div>)}</section>}
       {/* CODING ASSESSMENT PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={view==="Interviews"} className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Code2 className="text-indigo-600" />
@@ -806,7 +802,7 @@ export default function ProgressDashboard() {
       </section>
 
       {/* INTERVIEW PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={view==="Assessments"} className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Mic className="text-indigo-600" />

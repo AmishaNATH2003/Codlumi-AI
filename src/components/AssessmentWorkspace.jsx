@@ -18,8 +18,9 @@ import {
 
 import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
+import ExecutionPanel from "./ExecutionPanel.jsx";
 
-import {
+import { Code2,
   ArrowLeft,
   Play,
   Lightbulb,
@@ -115,6 +116,7 @@ export default function AssessmentWorkspace({
     assessment.generatedChallenge ||
     challenges[assessment.id];
 
+  const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
   const isGenerated = Boolean(
     assessment.generatedChallenge
   );
@@ -145,6 +147,7 @@ export default function AssessmentWorkspace({
     useState("");
   const [cloudStatus, setCloudStatus] = useState("");
 
+  const [completionProof, setCompletionProof] = useState(null);
   const [evaluation, setEvaluation] = useState(() => {
     const saved =
       getAssessmentResults()[assessment.id];
@@ -225,6 +228,7 @@ export default function AssessmentWorkspace({
     shareCodeWithInterview(updatedFiles);
 
     setResults(null);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -306,7 +310,8 @@ export default function AssessmentWorkspace({
     );
 
     if (changedFiles.length === 0) {
-      setEvaluation(null);
+      setCompletionProof(null);
+    setEvaluation(null);
       setSubmitted(false);
       setCloudStatus("");
       setSaveError("");
@@ -317,6 +322,7 @@ export default function AssessmentWorkspace({
     }
 
     setEvaluating(true);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -361,6 +367,7 @@ export default function AssessmentWorkspace({
         );
       }
 
+      setCompletionProof(typeof data.completionProof === "string" ? data.completionProof : null);
       setEvaluation(data.evaluation);
 
       if (Array.isArray(data.sourceChecks?.checks)) {
@@ -469,9 +476,19 @@ export default function AssessmentWorkspace({
     try {
       await saveCloudAssessment(savedResult);
 
-      setCloudStatus(
-        "Assessment saved to Supabase successfully."
-      );
+      setCloudStatus("Assessment saved to Supabase successfully.");
+      if (completionProof) {
+        try {
+          const response = await authenticatedFetch("/api/complete-assessment", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ completionProof }),
+          });
+          if (!response.ok || (await response.json()).recorded !== true) throw new Error("Activity not recorded");
+          setCloudStatus("Assessment saved. Verified practice activity recorded.");
+        } catch {
+          setCloudStatus("Assessment saved, but verified activity could not be recorded. Evaluate again to retry.");
+        }
+      }
     } catch (error) {
       console.error(
         "Assessment cloud save failed:",
@@ -541,6 +558,7 @@ export default function AssessmentWorkspace({
 
     setResults(null);
     setShowHint(false);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -568,7 +586,7 @@ export default function AssessmentWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="cl-workspace cl-ide space-y-5">
       <button
         type="button"
         onClick={onBack}
@@ -595,8 +613,8 @@ export default function AssessmentWorkspace({
         </p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h3 className="font-semibold">Your task</h3>
+      <details open className="cl-ide-task rounded-xl border border-slate-200 bg-white p-5">
+        <summary className="font-semibold">Your task</summary>
 
         <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-slate-600">
           {(challenge.instructions || []).map(
@@ -605,10 +623,11 @@ export default function AssessmentWorkspace({
             )
           )}
         </ul>
-      </section>
+      </details>
 
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-        <aside className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="cl-ide-toolbar"><span><Code2 size={16}/> Project workspace</span><span>{Object.keys(files).length} files · {languageFor(activeFile)}</span><span role="status">{saving?"Saving":evaluating?"Evaluating":"Editor ready"}</span></div>
+      <div className="cl-workbench">
+        <aside className="cl-explorer rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">
             Project Explorer
           </h3>
@@ -617,6 +636,7 @@ export default function AssessmentWorkspace({
             <button
               type="button"
               key={filename}
+              aria-pressed={activeFile === filename}
               onClick={() => setActiveFile(filename)}
               className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs ${
                 activeFile === filename
@@ -635,7 +655,7 @@ export default function AssessmentWorkspace({
           ))}
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="cl-ide-editor min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <span className="truncate text-sm font-semibold">
               {activeFile}
@@ -654,7 +674,7 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="390px"
+            height="clamp(360px, 60vh, 760px)"
             language={languageFor(activeFile)}
             theme="vs-dark"
             path={`${assessment.id}/${activeFile}`}
@@ -668,12 +688,14 @@ export default function AssessmentWorkspace({
               automaticLayout: true,
               wordWrap: "on",
               scrollBeyondLastLine: false,
+              padding: { top: 12 },
+              renderLineHighlight: "line",
               readOnly: saving || evaluating,
             }}
           />
+          <div className="cl-ide-status"><span>{activeFile}</span><span>{languageFor(activeFile)} · {saving || evaluating ? "Read only" : "Editable"}</span></div>
         </div>
-      </div>
-
+      <div className="cl-workbench-coach">
       <DebuggingCoach
         key={assessment.id}
         assessmentId={assessment.id}
@@ -684,8 +706,11 @@ export default function AssessmentWorkspace({
           ...(challenge.instructions || []),
         ].join("\n")}
       />
+      </div>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="cl-workspace-actions flex flex-wrap items-center gap-3">
+        <button type="button" disabled aria-describedby="run-code-availability" className="cl-button flex items-center gap-2 opacity-50"><Play size={16}/> Run Code</button>
         {!isGenerated && (
           <>
             <button
@@ -734,6 +759,27 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
+      <section className="cl-run-terminal rounded-xl border border-slate-200 bg-white p-5"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Terminal · Program output</h3><span className="text-xs text-slate-500">Unavailable</span></div><p id="run-code-availability" className="mt-3 text-sm text-slate-500">Standalone execution is not enabled. Run Tests is separate and uses the existing verified Java execution service when available.</p></section>
+      {((!isGenerated && assessment.id === 1) || verifiedRuntime) && (
+        <ExecutionPanel key={assessment.id} assessmentId={assessment.id} testDescriptions={verifiedRuntime ? assessment.generatedChallenge.tests : []} files={files} disabled={saving || evaluating} />
+      )}
+
+      {!verifiedRuntime && (isGenerated || assessment.id !== 1) && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold">Execution tests</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Runtime testing is not yet supported for this project. Use AI evaluation for static feedback.
+              </p>
+            </div>
+            <button type="button" disabled className="cl-button flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold opacity-50">
+              <Play size={16} aria-hidden="true" /> Run Tests
+            </button>
+          </div>
+        </section>
+      )}
+
       {evaluationError && (
         <p
           role="alert"
@@ -745,7 +791,7 @@ export default function AssessmentWorkspace({
       )}
 
       {evaluation && (
-        <section className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+        <section className="cl-evaluation-report rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <ClipboardCheck
               size={24}
@@ -756,7 +802,7 @@ export default function AssessmentWorkspace({
                 AI Code Evaluation Report
               </h3>
               <p className="text-xs text-slate-500">
-                Static analysis by Gemini AI
+                Static analysis by Gemini AI · not runtime verification
               </p>
             </div>
           </div>
@@ -769,11 +815,12 @@ export default function AssessmentWorkspace({
             ].map(([label, score]) => (
               <div
                 key={label}
-                className="rounded-xl bg-violet-50 p-5 text-center"
+                className="cl-review-score rounded-xl bg-violet-50 p-5 text-center"
               >
                 <p className="text-3xl font-bold text-violet-700">
                   {safeScore(score)}%
                 </p>
+                <div className="cl-review-track" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, Number(score) || 0))}%`}} /></div>
                 <p className="mt-2 text-xs font-medium text-slate-600">
                   {label}
                 </p>
@@ -781,7 +828,7 @@ export default function AssessmentWorkspace({
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="cl-review-summary mt-6">
             <h4 className="font-semibold">
               Overall Feedback
             </h4>
@@ -817,7 +864,7 @@ export default function AssessmentWorkspace({
           <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
             Scores are based on static AI review.
             Predefined challenges also use source-pattern
-            checks. Candidate code was not compiled or executed.
+            checks. This AI report does not use runtime test outcomes.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">

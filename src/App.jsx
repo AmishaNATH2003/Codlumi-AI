@@ -1,16 +1,11 @@
 
-import { useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
 
-import AssessmentWorkspace from "./components/AssessmentWorkspace";
-import ProgressDashboard from "./components/ProgressDashboard";
-import InterviewPractice from "./components/InterviewPractice";
-import GenerateAssessment from "./components/GenerateAssessment";
-import DeveloperProfile from "./components/DeveloperProfile";
 import ProfileHeader from "./components/ProfileHeader";
-import AccountSettings from "./components/AccountSettings";
 
 import { challenges } from "./data/challenges";
-import { getCloudAssessments } from "./lib/cloudProgress";
+import { supabase } from "./lib/supabase";
+import { calculateVerifiedStats } from "./lib/verifiedStats.mjs";
 import { getAssessmentResults } from "./utils/progressStorage";
 
 import {
@@ -18,7 +13,9 @@ import {
   getAssessmentSession,
 } from "./utils/assessmentSession";
 
-import { readUserStorage } from "./utils/userStorage";
+import Onboarding from "./components/Onboarding";
+import PracticeStreak from "./components/PracticeStreak";
+import { readUserStorage, writeUserStorage } from "./utils/userStorage";
 
 import {
   LayoutDashboard,
@@ -36,6 +33,47 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+
+const AssessmentWorkspace = lazy(() => import("./components/AssessmentWorkspace"));
+const ProgressDashboard = lazy(() => import("./components/ProgressDashboard"));
+const InterviewPractice = lazy(() => import("./components/InterviewPractice"));
+const GenerateAssessment = lazy(() => import("./components/GenerateAssessment"));
+const DeveloperProfile = lazy(() => import("./components/DeveloperProfile"));
+const AccountSettings = lazy(() => import("./components/AccountSettings"));
+
+class PageErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+
+    return (
+      <section role="alert" className="rounded-2xl border border-slate-300 bg-white p-6 text-slate-900">
+        <h2 className="text-lg font-semibold">Unable to load this section</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          A temporary error may have interrupted loading. You can navigate to another page or reload the app.
+          Reloading may discard unsaved changes.
+        </p>
+        <button type="button" className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => window.location.reload()}>
+          Reload app
+        </button>
+      </section>
+    );
+  }
+}
+
+function PageLoading() {
+  return (
+    <div role="status" className="flex min-h-64 items-center justify-center gap-3">
+      <RefreshCw size={20} className="animate-spin" aria-hidden="true" />
+      <span>Loading workspace...</span>
+    </div>
+  );
+}
 
 // PREDEFINED ASSESSMENTS
 const assessments = [
@@ -132,6 +170,11 @@ function buildInterviewContext(assessment) {
 }
 
 export default function App() {
+  const [showGenerator, setShowGenerator] = useState(false);
+  const [assessmentFilter, setAssessmentFilter] = useState("All");
+  const [assessmentSearch, setAssessmentSearch] = useState("");
+  const filteredAssessments = assessments.filter(item => (assessmentFilter === "All" || item.id === {Java:1,SQL:2,React:3}[assessmentFilter]) && [item.title,item.description,item.category,item.difficulty,({1:"Java",2:"SQL",3:"React"})[item.id]].join(" ").toLowerCase().includes(assessmentSearch.trim().toLowerCase()));
+  const [preferences, setPreferences] = useState(() => readUserStorage("onboarding:v1", null));
   const [activePage, setActivePage] =
     useState("Dashboard");
 
@@ -174,7 +217,18 @@ export default function App() {
 
     async function loadDashboardStats() {
       try {
-        const rows = await getCloudAssessments();
+        const rows = [];
+        for (let offset = 0; !cancelled; offset += 500) {
+          const { data, error } = await supabase.from("codlumi_verified_activity")
+            .select("proof_id,kind,subject_id,score,completed_at")
+            .eq("kind", "assessment")
+            .order("completed_at", { ascending: true })
+            .order("proof_id", { ascending: true })
+            .range(offset, offset + 499);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < 500) break;
+        }
 
         if (cancelled) return;
 
@@ -211,11 +265,7 @@ export default function App() {
 
   // Statistics are calculated exclusively from
   // the signed-in user's cloud assessment rows.
-  const completedCount = cloudAssessments.filter(
-    (row) => row.status === "completed"
-  ).length;
-
-  const attemptsCount = cloudAssessments.length;
+  const { uniqueAssessments: completedCount, attempts: attemptsCount, averageScore } = calculateVerifiedStats(cloudAssessments);
 
   const savedAssessmentResult = savedAssessment
     ? progress[savedAssessment.id]
@@ -316,8 +366,15 @@ export default function App() {
         ? "—"
         : attemptsCount;
 
+  if (!preferences) return <Onboarding onFinish={value => { writeUserStorage("onboarding:v1", value); setPreferences(value); }} />;
+
+  const preferredId = { Java: 1, SQL: 2, React: 3 }[preferences.technology];
+  const recommended = [...assessments].sort((a,b) => Number(b.id === preferredId) - Number(a.id === preferredId));
+  const localDate = new Date();
+  const dayIndex = Math.floor(Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) / 86400000);
+  const dailyChallenge = assessments[dayIndex % assessments.length];
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
+    <div className={`min-h-screen cl-ambient-shell cl-premium-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : selectedAssessment ? "codlumi-dark cl-dashboard cl-workspace-shell" : activePage === "Assessments" ? "codlumi-dark cl-dashboard cl-library" : "codlumi-dark cl-dashboard cl-feature-shell"}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
@@ -343,14 +400,8 @@ export default function App() {
           {/* LOGO */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-7">
             <div className="flex items-center gap-2">
-              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-10 w-10 rounded-xl" />
-
-              <span className="text-xl font-bold tracking-tight">
-                Codlumi{" "}
-                <span className="text-indigo-600">
-                  AI
-                </span>
-              </span>
+              <Code2 size={26} aria-hidden="true" />
+              <span className="text-xl font-bold tracking-tight">Codlumi AI</span>
             </div>
 
             <button
@@ -390,7 +441,7 @@ export default function App() {
           </nav>
 
           {/* SIDEBAR INFORMATION */}
-          <div className="mx-4 mt-8 rounded-2xl bg-indigo-50 p-4">
+          <div className="cl-sidebar-note mx-4 mt-8 rounded-2xl bg-indigo-50 p-4">
             <Sparkles
               className="text-indigo-600"
               size={22}
@@ -436,7 +487,9 @@ export default function App() {
           </header>
 
           {/* PAGE CONTENT */}
-          <div className="mx-auto max-w-6xl p-5 md:p-10">
+          <div className="cl-page-content mx-auto max-w-6xl p-5 md:p-10">
+            <PageErrorBoundary key={JSON.stringify([activePage, selectedAssessment?.id, interviewAssessment?.title])}>
+            <Suspense fallback={<PageLoading />}>
             {activePage === "Assessments" &&
             selectedAssessment ? (
               <AssessmentWorkspace
@@ -450,33 +503,18 @@ export default function App() {
             ) : activePage === "Dashboard" ||
               activePage === "Assessments" ? (
               <>
-                {/* HERO */}
-                <div className="rounded-3xl bg-slate-900 p-7 text-white md:p-10">
-                  <p className="text-sm font-medium text-indigo-300">
-                    ENGINEERING PRACTICE PLATFORM
-                  </p>
-
-                  <h2 className="mt-4 max-w-2xl text-3xl font-bold md:text-4xl">
-                    Learn to solve problems like a real
-                    software engineer.
-                  </h2>
-
-                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
-                    Debug existing projects, improve code,
-                    get guided assistance and practice
-                    technical explanations.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => choosePage("Assessments")}
-                    className="mt-7 flex items-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold hover:bg-indigo-400"
-                  >
-                    Explore assessments
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-
+                {activePage === "Dashboard" && (
+                  <section className="cl-dashboard-welcome cl-bento-welcome">
+                    <div className="cl-bento-art" aria-hidden="true"><i/><i/><i/><i/></div>
+                    <div>
+                      <p className="cl-muted text-xs">YOUR ENGINEERING WORKSPACE</p>
+                      <h2>Welcome to your workspace.</h2>
+                      <p className="cl-muted text-sm">{preferences.goal ? `Your focus: ${preferences.goal.toLowerCase()}.` : "Build practical skills, one challenge at a time."}</p>
+                    </div>
+                    <button type="button" className="cl-button" onClick={() => choosePage("Assessments")}>Explore assessments <ArrowRight size={16}/></button>
+                  </section>
+                )}
+                {activePage === "Assessments" && <section className="cl-dashboard-welcome"><div><p className="cl-muted text-xs">ENGINEERING PRACTICE</p><h2>Build skills by solving real problems.</h2><p className="cl-muted text-sm">Choose a debugging challenge and practice your preferred technology.</p></div></section>}
                 {/* DASHBOARD STATISTICS */}
                 {activePage === "Dashboard" && (
                   <>
@@ -487,7 +525,7 @@ export default function App() {
                         </h3>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          Assessment statistics from Supabase
+                          Server-recorded AI static reviews · not runtime-tested
                         </p>
                       </div>
 
@@ -527,7 +565,7 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    <div className="cl-metric-grid mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       {[
                         [
                           "Available Challenges",
@@ -535,19 +573,20 @@ export default function App() {
                           Code2,
                         ],
                         [
-                          "Completed",
+                          "Verified completions",
                           completedDisplay,
                           CheckCircle2,
                         ],
                         [
-                          "Attempts Recorded",
+                          "Verified attempts",
                           attemptsDisplay,
                           Clock3,
                         ],
+                        ["Average review score", cloudStatus === "ready" && averageScore !== null ? `${averageScore}%` : "—", BarChart3],
                       ].map(([label, value, Icon]) => (
                         <div
                           key={label}
-                          className="rounded-2xl border border-slate-200 bg-white p-6"
+                          className="cl-metric rounded-2xl border border-slate-200 bg-white p-6"
                         >
                           <Icon
                             className="text-indigo-600"
@@ -567,6 +606,11 @@ export default function App() {
                   </>
                 )}
 
+                <div className="mt-6">
+                  {activePage === "Dashboard" && <section className="cl-bento-actions" aria-label="Practice with AI"><article><Sparkles size={23}/><h3>AI assessment generator</h3><p className="cl-muted text-sm">Generate a debugging project tailored to your practice.</p><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button></article><article><Mic size={23}/><h3>AI interview practice</h3><p className="cl-muted text-sm">Practice explaining your engineering decisions.</p><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></article></section>}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></Suspense></PageErrorBoundary></div>}
+                  {activePage === "Assessments" && <PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={openAssessment} /></Suspense></PageErrorBoundary>}
+                </div>
                 {/* RESUME PREVIOUS ASSESSMENT */}
                 {savedAssessment && (
                   <section className="mt-8 rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
@@ -616,8 +660,8 @@ export default function App() {
                 )}
 
                 {/* AI ASSESSMENT GENERATOR */}
-                <div className="mt-8">
-                  <GenerateAssessment onStart={openAssessment} />
+                <div className="cl-daily-grid mt-8">
+                  {activePage === "Dashboard" && <><section className="cl-streak cl-daily-card"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
                 </div>
 
                 {/* ASSESSMENTS HEADING */}
@@ -629,14 +673,17 @@ export default function App() {
                   </h3>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    Start with a realistic development challenge.
+                    {activePage === "Dashboard" && preferredId ? `Prioritized for your ${preferences.technology} practice goal.` : "Start with a realistic development challenge."}
                   </p>
                 </div>
 
+                {activePage === "Assessments" && <div className="cl-library-search"><label htmlFor="challenge-search">Search challenges</label><input id="challenge-search" type="search" value={assessmentSearch} onChange={event=>setAssessmentSearch(event.target.value)} placeholder="Search by title, technology or difficulty"/><span role="status">{filteredAssessments.length} challenges found</span></div>}
+                {activePage === "Assessments" && <div className="cl-library-filters" role="group" aria-label="Filter assessments">{["All","Java","SQL","React"].map(tech=><button type="button" key={tech} aria-pressed={assessmentFilter===tech} onClick={()=>setAssessmentFilter(tech)}>{tech}</button>)}</div>}
                 {/* PREDEFINED ASSESSMENTS */}
-                <div className="grid gap-5 lg:grid-cols-3">
-                  {assessments.map((item) => (
-                    <article
+                {activePage === "Assessments" && filteredAssessments.length === 0 && <p className="cl-library-empty">No matching challenges. Try another search or technology.</p>}
+                <div className={activePage === "Assessments" ? "cl-library-list" : "grid gap-5 lg:grid-cols-3"}>
+                  {(activePage === "Dashboard" ? recommended : filteredAssessments).map((item) => (
+                    activePage === "Assessments" ? <article key={item.id} className="cl-library-row"><button type="button" onClick={()=>openAssessment(item)} aria-label={"View challenge: "+item.title}><Code2 size={22}/><div className="cl-challenge-info"><h4>{item.title}</h4><p>{item.description}</p><div className="cl-challenge-tags"><span>{({1:"Java",2:"SQL",3:"React"})[item.id]}</span><span>{item.difficulty}</span><span>{item.duration}</span></div></div><ArrowRight size={18}/></button></article> : <article
                       key={item.id}
                       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                     >
@@ -697,6 +744,8 @@ export default function App() {
                 </p>
               </section>
             )}
+            </Suspense>
+            </PageErrorBoundary>
           </div>
         </main>
       </div>

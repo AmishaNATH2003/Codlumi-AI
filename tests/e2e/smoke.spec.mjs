@@ -21,7 +21,8 @@ async function login(page, email = "tester@example.com") {
   await page.getByLabel("Email address").fill(email);
   await page.locator("#auth-password").fill("testing-only-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /Learn to solve problems/i })).toBeVisible();
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
 }
 
 async function navigate(page, name) {
@@ -81,14 +82,14 @@ test("predefined challenge opens; unchanged code is blocked", async ({ page }) =
   await openAssessments(page);
   const card = page.locator("article").filter({ hasText: "Debug a Java REST API" });
   await card.getByRole("button", { name: "View challenge" }).click();
-  await expect(page.getByRole("heading", { name: "Your task" })).toBeVisible();
+  await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
   await expect(page.getByText("Project Explorer")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
   await expect(page.getByRole("alert")).toContainText("haven't modified");
   await page.getByRole("button", { name: "Get Hints" }).click();
   await expect(page.getByText("Debugging hints")).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Your task" })).toBeVisible();
+  await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
 });
 
 test("generated challenge works with mocked Gemini response", async ({ page }) => {
@@ -127,4 +128,66 @@ test("a second user's account does not read the first user's saved draft", async
   expect(secondDraft).toBeNull();
   await expect(page.locator(".monaco-editor .view-lines").first())
     .not.toContainText("private draft user one");
+});
+
+test("onboarding preferences prioritize the selected technology and persist on reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByLabel("Email address").fill("onboarding@example.com");
+  await page.locator("#auth-password").fill("testing-only-password");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByRole("button", { name: "Student", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "SQL", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Build practical skills", exact: true }).click();
+  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page.locator("article").filter({ has: page.getByRole("button", { name: "View challenge", exact: true }) }).first()).toContainText("Fix a SQL Query");
+  await page.reload();
+  await expect(page.locator("article").filter({ has: page.getByRole("button", { name: "View challenge", exact: true }) }).first()).toContainText("Fix a SQL Query");
+});
+
+test("failed lazy page download preserves navigation and offers reload", async ({ page }) => {
+  await login(page);
+  const moduleUrl = /\/src\/components\/AccountSettings\.jsx(?:\?|$)/;
+  let blocked = 0;
+  await page.route(moduleUrl, async route => {
+    blocked++;
+    await route.abort("failed");
+  });
+  await navigate(page, "Settings");
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  expect(blocked).toBeGreaterThan(0);
+  await expect(page.getByRole("button", { name: "Reload app" })).toBeVisible();
+  await navigate(page, "Dashboard");
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  await navigate(page, "Settings");
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  await page.unroute(moduleUrl);
+  await Promise.all([
+    page.waitForEvent("framenavigated", { predicate: frame => frame === page.mainFrame() }),
+    page.getByRole("button", { name: "Reload app" }).click(),
+  ]);
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  const loaded = page.waitForResponse(response => moduleUrl.test(response.url()) && response.ok());
+  await navigate(page, "Settings");
+  await loaded;
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toHaveCount(0);
+});
+
+test("failed generator download leaves dashboard usable", async ({ page }) => {
+  await login(page);
+  const moduleUrl = /\/src\/components\/GenerateAssessment\.jsx(?:\?|$)/;
+  let blocked = 0;
+  await page.route(moduleUrl, async route => {
+    blocked++;
+    await route.abort("failed");
+  });
+  await page.getByRole("button", { name: "Generate assessment", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  expect(blocked).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  await page.getByRole("button", { name: "Close generator" }).click();
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toHaveCount(0);
+  await expect(page.getByText("Your Practice Overview")).toBeVisible();
 });

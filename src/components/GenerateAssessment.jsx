@@ -1,6 +1,8 @@
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { generateVerifiedJava } from "../lib/verifiedGeneration";
+const verifiedEnabled = import.meta.env.VITE_VERIFIED_GENERATION_ENABLED === "true";
 
 import {
   Sparkles,
@@ -19,15 +21,27 @@ export default function GenerateAssessment({ onStart }) {
   const [error, setError] = useState("");
   const [assessment, setAssessment] = useState(null);
 
+  const controller = useRef(null);
+  const [phase, setPhase] = useState("");
+  const [jobId, setJobId] = useState(null);
+  useEffect(() => () => controller.current?.abort(), []);
   const generateAssessment = async () => {
-    if (loading) return;
+    if (controller.current) return;
+    const current = new AbortController();
+    controller.current = current;
 
     setLoading(true);
     setError("");
     setAssessment(null);
 
     try {
+      if (verifiedEnabled && technology === "java") {
+        const generated = await generateVerifiedJava({difficulty, jobId, signal:current.signal, onStatus:({status,jobId:id})=>{if(!current.signal.aborted){setPhase(status);setJobId(id);}}});
+        if (!current.signal.aborted) {setAssessment(generated);setJobId(null);}
+        return;
+      }
       const response = await authenticatedFetch("/api/generate-assessment", {
+        signal: current.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -63,11 +77,11 @@ export default function GenerateAssessment({ onStart }) {
         throw new Error("Invalid assessment data received.");
       }
 
-      setAssessment(generated);
+      if (!current.signal.aborted) setAssessment(generated);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      if (!current.signal.aborted) setError(err.message || "Something went wrong.");
     } finally {
-      setLoading(false);
+      if (controller.current === current) {controller.current = null;setLoading(false);setPhase("");}
     }
   };
 
@@ -75,7 +89,7 @@ export default function GenerateAssessment({ onStart }) {
     if (!assessment || typeof onStart !== "function") return;
 
     onStart({
-      id: `ai-${Date.now()}`,
+      id: assessment.runtime === "java21" ? assessment.id : `ai-${Date.now()}`,
       title: assessment.title,
       description: assessment.description,
       category: assessment.technology,
@@ -85,7 +99,7 @@ export default function GenerateAssessment({ onStart }) {
   };
 
   return (
-    <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
+    <section className="cl-generator rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="rounded-xl bg-indigo-600 p-3 text-white">
           <Sparkles size={22} />
@@ -93,65 +107,25 @@ export default function GenerateAssessment({ onStart }) {
 
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            AI Assessment Generator
+            Generate assessment with AI
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Generate realistic debugging projects using Gemini AI.
+            Practice with personalized debugging projects.
           </p>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="assessment-technology"
-            className="mb-2 block text-sm font-medium"
-          >
-            Technology
-          </label>
-
-          <select
-            id="assessment-technology"
-            value={technology}
-            disabled={loading}
-            onChange={(event) => {
-              setTechnology(event.target.value);
-              setAssessment(null);
-              setError("");
-            }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
-          >
-            <option value="java">Java</option>
-            <option value="sql">SQL</option>
-            <option value="react">React</option>
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="assessment-difficulty"
-            className="mb-2 block text-sm font-medium"
-          >
-            Difficulty
-          </label>
-
-          <select
-            id="assessment-difficulty"
-            value={difficulty}
-            disabled={loading}
-            onChange={(event) => {
-              setDifficulty(event.target.value);
-              setAssessment(null);
-              setError("");
-            }}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3"
-          >
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-        </div>
+      <div className="cl-generator-config">
+        <fieldset disabled={loading || Boolean(jobId)}>
+          <legend>01 · Choose technology</legend>
+          <div className="cl-generator-choices">{[["java","Java","Object-oriented projects"],["sql","SQL","Database queries"],["react","React","Frontend applications"]].map(([value,label,detail])=><label key={value} className="cl-generator-choice"><input type="radio" name="assessment-technology" value={value} checked={technology===value} onChange={()=>{setTechnology(value);setAssessment(null);setError("");}}/><span><strong>{label}</strong><small>{detail}</small></span></label>)}</div>
+        </fieldset>
+        <fieldset disabled={loading || Boolean(jobId)}>
+          <legend>02 · Choose difficulty</legend>
+          <div className="cl-generator-choices">{[["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]].map(([value,label])=><label key={value} className="cl-generator-choice"><input type="radio" name="assessment-difficulty" value={value} checked={difficulty===value} onChange={()=>{setDifficulty(value);setAssessment(null);setError("");}}/><span><strong>{label}</strong></span></label>)}</div>
+        </fieldset>
+        <div className="cl-generator-summary"><FileCode2 size={20}/><div><strong>Project configuration</strong><p>{technology.toUpperCase()} · {difficulty} · {verifiedEnabled && technology==="java"?"Verified generation":"AI static review"}</p></div></div>
       </div>
 
       <button
@@ -163,16 +137,18 @@ export default function GenerateAssessment({ onStart }) {
         {loading ? (
           <>
             <Loader2 size={18} className="animate-spin" />
-            Generating your project...
+            {phase === "running" ? "Generating and verifying project..." : phase === "queued" ? "Waiting for generation worker..." : "Generating your project..."}
           </>
         ) : (
           <>
-            <Sparkles size={18} />
-            Generate Assessment
+            {jobId ? "Resume generation status" : "Generate Assessment"}
           </>
         )}
       </button>
 
+      {loading && <p role="status" className="cl-generator-status"> {phase === "queued" ? "Waiting for worker" : phase === "running" ? "Generating and verifying" : "Preparing your project"} </p>}
+      {loading && verifiedEnabled && technology === "java" && <button type="button" className="cl-button-secondary mt-3" onClick={()=>controller.current?.abort()}>Stop waiting</button>}
+      {!loading && jobId && <button type="button" className="cl-button-secondary mt-3" onClick={()=>setJobId(null)}>Forget job (does not cancel generation)</button>}
       {error && (
         <p
           role="alert"
@@ -184,7 +160,7 @@ export default function GenerateAssessment({ onStart }) {
       )}
 
       {assessment && (
-        <div className="mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
+        <div className="cl-generator-result mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
           <div className="flex items-center gap-2 text-sm font-medium text-indigo-700">
             <CheckCircle2 size={18} />
             Assessment generated successfully
