@@ -502,7 +502,8 @@ export default function App() {
               activePage === "Assessments" ? (
               <>
                 {activePage === "Dashboard" && (
-                  <section className="cl-dashboard-welcome">
+                  <section className="cl-dashboard-welcome cl-bento-welcome">
+                    <div className="cl-bento-art" aria-hidden="true"><i/><i/><i/><i/></div>
                     <div>
                       <p className="cl-muted text-xs">YOUR ENGINEERING WORKSPACE</p>
                       <h2>Welcome to your workspace.</h2>
@@ -604,7 +605,7 @@ export default function App() {
                 )}
 
                 <div className="mt-6">
-                  {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
+                  {activePage === "Dashboard" && <section className="cl-bento-actions" aria-label="Practice with AI"><article><Sparkles size={23}/><h3>AI assessment generator</h3><p className="cl-muted text-sm">Generate a debugging project tailored to your practice.</p><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button></article><article><Mic size={23}/><h3>AI interview practice</h3><p className="cl-muted text-sm">Practice explaining your engineering decisions.</p><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></article></section>}
                   {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></Suspense></PageErrorBoundary></div>}
                   {activePage === "Assessments" && <PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={openAssessment} /></Suspense></PageErrorBoundary>}
                 </div>
