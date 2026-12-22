@@ -715,3 +715,17 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-trend-bars > div {position:relative;display:flex;flex:1;min-width:0;height:100px;align-items:end;justify-content:center;}
 .cl-trend-bars span {position:absolute;top:-20px;font-size:10px;color:#c6c2cf;}
 .cl-trend-bars i {display:block;width:70%;max-width:40px;background:linear-gradient(#b5a6d8,#625775);border-radius:4px 4px 0 0;}
+
+/* Developer profile overview */
+.cl-portfolio [hidden] {display:none!important;}
+.cl-profile-edit {margin-left:auto;}
+.cl-profile-bio {margin:20px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:#d0d0d6;}
+.cl-profile-overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.cl-profile-overview section {padding:22px;border:1px solid #39393f;background:#151517;border-radius:12px;}
+.cl-profile-overview h3 {font-size:15px;font-weight:600;margin-bottom:18px;}
+.cl-profile-overview dl {display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;}
+.cl-profile-overview dt {color:#aaaab2;}
+.cl-profile-overview dd {overflow-wrap:anywhere;}
+.cl-profile-skills {display:flex;flex-wrap:wrap;gap:8px;}
+.cl-profile-skills span {padding:6px 10px;border:1px solid #48434f;background:#24212a;border-radius:6px;font-size:12px;overflow-wrap:anywhere;max-width:100%;}
+@media(max-width:600px){.cl-profile-overview {grid-template-columns:1fr;}.cl-profile-edit {margin-left:0;}}
