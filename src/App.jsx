@@ -1,5 +1,5 @@
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
 
 import ProfileHeader from "./components/ProfileHeader";
 
@@ -40,6 +40,31 @@ const InterviewPractice = lazy(() => import("./components/InterviewPractice"));
 const GenerateAssessment = lazy(() => import("./components/GenerateAssessment"));
 const DeveloperProfile = lazy(() => import("./components/DeveloperProfile"));
 const AccountSettings = lazy(() => import("./components/AccountSettings"));
+
+class PageErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+
+    return (
+      <section role="alert" className="rounded-2xl border border-slate-300 bg-white p-6 text-slate-900">
+        <h2 className="text-lg font-semibold">Unable to load this section</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          A temporary error may have interrupted loading. You can navigate to another page or reload the app.
+          Reloading may discard unsaved changes.
+        </p>
+        <button type="button" className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => window.location.reload()}>
+          Reload app
+        </button>
+      </section>
+    );
+  }
+}
 
 function PageLoading() {
   return (
@@ -461,6 +486,7 @@ export default function App() {
 
           {/* PAGE CONTENT */}
           <div className="mx-auto max-w-6xl p-5 md:p-10">
+            <PageErrorBoundary key={JSON.stringify([activePage, selectedAssessment?.id, interviewAssessment?.title])}>
             <Suspense fallback={<PageLoading />}>
             {activePage === "Assessments" &&
             selectedAssessment ? (
@@ -579,8 +605,8 @@ export default function App() {
 
                 <div className="mt-6">
                   {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
-                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></Suspense></div>}
-                  {activePage === "Assessments" && <Suspense fallback={<PageLoading />}><GenerateAssessment onStart={openAssessment} /></Suspense>}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></Suspense></PageErrorBoundary></div>}
+                  {activePage === "Assessments" && <PageErrorBoundary><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={openAssessment} /></Suspense></PageErrorBoundary>}
                 </div>
                 {/* RESUME PREVIOUS ASSESSMENT */}
                 {savedAssessment && (
@@ -714,6 +740,7 @@ export default function App() {
               </section>
             )}
             </Suspense>
+            </PageErrorBoundary>
           </div>
         </main>
       </div>
