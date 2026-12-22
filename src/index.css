@@ -678,3 +678,18 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-premium-shell .cl-resume-upload {background:#19191c;border-color:#51505a;}
 .cl-interview-config input[type=file]::file-selector-button {background:#dedbe5;color:#17171a;cursor:pointer;}
 .cl-interview .cl-voice-settings label:has(input[type=radio]:checked) {background:#24212b;border-color:#a99bc9;}
+
+/* Live interview refinement */
+.cl-premium-shell .cl-live-interview {background:#111113;border-color:#37373d;}
+.cl-live-topbar {padding-bottom:14px;border-bottom:1px solid #34343a;}
+.cl-live-interview .cl-interview-question {background:#1b1b1e;border:1px solid #3b3b41;border-radius:10px;padding:22px;}
+.cl-response-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:13px;}
+.cl-response-heading span {font-size:11px;color:#b9b6c1;}
+.cl-live-interview .cl-interview-transcript {margin-top:10px;background:#17171a;border-color:#44444b;line-height:1.7;resize:vertical;}
+.cl-live-controls {padding-top:16px;border-top:1px solid #34343a;}
+.cl-live-controls button {min-height:44px;}
+.cl-live-controls button:first-child:not(.bg-red-500) {background:#242428;border:1px solid #515158;color:#eee;}
+.cl-live-controls button:last-child {background:#dedbe5;color:#17171a;border-color:#dedbe5;}
+.cl-live-controls button.bg-red-500 {background:#a83848;color:white;}
+@media(max-width:600px){.cl-live-interview {padding:16px;}.cl-live-controls button {flex:1 1 140px;justify-content:center;}.cl-live-interview .cl-interview-question {padding:16px;}}
+@media(prefers-reduced-motion:reduce){.cl-live-interview .cl-orb-wave i,.cl-live-interview .cl-voice-bars span,.cl-live-interview .cl-interviewer-orb {animation:none!important;}}
