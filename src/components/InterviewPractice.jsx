@@ -1159,7 +1159,7 @@ export default function InterviewPractice({
       {/* CURRENT INTERVIEW QUESTION */}
       {currentQuestion && !finished && (
         <section className="cl-live-interview rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="cl-live-topbar flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-indigo-600">
               Question {questionIndex + 1} of {MAX_QUESTIONS}
             </span>
@@ -1184,7 +1184,7 @@ export default function InterviewPractice({
           <div className="cl-interview-progress" aria-label={`Question ${questionIndex + 1} of ${MAX_QUESTIONS}`}>{Array.from({length:MAX_QUESTIONS},(_,i)=><span key={i} className={i<=questionIndex?"active":""}/>)}</div>
           <div className="cl-interviewer"><div className={`cl-interviewer-orb ${speaking || listening ? "cl-voice-active" : ""}`} aria-hidden="true"><span className="cl-orb-wave">{[12,22,34,19,30,14,8].map((height,i)=><i key={i} style={{height}}/>)}</span></div><strong>Codlumi Interviewer</strong>{(speaking || listening) && <div className="cl-voice-bars" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i} style={{animationDelay:`${i*100}ms`}}/>)}</div>}<span>{loading ? "Evaluating your answer" : speaking ? "Reading question aloud" : listening ? "Voice input active or connecting" : "Microphone off"}</span></div>
           <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={loading || listening} onClick={speaking ? stopPlayback : () => playQuestion()} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50">{speaking ? <VolumeX size={18}/> : <Volume2 size={18}/>} {speaking ? "Stop playback" : "Read question aloud"}</button><span role="status" className="text-sm">{speaking ? "Interviewer speaking" : loading ? "Evaluating" : listening ? "Listening / connecting" : "Ready"}</span></div>
-          <div className="cl-interview-question"><p>INTERVIEWER</p><h3>{currentQuestion}</h3></div><p className="mt-5 text-sm font-medium">Your response · Voice or text</p>
+          <div className="cl-interview-question"><p>INTERVIEWER</p><h3>{currentQuestion}</h3></div><div className="cl-response-heading"><strong>Your response</strong><span>{listening ? "Voice input active" : "Type or use microphone"}</span></div>
 
           {/* ANSWER INPUT */}
           <textarea
@@ -1196,14 +1196,14 @@ export default function InterviewPractice({
             maxLength={5000}
             placeholder="Speak or type your explanation here..."
             disabled={feedback !== null || loading || listening}
-            className="mt-6 min-h-40 w-full rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
+            className="cl-interview-transcript mt-6 min-h-40 w-full rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-50"
           />
 
           <p role="status" aria-live="polite" className="mt-2 text-sm">{listening ? "Voice input active or connecting — stop speaking to edit your answer." : "Microphone off. Start Speaking to enable voice input."}</p>
-          <p className="text-right text-xs" aria-live="off">{answer.length}/5000 characters</p>
+          <p className="text-right text-xs" aria-live="off">{answer.trim() ? answer.trim().split(/\s+/).length : 0} words · {answer.length}/5000 characters</p>
           {/* MICROPHONE AND SUBMIT */}
           {!feedback && (
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="cl-live-controls mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={
