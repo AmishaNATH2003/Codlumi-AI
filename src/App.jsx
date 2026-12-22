@@ -1,13 +1,7 @@
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
-import AssessmentWorkspace from "./components/AssessmentWorkspace";
-import ProgressDashboard from "./components/ProgressDashboard";
-import InterviewPractice from "./components/InterviewPractice";
-import GenerateAssessment from "./components/GenerateAssessment";
-import DeveloperProfile from "./components/DeveloperProfile";
 import ProfileHeader from "./components/ProfileHeader";
-import AccountSettings from "./components/AccountSettings";
 
 import { challenges } from "./data/challenges";
 import { supabase } from "./lib/supabase";
@@ -39,6 +33,22 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+
+const AssessmentWorkspace = lazy(() => import("./components/AssessmentWorkspace"));
+const ProgressDashboard = lazy(() => import("./components/ProgressDashboard"));
+const InterviewPractice = lazy(() => import("./components/InterviewPractice"));
+const GenerateAssessment = lazy(() => import("./components/GenerateAssessment"));
+const DeveloperProfile = lazy(() => import("./components/DeveloperProfile"));
+const AccountSettings = lazy(() => import("./components/AccountSettings"));
+
+function PageLoading() {
+  return (
+    <div role="status" className="flex min-h-64 items-center justify-center gap-3">
+      <RefreshCw size={20} className="animate-spin" aria-hidden="true" />
+      <span>Loading workspace...</span>
+    </div>
+  );
+}
 
 // PREDEFINED ASSESSMENTS
 const assessments = [
@@ -451,6 +461,7 @@ export default function App() {
 
           {/* PAGE CONTENT */}
           <div className="mx-auto max-w-6xl p-5 md:p-10">
+            <Suspense fallback={<PageLoading />}>
             {activePage === "Assessments" &&
             selectedAssessment ? (
               <AssessmentWorkspace
@@ -568,8 +579,8 @@ export default function App() {
 
                 <div className="mt-6">
                   {activePage === "Dashboard" && <section className="cl-dashboard-quick"><div><h3>Practice with AI</h3><p className="cl-muted text-sm">Generate a debugging project or prepare for your next interview.</p></div><div className="flex flex-wrap gap-2"><button type="button" className="cl-button-secondary" aria-expanded={showGenerator} onClick={() => setShowGenerator(v=>!v)}>{showGenerator ? "Close generator" : "Generate assessment"}</button><button type="button" className="cl-button-secondary" onClick={() => choosePage("Interview Practice")}>Practice interview</button></div></section>}
-                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></div>}
-                  {activePage === "Assessments" && <GenerateAssessment onStart={openAssessment} />}
+                  {activePage === "Dashboard" && showGenerator && <div className="cl-library mt-4"><Suspense fallback={<PageLoading />}><GenerateAssessment onStart={item=>{setShowGenerator(false);openAssessment(item);}} /></Suspense></div>}
+                  {activePage === "Assessments" && <Suspense fallback={<PageLoading />}><GenerateAssessment onStart={openAssessment} /></Suspense>}
                 </div>
                 {/* RESUME PREVIOUS ASSESSMENT */}
                 {savedAssessment && (
@@ -702,6 +713,7 @@ export default function App() {
                 </p>
               </section>
             )}
+            </Suspense>
           </div>
         </main>
       </div>
