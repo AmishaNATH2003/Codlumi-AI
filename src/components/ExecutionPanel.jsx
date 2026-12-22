@@ -73,7 +73,7 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
   const timedOut = tests.some(test => test.status === "timeout");
   const terminal = job?.status === "completed" || job?.status === "failed";
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
+    <section className="cl-execution-console rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold">Execution tests</h3>
@@ -84,7 +84,7 @@ export default function ExecutionPanel({ files, disabled, assessmentId = 1, test
         </button>
       </div>
       {busy && <button type="button" onClick={stopWaiting} className="mt-3 text-xs underline">Stop waiting</button>}
-      <p role="status" aria-live="polite" className="mt-3 text-sm">{message}</p>
+      <div className="cl-execution-output mt-4"><div className="cl-execution-output-header"><span>TEST OUTPUT</span><span>{job?.status || "Idle"}</span></div><p role="status" aria-live="polite" className="text-sm">{message || "Run Tests to view verified test outcomes."}</p></div>
       {snapshot && snapshot !== JSON.stringify(files) && <p className="mt-2 text-xs text-amber-500">These results refer to an earlier code snapshot.</p>}
       {job?.status === "failed" && <p className="mt-2 text-sm">Execution did not finish. No test score is available.</p>}
       {job?.status === "completed" && result?.error && <p className="mt-2 text-sm">No verified test outcomes are available.</p>}
