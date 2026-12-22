@@ -20,7 +20,7 @@ import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
 import ExecutionPanel from "./ExecutionPanel.jsx";
 
-import {
+import { Code2,
   ArrowLeft,
   Play,
   Lightbulb,
