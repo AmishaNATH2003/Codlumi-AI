@@ -783,3 +783,12 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-founder-chart-empty svg {display:block;width:100%;height:auto;opacity:.6;}
 .cl-founder-chart-empty span {position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#d0cbd8;text-shadow:0 1px 4px #101012;}
 @media(max-width:650px){.cl-founder-analytics {grid-template-columns:1fr;}}
+
+/* Legal trust center */
+.cl-trust-center {max-width:820px;margin-inline:auto;}
+.cl-policy-draft {padding:14px;border:1px solid #665a78;border-radius:8px;background:#24202c;color:#e0d6ed;}
+.cl-policy-search {display:grid;gap:8px;margin:24px 0;font-size:13px;color:#d5d5de;}
+.cl-policy-search input {width:100%;padding:12px 14px;border:1px solid #44444c;border-radius:8px;background:#111113;color:#eee;}
+.cl-policy-index h3 {font-size:15px;font-weight:600;margin-bottom:12px;}
+.cl-policy-note {margin-top:24px;font-size:12px;color:#bcbcc5;}
+.cl-legal-nav {flex-wrap:wrap;}
