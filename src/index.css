@@ -499,3 +499,27 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench-coach { background:#17171f; border-radius:8px; }
 @media(min-width:1500px) { .cl-premium-shell.cl-dashboard .cl-workspace .cl-workbench { grid-template-columns:170px minmax(0,1fr) minmax(260px,28%); } }
 @media(prefers-reduced-motion:reduce) { .cl-premium-shell.cl-dashboard * { scroll-behavior:auto; } }
+
+/* Selected metallic reference layouts */
+.cl-premium-shell.cl-dashboard {background:#0b0b0d;}
+.cl-premium-shell.cl-dashboard .cl-page-content {background:transparent;}
+.cl-premium-shell.cl-dashboard .cl-live-interview {max-width:850px;margin-inline:auto;background:#101012;border:1px solid #303034;}
+.cl-premium-shell.cl-dashboard .cl-interviewer {padding:32px 12px;gap:12px;}
+.cl-premium-shell.cl-dashboard .cl-interviewer-orb {width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#c6c6cb,#626267 25%,#252528 58%,#101012 78%);border:1px solid #77777d;box-shadow:0 0 0 5px #18181b,0 0 0 6px #36363a;display:grid;place-items:center;}
+.cl-orb-wave {display:flex;align-items:center;gap:4px;}
+.cl-orb-wave i {display:block;width:3px;border-radius:4px;background:#f2f2f3;}
+.cl-voice-active .cl-orb-wave i {animation:cl-metal-wave .9s ease-in-out infinite alternate;}
+.cl-voice-active .cl-orb-wave i:nth-child(2n) {animation-delay:.3s;}
+@keyframes cl-metal-wave {to {transform:scaleY(.55);}}
+.cl-interview-question {background:#19191c;border:1px solid #343438;border-radius:10px;padding:18px;margin-top:18px;}
+.cl-interview-question p {font-size:10px;letter-spacing:.12em;color:#b0b0b7;margin-bottom:8px;}
+.cl-interview-question h3 {font-size:17px;line-height:1.6;font-weight:500;}
+.cl-portfolio-banner {min-height:150px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative;overflow:hidden;background:linear-gradient(115deg,#141416,#29292c);border-radius:10px;margin-bottom:22px;}
+.cl-portfolio-banner::after {content:"";position:absolute;right:8%;top:-40%;height:180%;width:24%;transform:skewX(-27deg);background:repeating-linear-gradient(90deg,transparent 0 12px,#ffffff16 12px 18px,#ffffff38 18px 21px);}
+.cl-portfolio-banner span {font-size:11px;letter-spacing:.24em;color:#c7c7cc;}
+.cl-portfolio-banner strong {font-size:clamp(17px,2.5vw,25px);font-weight:500;z-index:1;}
+.cl-settings-nav {display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #343438;padding-bottom:14px;}
+.cl-settings-nav a {border:1px solid #36363a;border-radius:7px;padding:10px 16px;font-size:13px;color:#e2e2e5;background:#19191c;}
+.cl-settings-nav a:hover,.cl-settings-nav a:focus-visible {background:#303036;}
+.cl-settings-layout section {scroll-margin-top:100px;}
+@media(prefers-reduced-motion:reduce){.cl-voice-active .cl-orb-wave i {animation:none;}}
