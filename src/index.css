@@ -665,3 +665,16 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-review-summary {padding:18px;border:1px solid #39393f;background:#19191c;border-radius:9px;}
 .cl-evaluation-report h4 {font-size:14px;letter-spacing:.01em;}
 .cl-evaluation-report > div.mt-6:not(.grid):not(.cl-review-summary) {border-top:1px solid #34343a;padding-top:18px;}
+
+/* Interview setup */
+.cl-premium-shell .cl-interview-modes > button,.cl-premium-shell .cl-interview-config {background:#151517;border-color:#39393e;box-shadow:none;}
+.cl-interview-modes > button {display:flex;flex-direction:column;align-items:flex-start;min-height:250px;}
+.cl-interview-modes > button:hover {border-color:#a99bc9;}
+.cl-interview-modes > button:focus-visible {outline:2px solid #b5a6d8;outline-offset:3px;}
+.cl-interview-modes > button > p:last-child {margin-top:auto;padding-top:20px;}
+.cl-interview-tags {display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+.cl-interview-tags span {font-size:11px;padding:5px 8px;border:1px solid #414148;border-radius:5px;color:#d0ccd9;}
+.cl-interview-focus {padding:16px;background:#1b1b1e;border:1px solid #39393f;border-radius:9px;margin-top:20px;font-size:13px;}
+.cl-premium-shell .cl-resume-upload {background:#19191c;border-color:#51505a;}
+.cl-interview-config input[type=file]::file-selector-button {background:#dedbe5;color:#17171a;cursor:pointer;}
+.cl-interview .cl-voice-settings label:has(input[type=radio]:checked) {background:#24212b;border-color:#a99bc9;}
