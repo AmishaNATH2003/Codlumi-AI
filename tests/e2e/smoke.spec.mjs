@@ -82,14 +82,14 @@ test("predefined challenge opens; unchanged code is blocked", async ({ page }) =
   await openAssessments(page);
   const card = page.locator("article").filter({ hasText: "Debug a Java REST API" });
   await card.getByRole("button", { name: "View challenge" }).click();
-  await expect(page.getByRole("heading", { name: "Your task" })).toBeVisible();
+  await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
   await expect(page.getByText("Project Explorer")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
   await expect(page.getByRole("alert")).toContainText("haven't modified");
   await page.getByRole("button", { name: "Get Hints" }).click();
   await expect(page.getByText("Debugging hints")).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Your task" })).toBeVisible();
+  await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
 });
 
 test("generated challenge works with mocked Gemini response", async ({ page }) => {
@@ -142,9 +142,9 @@ test("onboarding preferences prioritize the selected technology and persist on r
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Build practical skills", exact: true }).click();
   await page.getByRole("button", { name: "Open dashboard" }).click();
-  await expect(page.locator("article").first()).toContainText("Fix a SQL Query");
+  await expect(page.locator("article").filter({ has: page.getByRole("button", { name: "View challenge", exact: true }) }).first()).toContainText("Fix a SQL Query");
   await page.reload();
-  await expect(page.locator("article").first()).toContainText("Fix a SQL Query");
+  await expect(page.locator("article").filter({ has: page.getByRole("button", { name: "View challenge", exact: true }) }).first()).toContainText("Fix a SQL Query");
 });
 
 test("failed lazy page download preserves navigation and offers reload", async ({ page }) => {
