@@ -1383,8 +1383,8 @@ export default function InterviewPractice({
 
       {/* INTERVIEW SUMMARY */}
       {history.length > 0 && (experience === "guided" || finished) && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="font-semibold">Interview Summary</h3>
+        <section className="cl-interview-report rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 className="font-semibold">{finished ? "Interview performance report" : "Interview Summary"}</h3>
           {finished && <div className="cl-report-score"><div className="cl-score-ring" style={{"--score":`${averageScore}%`}}><strong>{averageScore}</strong><span>OUT OF 100</span></div><div><h3>Interview complete</h3><p>AI-estimated performance</p><p className="text-sm">Duration: {Math.floor(elapsed/60)}m {elapsed%60}s</p><button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button></div></div>}
 
           <p className="mt-3 text-sm text-slate-600">
@@ -1395,11 +1395,11 @@ export default function InterviewPractice({
             Average AI answer score: {averageScore}%
           </p>
 
-          <div className="mt-5 space-y-3">
+          <div className="cl-interview-review-list mt-5 space-y-3">
             {history.map((item, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-slate-100 p-4"
+                className="cl-interview-review-item rounded-xl border border-slate-100 p-4"
               >
                 <p className="text-xs text-slate-500">
                   Question {index + 1}
@@ -1411,7 +1411,7 @@ export default function InterviewPractice({
 
                 <p className="mt-2 text-sm font-semibold text-indigo-700">AI Score: {item.score}%</p>
                 <progress className="cl-score-progress" max={100} value={item.score} aria-label={`Question ${index+1} score`}/>
-                {finished && <div className="mt-3 space-y-2 text-sm"><p>{item.feedback}</p>{item.strengths?.length>0 && <p><strong>Strengths:</strong> {item.strengths.join(" · ")}</p>}{item.improvements?.length>0 && <p><strong>Improve:</strong> {item.improvements.join(" · ")}</p>}</div>}
+                {finished && <div className="mt-3 space-y-2 text-sm"><details className="cl-answer-review"><summary>Your answer</summary><p className="mt-2 whitespace-pre-wrap">{item.answer || "Answer text unavailable."}</p></details><p>{item.feedback}</p>{item.strengths?.length>0 && <p><strong>Strengths:</strong> {item.strengths.join(" · ")}</p>}{item.improvements?.length>0 && <p><strong>Improve:</strong> {item.improvements.join(" · ")}</p>}</div>}
               </div>
             ))}
           </div>
