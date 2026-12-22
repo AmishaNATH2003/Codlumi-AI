@@ -729,3 +729,10 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-profile-skills {display:flex;flex-wrap:wrap;gap:8px;}
 .cl-profile-skills span {padding:6px 10px;border:1px solid #48434f;background:#24212a;border-radius:6px;font-size:12px;overflow-wrap:anywhere;max-width:100%;}
 @media(max-width:600px){.cl-profile-overview {grid-template-columns:1fr;}.cl-profile-edit {margin-left:0;}}
+
+/* Profile editor */
+.cl-profile-fieldset {min-width:0;margin-top:24px;padding:18px;border:1px solid #3b3b41;border-radius:10px;background:#17171a;}
+.cl-profile-fieldset legend {padding:0 8px;font-size:14px;font-weight:600;color:#e6e3eb;}
+.cl-profile-fieldset input,.cl-profile-fieldset select,.cl-profile-fieldset textarea {max-width:100%;min-width:0;}
+.cl-profile-fieldset textarea {resize:vertical;}
+@media(max-width:600px){.cl-profile-fieldset {padding:12px;}}
