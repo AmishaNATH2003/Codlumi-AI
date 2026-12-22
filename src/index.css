@@ -631,3 +631,20 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 @media(min-width:1280px){.cl-ide .cl-workbench {grid-template-columns:minmax(140px,180px) minmax(0,1fr) minmax(240px,300px);}}
 @media(max-width:1279px){.cl-ide .cl-workbench {gap:1px;background:#353539;}.cl-ide .cl-workbench-coach {grid-column:1/-1;}}
 @media(max-width:700px){.cl-workspace-shell .cl-page-content {padding:12px;}.cl-ide .cl-workbench {grid-template-columns:minmax(0,1fr);}.cl-ide .cl-explorer {max-height:180px;overflow:auto;}}
+
+/* Context-aware coach panel */
+.cl-premium-shell .cl-coach-panel {background:#141416;border-color:#36363c;border-radius:8px;min-width:0;}
+.cl-coach-panel > div:first-child {padding:12px;background:#19191c;}
+.cl-coach-panel h3 {font-size:13px;}
+.cl-coach-context {display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid #343439;font-size:11px;color:#b7b7bf;}
+.cl-coach-context code {overflow-wrap:anywhere;color:#dedee4;}
+.cl-coach-messages {padding:12px;min-height:160px;scrollbar-width:thin;}
+.cl-coach-message {max-width:100%;min-width:0;overflow-wrap:anywhere;padding:10px;font-size:12px;line-height:1.65;border-radius:8px;}
+.cl-premium-shell .cl-coach-message.cl-coach-coach {background:#1d1d20;color:#dedee4;}
+.cl-premium-shell .cl-coach-message.cl-coach-user {background:#302b3b;color:#f1edf8;}
+.cl-coach-reply pre {max-width:100%;overflow-x:auto;background:#101012;border:1px solid #35353b;padding:10px;border-radius:6px;white-space:pre;font-size:11px;}
+.cl-coach-composer {padding:12px;}
+.cl-coach-composer form {align-items:flex-end;}
+.cl-coach-composer textarea {width:100%;min-width:0;resize:vertical;font-size:12px;background:#111113;border-color:#414147;padding:10px;}
+.cl-coach-suggestions button {font-size:11px;padding:6px 8px;}
+.cl-coach-note {margin-top:10px;color:#aaa;font-size:10px;line-height:1.5;}
