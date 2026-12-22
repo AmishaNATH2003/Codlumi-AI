@@ -146,3 +146,48 @@ test("onboarding preferences prioritize the selected technology and persist on r
   await page.reload();
   await expect(page.locator("article").first()).toContainText("Fix a SQL Query");
 });
+
+test("failed lazy page download preserves navigation and offers reload", async ({ page }) => {
+  await login(page);
+  const moduleUrl = /\/src\/components\/AccountSettings\.jsx(?:\?|$)/;
+  let blocked = 0;
+  await page.route(moduleUrl, async route => {
+    blocked++;
+    await route.abort("failed");
+  });
+  await navigate(page, "Settings");
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  expect(blocked).toBeGreaterThan(0);
+  await expect(page.getByRole("button", { name: "Reload app" })).toBeVisible();
+  await navigate(page, "Dashboard");
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  await navigate(page, "Settings");
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  await page.unroute(moduleUrl);
+  await Promise.all([
+    page.waitForEvent("framenavigated", { predicate: frame => frame === page.mainFrame() }),
+    page.getByRole("button", { name: "Reload app" }).click(),
+  ]);
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  const loaded = page.waitForResponse(response => moduleUrl.test(response.url()) && response.ok());
+  await navigate(page, "Settings");
+  await loaded;
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toHaveCount(0);
+});
+
+test("failed generator download leaves dashboard usable", async ({ page }) => {
+  await login(page);
+  const moduleUrl = /\/src\/components\/GenerateAssessment\.jsx(?:\?|$)/;
+  let blocked = 0;
+  await page.route(moduleUrl, async route => {
+    blocked++;
+    await route.abort("failed");
+  });
+  await page.getByRole("button", { name: "Generate assessment", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toBeVisible();
+  expect(blocked).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: /Welcome to your workspace/i })).toBeVisible();
+  await page.getByRole("button", { name: "Close generator" }).click();
+  await expect(page.getByRole("heading", { name: "Unable to load this section" })).toHaveCount(0);
+  await expect(page.getByText("Your Practice Overview")).toBeVisible();
+});
