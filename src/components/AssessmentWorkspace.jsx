@@ -586,7 +586,7 @@ export default function AssessmentWorkspace({
   }
 
   return (
-    <div className="cl-workspace space-y-5">
+    <div className="cl-workspace cl-ide space-y-5">
       <button
         type="button"
         onClick={onBack}
@@ -613,8 +613,8 @@ export default function AssessmentWorkspace({
         </p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h3 className="font-semibold">Your task</h3>
+      <details open className="cl-ide-task rounded-xl border border-slate-200 bg-white p-5">
+        <summary className="font-semibold">Your task</summary>
 
         <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-slate-600">
           {(challenge.instructions || []).map(
@@ -623,8 +623,9 @@ export default function AssessmentWorkspace({
             )
           )}
         </ul>
-      </section>
+      </details>
 
+      <div className="cl-ide-toolbar"><span><Code2 size={16}/> Project workspace</span><span>{Object.keys(files).length} files · {languageFor(activeFile)}</span><span role="status">{saving?"Saving":evaluating?"Evaluating":"Editor ready"}</span></div>
       <div className="cl-workbench">
         <aside className="cl-explorer rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">
@@ -635,6 +636,7 @@ export default function AssessmentWorkspace({
             <button
               type="button"
               key={filename}
+              aria-pressed={activeFile === filename}
               onClick={() => setActiveFile(filename)}
               className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs ${
                 activeFile === filename
@@ -653,7 +655,7 @@ export default function AssessmentWorkspace({
           ))}
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="cl-ide-editor min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <span className="truncate text-sm font-semibold">
               {activeFile}
@@ -672,7 +674,7 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="480px"
+            height="clamp(360px, 60vh, 760px)"
             language={languageFor(activeFile)}
             theme="vs-dark"
             path={`${assessment.id}/${activeFile}`}
@@ -686,9 +688,12 @@ export default function AssessmentWorkspace({
               automaticLayout: true,
               wordWrap: "on",
               scrollBeyondLastLine: false,
+              padding: { top: 12 },
+              renderLineHighlight: "line",
               readOnly: saving || evaluating,
             }}
           />
+          <div className="cl-ide-status"><span>{activeFile}</span><span>{languageFor(activeFile)} · {saving || evaluating ? "Read only" : "Editable"}</span></div>
         </div>
       <div className="cl-workbench-coach">
       <DebuggingCoach
