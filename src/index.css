@@ -582,3 +582,18 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-premium-shell.cl-dashboard .cl-metric {background:#151517;border-color:#333337;}
 .cl-premium-shell.cl-dashboard .cl-daily-card {background:linear-gradient(120deg,#1c1b21,#151517);border-color:#3b3744;}
 @media(max-width:600px){.cl-bento-actions {grid-template-columns:1fr;}.cl-bento-art {right:4%;opacity:.12;}}
+
+/* Searchable challenge library */
+.cl-library-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;margin-bottom:16px;}
+.cl-library-search label {grid-column:1/-1;font-size:12px;color:#c7c7cd;}
+.cl-library-search input {width:100%;padding:12px 14px;border:1px solid #39393f;border-radius:8px;font-size:14px;}
+.cl-library-search span {font-size:12px;color:#aaa;}
+.cl-premium-shell.cl-library .cl-library-row {background:#141416;border-color:#343438;}
+.cl-premium-shell.cl-library .cl-library-row button {padding:20px;align-items:center;gap:18px;}
+.cl-challenge-info {min-width:0;flex:1;}
+.cl-challenge-info h4 {font-size:16px;font-weight:600;}
+.cl-challenge-info p {margin-top:6px;font-size:13px;line-height:1.5;}
+.cl-challenge-tags {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.cl-challenge-tags span {border:1px solid #424248;border-radius:5px;padding:4px 8px;font-size:11px;color:#d4d4db;}
+.cl-library-empty {padding:24px;border:1px dashed #444;border-radius:8px;color:#bcbcc3;}
+@media(max-width:600px){.cl-library-search {grid-template-columns:1fr;}.cl-premium-shell.cl-library .cl-library-row button {padding:14px;gap:10px;}}
