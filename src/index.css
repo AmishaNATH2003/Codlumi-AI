@@ -736,3 +736,12 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-profile-fieldset input,.cl-profile-fieldset select,.cl-profile-fieldset textarea {max-width:100%;min-width:0;}
 .cl-profile-fieldset textarea {resize:vertical;}
 @media(max-width:600px){.cl-profile-fieldset {padding:12px;}}
+
+/* Settings navigation */
+.cl-settings-body {display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start;}
+.cl-settings-body .cl-settings-nav {display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #39393f;border-radius:10px;background:#151517;}
+.cl-settings-nav button {text-align:left;padding:12px;border-radius:7px;font-size:13px;color:#c4c4ce;}
+.cl-settings-nav button[aria-pressed=true] {background:#292531;color:#e5dcf6;}
+.cl-settings-content [hidden] {display:none!important;}
+.cl-settings-content {min-width:0;}
+@media(max-width:700px){.cl-settings-body {grid-template-columns:1fr;}.cl-settings-body .cl-settings-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
