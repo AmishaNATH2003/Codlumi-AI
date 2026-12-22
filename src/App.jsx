@@ -372,7 +372,7 @@ export default function App() {
   const dayIndex = Math.floor(Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) / 86400000);
   const dailyChallenge = assessments[dayIndex % assessments.length];
   return (
-    <div className={`min-h-screen cl-ambient-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : selectedAssessment ? "codlumi-dark cl-dashboard cl-workspace-shell" : activePage === "Assessments" ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
+    <div className={`min-h-screen cl-ambient-shell cl-premium-shell bg-[#f7f8fc] text-slate-900 ${activePage === "Dashboard" ? "codlumi-dark cl-dashboard" : selectedAssessment ? "codlumi-dark cl-dashboard cl-workspace-shell" : activePage === "Assessments" ? "codlumi-dark cl-dashboard cl-library" : ""}`}>
       <div className="flex min-h-screen">
         {/* MOBILE SIDEBAR OVERLAY */}
         {sidebarOpen && (
@@ -439,7 +439,7 @@ export default function App() {
           </nav>
 
           {/* SIDEBAR INFORMATION */}
-          <div className="mx-4 mt-8 rounded-2xl bg-indigo-50 p-4">
+          <div className="cl-sidebar-note mx-4 mt-8 rounded-2xl bg-indigo-50 p-4">
             <Sparkles
               className="text-indigo-600"
               size={22}
@@ -485,7 +485,7 @@ export default function App() {
           </header>
 
           {/* PAGE CONTENT */}
-          <div className="mx-auto max-w-6xl p-5 md:p-10">
+          <div className="cl-page-content mx-auto max-w-6xl p-5 md:p-10">
             <PageErrorBoundary key={JSON.stringify([activePage, selectedAssessment?.id, interviewAssessment?.title])}>
             <Suspense fallback={<PageLoading />}>
             {activePage === "Assessments" &&
@@ -562,7 +562,7 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="cl-metric-grid mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       {[
                         [
                           "Available Challenges",
@@ -583,7 +583,7 @@ export default function App() {
                       ].map(([label, value, Icon]) => (
                         <div
                           key={label}
-                          className="rounded-2xl border border-slate-200 bg-white p-6"
+                          className="cl-metric rounded-2xl border border-slate-200 bg-white p-6"
                         >
                           <Icon
                             className="text-indigo-600"
@@ -657,8 +657,8 @@ export default function App() {
                 )}
 
                 {/* AI ASSESSMENT GENERATOR */}
-                <div className="mt-8">
-                  {activePage === "Dashboard" && <><section className="cl-streak"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
+                <div className="cl-daily-grid mt-8">
+                  {activePage === "Dashboard" && <><section className="cl-streak cl-daily-card"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
                 </div>
 
                 {/* ASSESSMENTS HEADING */}
