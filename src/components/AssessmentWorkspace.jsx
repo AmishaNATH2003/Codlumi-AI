@@ -791,7 +791,7 @@ export default function AssessmentWorkspace({
       )}
 
       {evaluation && (
-        <section className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+        <section className="cl-evaluation-report rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <ClipboardCheck
               size={24}
@@ -802,7 +802,7 @@ export default function AssessmentWorkspace({
                 AI Code Evaluation Report
               </h3>
               <p className="text-xs text-slate-500">
-                Static analysis by Gemini AI
+                Static analysis by Gemini AI · not runtime verification
               </p>
             </div>
           </div>
@@ -815,11 +815,12 @@ export default function AssessmentWorkspace({
             ].map(([label, score]) => (
               <div
                 key={label}
-                className="rounded-xl bg-violet-50 p-5 text-center"
+                className="cl-review-score rounded-xl bg-violet-50 p-5 text-center"
               >
                 <p className="text-3xl font-bold text-violet-700">
                   {safeScore(score)}%
                 </p>
+                <div className="cl-review-track" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, Number(score) || 0))}%`}} /></div>
                 <p className="mt-2 text-xs font-medium text-slate-600">
                   {label}
                 </p>
@@ -827,7 +828,7 @@ export default function AssessmentWorkspace({
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="cl-review-summary mt-6">
             <h4 className="font-semibold">
               Overall Feedback
             </h4>
