@@ -211,3 +211,26 @@ test("generator configuration is selectable and missing API explains recovery", 
   expect(requestedConfig).toEqual({ technology: "sql", difficulty: "advanced" });
   await expect(page.getByRole("button", { name: "Generate Assessment", exact: true })).toBeEnabled();
 });
+
+test("coach keeps wrapped guidance readable and stays inside workspace", async ({ page }) => {
+  let requestData;
+  await page.route("**/api/coach", async route => {
+    requestData = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ reply: "### Race condition\nMultiple\nworker threads can enqueue the task.\n\n1. Inspect the active file.\n2. Check synchronization." }),
+    });
+  });
+  await login(page);
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Debug a Java REST API" }).getByRole("button", { name: "View challenge" }).click();
+  await page.getByRole("button", { name: "Find the bug", exact: true }).click();
+  const log = page.getByRole("log", { name: "Debugging conversation" });
+  await expect(log.getByText("Multiple worker threads can enqueue the task.", { exact: true })).toBeVisible();
+  await expect(log.locator("ol li")).toHaveCount(2);
+  expect(requestData.message).toBe("Find the bug");
+  expect(requestData.activeFile).toBeTruthy();
+  expect(await page.locator(".cl-coach-studio").evaluate(panel => panel.scrollWidth <= panel.clientWidth + 1)).toBe(true);
+  await expect(page.getByRole("textbox", { name: "Ask the debugging coach" })).toBeVisible();
+});
