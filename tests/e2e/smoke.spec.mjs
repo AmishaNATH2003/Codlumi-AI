@@ -274,4 +274,12 @@ test("static review report shows derived scores and separates source checks from
   await expect(report.getByText("An input check is missing", { exact: true })).toBeVisible();
   await expect(report.getByRole("button", { name: "Submit Assessment" })).toBeEnabled();
   expect(submittedData.files["UserService.java"]).toContain("revised fixture");
+  await report.getByRole("button", { name: "Submit Assessment" }).click();
+  await expect(page.getByText("Assessment saved to Supabase successfully.", { exact: true })).toBeVisible();
+  await navigate(page, "Dashboard");
+  const personal = page.getByRole("region", { name: "Personal AI reviews" });
+  await expect(personal.getByText("Latest AI review", { exact: true }).locator("..")).toContainText("82%");
+  await expect(personal.getByText("Submitted reviews", { exact: true }).locator("..")).toContainText("1");
+  await navigate(page, "My Progress");
+  await expect(page.getByText("Average AI coding review", { exact: true }).locator("..")).toContainText("82%");
 });

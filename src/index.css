@@ -1033,3 +1033,23 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
  .cl-review-studio .cl-review-footer-actions,.cl-review-studio .cl-review-footer-actions button {width:100%;}
 }
 @media(max-width:500px){.cl-premium-shell .cl-evaluation-report.cl-review-studio {padding:14px;}.cl-review-studio .cl-review-overall {gap:11px;padding:12px;}}
+
+
+/* Cloud-saved personal reviews: intentionally distinct from signed activity. */
+.cl-personal-review {margin-top:15px;min-width:0;border:1px solid #3b3b40;background:#151517;border-radius:12px;padding:18px;}
+.cl-personal-review-head {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.cl-personal-review-head h3 {font-size:16px;font-weight:650;color:#f2f2f4;}
+.cl-personal-review-head p {font-size:12px;color:#adaab6;line-height:1.5;margin-top:5px;}
+.cl-personal-review-head button {display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #4c4655;border-radius:7px;background:#232127;color:#e3d9ee;font-size:12px;font-weight:600;}
+.cl-personal-review-head button:hover {background:#312b39;}
+.cl-personal-review-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px;}
+.cl-personal-review-stats > div {min-width:0;border:1px solid #36363b;background:#1c1c1f;padding:13px;border-radius:8px;}
+.cl-personal-review-stats span {display:block;font-size:12px;color:#b4b4be;}
+.cl-personal-review-stats strong {display:block;font-size:26px;color:#f2eef8;font-weight:650;margin-top:6px;font-variant-numeric:tabular-nums;}
+.cl-personal-review-latest {display:flex;align-items:center;gap:9px;margin-top:12px;padding:9px 11px;border:1px solid #39443d;background:#1a201c;border-radius:7px;color:#a3d5b3;}
+.cl-personal-review-latest svg {flex:none;}
+.cl-personal-review-latest span {min-width:0;overflow-wrap:anywhere;}
+.cl-personal-review-latest strong {display:block;font-size:12px;font-weight:600;color:#dcece1;}
+.cl-personal-review-latest small {display:block;margin-top:3px;font-size:11px;color:#a3b7aa;}
+.cl-personal-review-state {display:flex;align-items:center;gap:8px;margin-top:13px;font-size:12px;color:#bdbbc6;}
+@media(max-width:500px){.cl-personal-review {padding:13px;}.cl-personal-review-stats {grid-template-columns:1fr;}.cl-personal-review-stats > div {display:flex;align-items:center;justify-content:space-between;gap:10px;}.cl-personal-review-stats strong {font-size:21px;margin:0;}}

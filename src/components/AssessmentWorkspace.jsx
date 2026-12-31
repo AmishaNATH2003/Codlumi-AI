@@ -409,7 +409,7 @@ export default function AssessmentWorkspace({
       const savedResults = saveAssessmentResult({
         assessmentId: assessment.id,
         title: assessment.title,
-        language: challenge.language || null,
+        language: challenge.technology || challenge.language || assessment.category || null,
         score,
 
         passed:

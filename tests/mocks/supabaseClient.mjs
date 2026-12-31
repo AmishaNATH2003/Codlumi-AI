@@ -31,6 +31,8 @@ function queryFor(table) {
   const filters = {};
   let action = "select";
   let input = null;
+  let rangeStart = null;
+  let rangeEnd = null;
 
   async function run() {
     const tables = getTables();
@@ -69,7 +71,8 @@ function queryFor(table) {
       localStorage.setItem(DATA_KEY, JSON.stringify(tables));
       return { data: null, error: null };
     }
-    return { data: rows.filter(match), error: null };
+    const matched = rows.filter(match);
+    return { data: rangeStart === null ? matched : matched.slice(rangeStart, rangeEnd + 1), error: null };
   }
 
   const query = {
@@ -77,6 +80,7 @@ function queryFor(table) {
     eq(name, value) { filters[name] = value; return query; },
     order() { return query; },
     limit() { return query; },
+    range(start, end) { rangeStart = start; rangeEnd = end; return query; },
     upsert(value) { action = "upsert"; input = value; return query; },
     insert(value) { action = "insert"; input = value; return query; },
     update(value) { action = "update"; input = value; return query; },

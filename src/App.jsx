@@ -15,6 +15,7 @@ import {
 
 import Onboarding from "./components/Onboarding";
 import PracticeStreak from "./components/PracticeStreak";
+import PersonalReviewOverview from "./components/PersonalReviewOverview";
 import { readUserStorage, writeUserStorage } from "./utils/userStorage";
 
 import {
@@ -603,6 +604,7 @@ export default function App() {
                         </div>
                       ))}
                     </div>
+                    <PersonalReviewOverview key={cloudRefreshCount} onOpenProgress={() => choosePage("My Progress")} />
                   </>
                 )}
 
