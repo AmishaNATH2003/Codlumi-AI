@@ -2,7 +2,7 @@
 // This adapter does not itself establish isolation or terminate remote processes.
 export function createIsolatedObserver({transport}) {
   if (typeof transport !== "function") throw new Error("Isolated transport required");
-  return async function observe({files,entryClass,stdin,signal}) {
+  return async function observe({files,entryClass,stdin,signal,includeDiagnostics=false}) {
     signal?.throwIfAborted();
     const deadline = AbortSignal.timeout(15000);
     const combined = signal ? AbortSignal.any([signal,deadline]) : deadline;
@@ -15,7 +15,7 @@ export function createIsolatedObserver({transport}) {
       });
       const result = await Promise.race([cancelled,Promise.resolve().then(()=>{
         combined.throwIfAborted();
-        return transport({files:{...files},entryClass,stdin,signal:combined});
+        return transport({files:{...files},entryClass,stdin,signal:combined,...(includeDiagnostics?{includeDiagnostics:true}:{})});
       })]);
       combined.throwIfAborted();
       if (!result || typeof result !== "object" ||
@@ -24,7 +24,8 @@ export function createIsolatedObserver({transport}) {
           typeof result.outputLimitExceeded !== "boolean" ||
           !Number.isInteger(result.exitCode) ||
           typeof result.stdout !== "string" || result.stdout.length>8192) throw new Error("Invalid isolated observation");
-      return {timedOut:result.timedOut,compileError:result.compileError,outputLimitExceeded:result.outputLimitExceeded,exitCode:result.exitCode,stdout:result.stdout};
+      if (includeDiagnostics && (typeof result.stderr !== "string" || Buffer.byteLength(result.stderr)>8192 || Buffer.byteLength(result.stdout)>8192)) throw new Error("Invalid console observation");
+      return {...(includeDiagnostics?{stderr:result.stderr}:{}),timedOut:result.timedOut,compileError:result.compileError,outputLimitExceeded:result.outputLimitExceeded,exitCode:result.exitCode,stdout:result.stdout};
     } finally {
       if(abort) combined.removeEventListener("abort",abort);
     }

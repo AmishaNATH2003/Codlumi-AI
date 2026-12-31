@@ -10,6 +10,11 @@ export function createExecutionAdmission(db) {
       if(rows.length!==1 || typeof rows[0].id!=="string") throw new Error("Invalid admission response");
       return {id:rows[0].id,status:"queued"};
     },
+    async submitConsole(userId,artifactId,files,stdin) {
+      const {rows}=await db.query("select codlumi_private.admit_generated_console($1::uuid,$2::uuid,$3::jsonb,$4::text) as id",[userId,artifactId,JSON.stringify(files),stdin]);
+      if(rows.length!==1 || typeof rows[0].id!=="string") throw new Error("Invalid admission response");
+      return {id:rows[0].id,status:"queued"};
+    },
     async consumePoll(userId) {
       const {rows}=await db.query("select codlumi_private.consume_execution_poll($1::uuid) as allowed",[userId]);
       return rows.length===1 && rows[0].allowed===true;

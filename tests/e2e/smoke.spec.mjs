@@ -106,6 +106,10 @@ test("generated challenge works with mocked Gemini response", async ({ page }) =
   await expect(page.getByText("Assessment generated successfully")).toBeVisible();
   await page.getByRole("button", { name: "Start Assessment" }).click();
   await expect(page.getByRole("heading", { name: "E2E Debugging Challenge" })).toBeVisible();
+  const terminal = page.getByRole("region", { name: "Program terminal" });
+  await expect(terminal.getByRole("button", { name: "Run Code" })).toBeDisabled();
+  await expect(terminal.getByText(/Standalone execution requires a verified Java console project/)).toBeVisible();
+  await expect(terminal.getByText("No runtime connection enabled.")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
   await expect(page.getByRole("alert")).toContainText("haven't modified");
 });

@@ -1096,3 +1096,16 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
   .cl-daily-icon{width:40px;height:40px}
   .cl-daily-cta{grid-column:1/-1;justify-content:center;width:100%}
 }
+
+/* Program output is distinct from automated grading. */
+.cl-console-runner{min-width:0}
+.cl-console-note{margin-top:14px;padding:12px 14px;background:#211f26;border:1px solid #3d3648;border-radius:8px;font-size:13px;color:#c6bdcf;line-height:1.6}
+.cl-console-input-label{display:block;margin-top:18px;font-size:13px;font-weight:600;color:#e6e0ec}
+.cl-console-input{display:block;margin-top:8px;width:100%;min-height:76px;max-height:240px;resize:vertical;padding:12px;background:#101012;border:1px solid #39353f;border-radius:8px;color:#efedf4;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
+.cl-console-input:focus-visible,.cl-console-stream pre:focus-visible{outline:2px solid #b7a4df;outline-offset:2px}
+.cl-console-input-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:11px;color:#b6afbf}
+.cl-console-input-meta button{text-decoration:underline;color:#c8b7ee}
+.cl-console-stream{margin-top:15px;border-top:1px solid #34313a;padding-top:12px;min-width:0}
+.cl-console-stream>span{display:block;font-size:11px;color:#bdb3cf;letter-spacing:.04em;margin-bottom:7px}
+.cl-console-stream pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:0;font-size:13px;line-height:1.6;font-family:ui-monospace,Consolas,monospace;color:#e6e1ed}
+.cl-console-error pre{color:#f0b7be}

@@ -7,8 +7,10 @@ export default async function handler(req,res) {
   // Deliberately fail closed until private queue connectivity and isolation are verified.
   if (process.env.EXECUTION_ENABLED !== "true") return res.status(503).json({error:"Code execution is not available yet."});
   if (!(await protectExecution(req,res))) return;
-  const {assessmentId,files} = req.body;
+  const {assessmentId,files,mode="tests",stdin=""} = req.body;
+  if(!["tests","console"].includes(mode) || typeof stdin!=="string" || stdin.length>4096 || (mode==="tests" && stdin!==""))return res.status(400).json({error:"Invalid execution mode or input."});
   const generated=typeof assessmentId==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessmentId);
+  if(mode==="console" && (!generated || process.env.CONSOLE_EXECUTION_ENABLED!=="true"))return res.status(503).json({error:"Standalone Java execution is not available yet."});
   if(generated && process.env.GENERATED_EXECUTION_ENABLED!=='true') return res.status(503).json({error:'Generated execution is not available yet.'});
   if ((!generated && assessmentId !== 1) || !files || typeof files !== "object" || Array.isArray(files)) return res.status(400).json({error:"Invalid execution submission."});
   const names = Object.keys(files);
@@ -17,7 +19,7 @@ export default async function handler(req,res) {
   // No browser-supplied owner, score, test manifest or lease is accepted.
   try {
     const backend=await executionBackend();
-    return res.status(202).json(await (generated?backend.submitGenerated(req.codlumiUserId,assessmentId,files):backend.submit(req.codlumiUserId,files)));
+    return res.status(202).json(await (mode==="console"?backend.submitConsole(req.codlumiUserId,assessmentId,files,stdin):generated?backend.submitGenerated(req.codlumiUserId,assessmentId,files):backend.submit(req.codlumiUserId,files)));
   } catch(error) {
     if(error?.message==="Assessment not found") return res.status(404).json({error:"Assessment not found."});
     if(error?.message==="Invalid submission") return res.status(400).json({error:"Invalid Java project files."});

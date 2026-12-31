@@ -92,6 +92,7 @@ export default function AssessmentWorkspace({
     challenges[assessment.id];
 
   const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
+  const consoleAvailable = verifiedRuntime && import.meta.env.VITE_CONSOLE_EXECUTION_ENABLED === "true";
   const isGenerated = Boolean(
     assessment.generatedChallenge
   );
@@ -658,7 +659,6 @@ export default function AssessmentWorkspace({
       </div>
 
       <div className="cl-workspace-actions flex flex-wrap items-center gap-3">
-        <button type="button" disabled aria-describedby="run-code-availability" className="cl-button flex items-center gap-2 opacity-50"><Play size={16}/> Run Code</button>
         {!isGenerated && (
           <>
             <button
@@ -707,7 +707,9 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
-      <section className="cl-run-terminal rounded-xl border border-slate-200 bg-white p-5"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Terminal · Program output</h3><span className="text-xs text-slate-500">Unavailable</span></div><p id="run-code-availability" className="mt-3 text-sm text-slate-500">Standalone execution is not enabled. Run Tests is separate and uses the existing verified Java execution service when available.</p></section>
+      <ExecutionPanel key={`console-${assessment.id}`} mode="console" assessmentId={assessment.id} files={files}
+        available={consoleAvailable} disabled={saving || evaluating}
+        unavailableReason={verifiedRuntime ? "Standalone Java execution is currently disabled by the runtime release gate." : "Standalone execution requires a verified Java console project. This project can still use AI static review or supported runtime tests."} />
       {((!isGenerated && assessment.id === 1) || verifiedRuntime) && (
         <ExecutionPanel key={assessment.id} assessmentId={assessment.id} testDescriptions={verifiedRuntime ? assessment.generatedChallenge.tests : []} files={files} disabled={saving || evaluating} />
       )}

@@ -2,7 +2,7 @@
 export function createE2BConsoleAdapter({createSandbox, templateId, enabled=false, maxSessions=0,reserve=async()=>{}}={}){
   if(typeof reserve!=="function" || typeof createSandbox!=="function" || !/^[a-zA-Z0-9_-]{1,100}$/.test(templateId??"") || !Number.isSafeInteger(maxSessions) || maxSessions<0) throw new Error("Invalid sandbox configuration");
   let sessions=0, busy=false, quarantined=false;
-  return async function execute({files,entryClass,stdin,signal}={}){
+  return async function execute({files,entryClass,stdin,signal,includeDiagnostics=false}={}){
     if(!enabled || busy || quarantined || sessions>=maxSessions) throw new Error("Sandbox unavailable");
     signal?.throwIfAborted();
     const names=Object.keys(files??{});
@@ -30,13 +30,25 @@ export function createE2BConsoleAdapter({createSandbox, templateId, enabled=fals
       };
       const compile=await run("cd /tmp && /opt/java/openjdk/bin/javac -proc:none "+names.join(" ")+" >/tmp/codlumi-compile-out 2>&1");
       signal?.throwIfAborted();
-      if(compile.exitCode!==0)return {stdout:"",exitCode:compile.exitCode,timedOut:false,compileError:true,outputLimitExceeded:false};
+      const readOutput=async(path)=>{
+        const output=await run("head -c 8193 "+path);
+        if(output.exitCode!==0)throw new Error("Output unavailable");
+        signal?.throwIfAborted();
+        const raw=output.stdout??"";
+        if(typeof raw!=="string")throw new Error("Invalid output");
+        const bytes=Buffer.from(raw,"utf8");
+        const value=new TextDecoder().decode(bytes.subarray(0,8192),{stream:true});
+        return {value,truncated:bytes.length>8192};
+      };
+      if(compile.exitCode!==0){
+        const diagnostics=includeDiagnostics?await readOutput("/tmp/codlumi-compile-out"):null;
+        return {stdout:"",...(diagnostics?{stderr:diagnostics.value}:{}),exitCode:compile.exitCode,timedOut:false,compileError:true,outputLimitExceeded:diagnostics?.truncated??false};
+      }
       const result=await run("cd /tmp && timeout -k 1s 3s /opt/java/openjdk/bin/java -Xmx128m "+entryClass+" </tmp/codlumi-input >/tmp/codlumi-out 2>/tmp/codlumi-err");
       signal?.throwIfAborted();
-      const output=await run("head -c 8193 /tmp/codlumi-out");
-      if(output.exitCode!==0)throw new Error("Output unavailable");
-      const stdout=output.stdout??"";
-      return {stdout:stdout.slice(0,8192),exitCode:result.exitCode,timedOut:[124,137].includes(result.exitCode),compileError:false,outputLimitExceeded:Buffer.byteLength(stdout)>8192};
+      const output=await readOutput("/tmp/codlumi-out");
+      const diagnostics=includeDiagnostics?await readOutput("/tmp/codlumi-err"):null;
+      return {stdout:output.value,...(diagnostics?{stderr:diagnostics.value}:{}),exitCode:result.exitCode,timedOut:[124,137].includes(result.exitCode),compileError:false,outputLimitExceeded:output.truncated||(diagnostics?.truncated??false)};
     }catch(error){
       if(!sandbox)quarantined=true;
       throw error;
