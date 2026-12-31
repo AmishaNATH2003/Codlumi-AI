@@ -36,6 +36,7 @@ export default function GenerateAssessment({ onStart }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [assessment, setAssessment] = useState(null);
+  const [verifiedArtifact, setVerifiedArtifact] = useState(false);
 
   const controller = useRef(null);
   const [phase, setPhase] = useState("");
@@ -49,11 +50,12 @@ export default function GenerateAssessment({ onStart }) {
     setLoading(true);
     setError("");
     setAssessment(null);
+    setVerifiedArtifact(false);
 
     try {
       if (verifiedEnabled && technology === "java") {
         const generated = await generateVerifiedJava({difficulty, jobId, signal:current.signal, onStatus:({status,jobId:id})=>{if(!current.signal.aborted){setPhase(status);setJobId(id);}}});
-        if (!current.signal.aborted) {setAssessment(generated);setJobId(null);}
+        if (!current.signal.aborted) {setAssessment(generated);setVerifiedArtifact(true);setJobId(null);}
         return;
       }
       const response = await authenticatedFetch("/api/generate-assessment", {
@@ -93,7 +95,14 @@ export default function GenerateAssessment({ onStart }) {
         throw new Error("Invalid assessment data received.");
       }
 
-      if (!current.signal.aborted) setAssessment(generated);
+      if (!current.signal.aborted) {
+        // Static AI content cannot claim the identity of a verified artifact.
+        const staticAssessment = {...generated};
+        delete staticAssessment.runtime;
+        delete staticAssessment.id;
+        setAssessment(staticAssessment);
+        setVerifiedArtifact(false);
+      }
     } catch (err) {
       if (!current.signal.aborted) setError(err.message || "Something went wrong.");
     } finally {
@@ -105,7 +114,8 @@ export default function GenerateAssessment({ onStart }) {
     if (!assessment || typeof onStart !== "function") return;
 
     onStart({
-      id: assessment.runtime === "java21" ? assessment.id : `ai-${Date.now()}`,
+      id: verifiedArtifact ? assessment.id : `ai-${Date.now()}`,
+      verifiedArtifact,
       title: assessment.title,
       description: assessment.description,
       category: assessment.technology,
@@ -143,7 +153,7 @@ export default function GenerateAssessment({ onStart }) {
                     value={value}
                     aria-label={label}
                     checked={technology === value}
-                    onChange={() => { setTechnology(value); setAssessment(null); setError(""); }}
+                    onChange={() => { setTechnology(value); setAssessment(null); setVerifiedArtifact(false); setError(""); }}
                   />
                   <span className={"cl-studio-tech-icon cl-studio-tech-" + value} aria-hidden="true"><Icon size={21} /></span>
                   <span className="cl-studio-option-copy"><strong>{label}</strong><small>{detail}</small></span>
@@ -163,7 +173,7 @@ export default function GenerateAssessment({ onStart }) {
                     value={value}
                     aria-label={label}
                     checked={difficulty === value}
-                    onChange={() => { setDifficulty(value); setAssessment(null); setError(""); }}
+                    onChange={() => { setDifficulty(value); setAssessment(null); setVerifiedArtifact(false); setError(""); }}
                   />
                   <span className="cl-studio-bars" aria-hidden="true">
                     {[1, 2, 3].map(bar => <i key={bar} className={bar <= level ? "is-filled" : ""} />)}

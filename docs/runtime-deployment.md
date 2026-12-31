@@ -207,3 +207,15 @@ to simulate 16.5-second provisioning over actual loopback HTTPS, including
 worker result recording. The test uses a mock provider and mock queue,
 does not access E2B, does not reserve credits and does not replace a live
 provider integration test.
+
+## Browser console contract regression
+
+`npm run test:e2e:console` runs a separate loopback Vite server with fake
+Supabase authentication and mocked generation/execution API responses on
+desktop and mobile. It tests the verified generation path, console input
+and submission, polling, stdout/compiler diagnostics, and separation from
+grading. Static AI responses cannot claim verified identity in the UI,
+even if they include a runtime and artifact ID. The authenticated server
+still independently enforces owner-bound artifact admission. The test
+does not run public execution, change cloud database permissions or make
+provider requests; a real E2B fixture pass is separate evidence.

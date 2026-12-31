@@ -95,7 +95,7 @@ export default function AssessmentWorkspace({
     assessment.generatedChallenge ||
     challenges[assessment.id];
 
-  const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
+  const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.verifiedArtifact === true && assessment.generatedChallenge?.technology === "java" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
   const consoleAvailable = verifiedRuntime && import.meta.env.VITE_CONSOLE_EXECUTION_ENABLED === "true";
   const isGenerated = Boolean(
     assessment.generatedChallenge

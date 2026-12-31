@@ -28,6 +28,9 @@ export default defineConfig({
       DEVARENA_E2E: "1",
       VITE_SUPABASE_URL: "https://example.invalid",
       VITE_SUPABASE_PUBLISHABLE_KEY: "fake-e2e-key",
+      VITE_VERIFIED_GENERATION_ENABLED: "false",
+      VITE_GENERATED_EXECUTION_ENABLED: "false",
+      VITE_CONSOLE_EXECUTION_ENABLED: "false",
     },
   },
 });
