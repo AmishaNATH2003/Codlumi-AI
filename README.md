@@ -202,17 +202,23 @@ Never commit `.env.local`, access tokens, database passwords, service-role keys,
 
 Keep experimental execution and generation feature flags disabled unless the corresponding release requirements have been satisfied.
 
-### Start the Frontend
+### Start the Frontend (UI only)
 
 ```bash
 npm run dev
 ```
 
-### Start Local API Development
+The Vite-only server does not serve the Vercel `/api/*` functions. Use it for UI work and mocked browser tests, not live AI generation.
+
+### Start Local API Development (recommended for AI features)
+
+Stop any running Vite server, then run:
 
 ```bash
-vercel dev
+npm run dev:full
 ```
+
+This runs `npx vercel dev`, which serves the frontend and the API functions together. Follow the Vercel CLI setup prompts if necessary, configure your local environment, and open the URL printed by the CLI. A 404 from `/api/generate-assessment` on the Vite-only server means the function is not being served; switching to the full server resolves that routing issue. A subsequent JSON error may indicate missing server credentials, authorization, or a provider failure.
 
 ## Testing
 

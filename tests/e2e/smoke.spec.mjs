@@ -191,3 +191,23 @@ test("failed generator download leaves dashboard usable", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Unable to load this section" })).toHaveCount(0);
   await expect(page.getByText("Your Practice Overview")).toBeVisible();
 });
+
+test("generator configuration is selectable and missing API explains recovery", async ({ page }) => {
+  let requestedConfig;
+  await page.route("**/api/generate-assessment", async route => {
+    requestedConfig = route.request().postDataJSON();
+    await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
+  });
+  await login(page);
+  await openAssessments(page);
+  await page.getByRole("radio", { name: "SQL", exact: true }).check();
+  await page.getByRole("radio", { name: "Advanced", exact: true }).check();
+  await expect(page.getByRole("radio", { name: "SQL", exact: true })).toBeChecked();
+  await expect(page.getByText("SQL project", { exact: true })).toBeVisible();
+  await expect(page.getByText("Advanced · Debugging", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Generate Assessment", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("HTTP 404");
+  await expect(page.getByRole("alert")).toContainText("npm run dev:full");
+  expect(requestedConfig).toEqual({ technology: "sql", difficulty: "advanced" });
+  await expect(page.getByRole("button", { name: "Generate Assessment", exact: true })).toBeEnabled();
+});

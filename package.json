@@ -16,7 +16,8 @@
     "test:live:evaluation": "node test-evaluation.cjs",
     "test:live:interview": "node test-interview.cjs",
     "test:unit": "node --test tests/*.test.mjs",
-    "check": "npm run lint && npm run build && npm test"
+    "check": "npm run lint && npm run build && npm test",
+    "dev:full": "npx vercel dev"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
