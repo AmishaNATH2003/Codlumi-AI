@@ -88,3 +88,30 @@ on cancellation, completion, component unmount or a 3-second query deadline.
 Engine loading has a separate 15-second deadline. These are client-side practice
 limits, not a production server sandbox or security guarantee. No credentials or
 E2B quota are used. Run the unit and browser suites when updating the engine.
+
+## Local React component preview (mock API only)
+
+The built-in Frontend API Integration exercise can preview Users.jsx using React
+hooks with controlled success and HTTP 503 responses. The renderer produces
+before/after response element snapshots, not a full DOM or interactive application.
+React test renderer is deprecated upstream; this pinned, limited practice adapter
+is not a grading engine and should be replaced/reviewed before expanding support.
+The preview uses no credentials, no paid provider and no live API or Supabase data.
+
+The bundle is built as a single lazy-loaded classic worker. A trusted iframe with
+only allow-scripts (no allow-same-origin) creates the worker from a Blob URL.
+The iframe's CSP denies network connections, external scripts, forms, and other
+resources; the blob worker inherits the policy. The application never evaluates
+candidate source or injects candidate-controlled HTML, attributes, styles or
+handlers. The iframe communicates with the host through a private message port.
+Only the bundled React import and a mock GET /api/users are supplied; JSX is
+transformed and evaluated in the worker, not on the server.
+
+Source is limited to 16,000 characters and display snapshots to 100 nodes, depth 8,
+and 300 characters per text node. The iframe and worker are disposed on completion,
+stop, unmount, initialization timeout (15 seconds) or execution timeout (5 seconds).
+These controls protect the practice workflow but are not an audited malicious-code
+sandbox: client-side resource exhaustion remains possible. Keep this limited to
+the curated exercise; do not count its output as verified activity. No server
+runtime release gates are changed. Never execute candidate source using the Node
+test harness (only trusted developer fixtures are tested there).

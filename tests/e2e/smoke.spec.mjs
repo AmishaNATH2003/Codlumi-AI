@@ -118,6 +118,72 @@ test("predefined SQL preview executes a saved query in the browser without verif
   await expect(rows).toHaveCount(3);
 });
 
+
+test("predefined React preview renders both mock API scenarios without verified tests", async ({ page }) => {
+  await login(page);
+  await page.evaluate(() => localStorage.setItem(
+    "devarena:v2:e2e-tester-example-com:draft:3",
+    JSON.stringify({ "Users.jsx": 'import { useEffect, useState } from "react"; export default function Users() { const [users, setUsers] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); useEffect(() => { async function load() { try { const response = await fetch("/api/users"); if (!response.ok) throw new Error("HTTP " + response.status); setUsers(await response.json()); } catch (err) { setError(err.message); } finally { setLoading(false); } } load(); }, []); if (loading) return <p>Loading users...</p>; if (error) return <p>{error}</p>; return <ul>{users.map(user => <li key={user.id}>{user.name}</li>)}</ul>; }' })
+  ));
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Frontend API Integration" }).getByRole("button", { name: "View challenge" }).click();
+  const preview = page.getByRole("region", { name: "React component preview" });
+  const outcome = preview.getByRole("status").or(preview.getByRole("alert"));
+  await preview.getByRole("button", { name: "Run React Preview" }).click();
+  await expect(outcome).toContainText("Component rendered with the mock API", { timeout: 22000 });
+  await expect(preview.getByRole("region", { name: "Before response" })).toContainText("Loading users");
+  await expect(preview.getByRole("region", { name: "After response" })).toContainText("Neha");
+  await preview.getByRole("radio", { name: "503 · Server error" }).check();
+  await preview.getByRole("button", { name: "Run React Preview" }).click();
+  await expect(outcome).toContainText("Component rendered with the mock API", { timeout: 22000 });
+  await expect(preview.getByRole("region", { name: "After response" })).toContainText("HTTP 503");
+  await expect(page.getByRole("button", { name: "Run Tests", exact: true })).toBeDisabled();
+  await expect(page.locator('iframe[title="Isolated React preview runtime"]')).toHaveCount(0);
+});
+
+test("React preview worker has opaque origin, no real network and terminates on timeout", async ({ page }) => {
+  await login(page);
+  const origin = new URL(page.url()).origin;
+  let networkRequests = 0;
+  await page.route("**/react-preview-network-probe", route => {
+    networkRequests += 1;
+    return route.fulfill({ status: 200, body: "probe" });
+  });
+  const probe = `import { useEffect, useState } from "react";
+export default function Users() {
+  const [result,setResult]=useState("Waiting");
+  useEffect(() => {
+    async function probe() {
+      let storage = "blocked";
+      try { indexedDB.open("codlumi-preview-probe"); storage = "accessible"; } catch {}
+      let network = "blocked";
+      try { await globalThis.fetch("${origin}/react-preview-network-probe"); network = "accessible"; } catch {}
+      setResult("storage " + storage + " network " + network + " origin " + self.location.origin);
+    }
+    probe();
+  }, []);
+  return <p>{result}</p>;
+}`;
+  const draftKey = "devarena:v2:e2e-tester-example-com:draft:3";
+  await page.evaluate(({ key, code }) => localStorage.setItem(key, JSON.stringify({ "Users.jsx": code })), { key: draftKey, code: probe });
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Frontend API Integration" }).getByRole("button", { name: "View challenge" }).click();
+  const preview = page.getByRole("region", { name: "React component preview" });
+  await preview.getByRole("button", { name: "Run React Preview" }).click();
+  await expect(preview.getByRole("region", { name: "After response" })).toContainText("storage blocked network blocked origin null", { timeout: 22000 });
+  expect(networkRequests).toBe(0);
+  await expect(page.locator('iframe[title="Isolated React preview runtime"]')).toHaveCount(0);
+  // Load a trusted deliberately non-terminating test fixture, not user code.
+  await page.getByRole("button", { name: "Back to assessments" }).click();
+  await expect(page.getByText("All assessments")).toBeVisible();
+  await page.evaluate(({ key }) => localStorage.setItem(key, JSON.stringify({ "Users.jsx": "export default function Users(){ while(true) {} }" })), { key: draftKey });
+  await page.locator("article").filter({ hasText: "Frontend API Integration" }).getByRole("button", { name: "View challenge" }).click();
+  await preview.getByRole("button", { name: "Run React Preview" }).click();
+  await expect(preview.getByRole("alert")).toContainText("5-second preview limit", { timeout: 22000 });
+  await expect(page.locator('iframe[title="Isolated React preview runtime"]')).toHaveCount(0);
+  await expect(preview.getByRole("button", { name: "Run React Preview" })).toBeEnabled();
+});
+
 test("generated challenge works with mocked Gemini response", async ({ page }) => {
   await page.route("**/api/generate-assessment", (route) =>
     route.fulfill({

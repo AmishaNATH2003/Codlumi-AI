@@ -21,6 +21,7 @@ import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
 import ExecutionPanel from "./ExecutionPanel.jsx";
 import SqlPreview from "./SqlPreview.jsx";
+import ReactPreview from "./ReactPreview.jsx";
 import EvaluationReport from "./EvaluationReport.jsx";
 
 import { Code2,
@@ -710,6 +711,8 @@ export default function AssessmentWorkspace({
 
       {!isGenerated && assessment.id === 2 ? (
         <SqlPreview query={files["report.sql"] || ""} disabled={saving || evaluating} />
+      ) : !isGenerated && assessment.id === 3 ? (
+        <ReactPreview source={files["Users.jsx"] || ""} disabled={saving || evaluating} />
       ) : (
       <ExecutionPanel key={`console-${assessment.id}`} mode="console" assessmentId={assessment.id} files={files}
         available={consoleAvailable} disabled={saving || evaluating}
