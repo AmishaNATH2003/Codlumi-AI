@@ -55,3 +55,19 @@ admission grant. The new server/worker `CONSOLE_EXECUTION_ENABLED` and browser
 owner-bound queue, provider isolation, budget, cleanup, and source/input retention
 gates are explicitly approved. Java is the first supported runtime; SQL and React
 remain static-review-only. Do not add provider keys to VITE variables.
+
+### Local console regression sequence
+
+With the existing disposable `codlumi-queue-test` database and
+`codlumi-java-runner:local` image running/available, apply the preparation
+migration **only** to that database. Run `runner/console-admission-test.mjs` with
+`CONSOLE_ADMISSION_LOCAL_TEST=1`, then
+`runner/local-console-integration-test.mjs` with
+`LOCAL_CONSOLE_INTEGRATION_TEST=1`.
+
+The latter runs two allowlisted developer fixtures (successful execution and
+compilation failure), round-trips actual result data through the PostgreSQL queue,
+worker, authenticated transport serialization and local Java adapter. Its
+temporary gate changes and grants are always rolled back. It does not start a
+network listener or spend E2B credits. It is neither a TLS integration test nor
+approval to execute hostile code in Docker.
