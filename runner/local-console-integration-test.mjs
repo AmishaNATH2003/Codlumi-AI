@@ -1,6 +1,8 @@
 // Real local PostgreSQL + Java fixture integration.
 // Default: trusted Docker fixtures, no E2B. Explicit live test: two trusted E2B
-// fixtures over authenticated loopback HTTPS. No public gates changed.
+// fixtures over authenticated loopback HTTPS. LOCAL_CONSOLE_HTTPS_TEST uses
+// the same loopback transport with local Docker fixtures (no E2B credits).
+// No public gates changed.
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
@@ -11,6 +13,7 @@ import { createLocalConsoleFixtureAdapter } from "./localConsoleFixtureAdapter.m
 import { createE2BConsoleAdapter } from "./e2bConsoleAdapter.mjs";
 import { createLocalSandboxBudget } from "./localSandboxBudget.mjs";
 import { createConsoleFixtureHttpsTransport } from "./consoleFixtureHttpsTransport.mjs";
+import { createFixtureTracer } from "./consoleFixtureDiagnostics.mjs";
 import { createRuntimeService } from "./runtimeService.mjs";
 import { createRuntimeTransport } from "./runtimeTransport.mjs";
 import { createIsolatedObserver } from "./isolatedObserver.mjs";
@@ -18,12 +21,16 @@ import { runOneJob } from "./worker.mjs";
 
 const localMode = process.env.LOCAL_CONSOLE_INTEGRATION_TEST === "1";
 const liveMode = process.env.E2B_CONSOLE_INTEGRATION_TEST === "1";
-assert.notEqual(localMode, liveMode, "Choose exactly one explicit disposable database test mode");
+const localHttpsMode = process.env.LOCAL_CONSOLE_HTTPS_TEST === "1";
+const useHttps = liveMode || localHttpsMode;
+assert.equal([localMode, liveMode, localHttpsMode].filter(Boolean).length, 1, "Choose exactly one explicit disposable database test mode");
+const { report, run: trace } = createFixtureTracer();
+report("mode", { mode: liveMode ? "e2b-https" : localHttpsMode ? "local-https" : "local-in-process" });
+if (useHttps) assert.ok(process.env.LOCAL_RUNTIME_TLS_KEY && process.env.LOCAL_RUNTIME_TLS_CERT, "Local TLS files required");
 if (liveMode) {
   assert.ok(process.env.E2B_API_KEY, "E2B API credential required");
   assert.ok(process.env.E2B_JAVA_TEMPLATE_ID, "Java sandbox template required");
   assert.ok(process.env.E2B_BUDGET_DIRECTORY, "Existing local sandbox budget directory required");
-  assert.ok(process.env.LOCAL_RUNTIME_TLS_KEY && process.env.LOCAL_RUNTIME_TLS_CERT, "Local TLS files required");
 }
 
 const reference = {
@@ -47,10 +54,23 @@ if (liveMode) {
   const maxSessions = Number(process.env.E2B_TOTAL_SESSIONS ?? 0);
   const dailySessions = Number(process.env.E2B_DAILY_SESSIONS ?? 0);
   assert.ok(maxSessions > 0 && dailySessions > 0, "Explicit nonzero ledger limits required");
-  const reserve = createLocalSandboxBudget({directory, maxSessions, dailySessions});
+  const reserveSlot = createLocalSandboxBudget({directory, maxSessions, dailySessions});
+  const reserve = () => trace("budget-reservation", reserveSlot);
   const { Sandbox } = await import("e2b");
   execute = createE2BConsoleAdapter({
-    createSandbox: (id, options) => Sandbox.create(id, options),
+    createSandbox: async (id, options) => {
+      const sandbox = await trace("sandbox-create", () => Sandbox.create(id, options));
+      // Instrument only fixed operation categories; never log a command or source.
+      return {
+        files: { write: (...args) => trace("sandbox-file-write", () => sandbox.files.write(...args)) },
+        commands: { run: (command, options) => {
+          const stage = command.includes("/bin/javac ") ? "sandbox-compile" :
+            command.includes("/bin/java ") ? "sandbox-run" : "sandbox-bounded-read";
+          return trace(stage, () => sandbox.commands.run(command, options));
+        }},
+        kill: () => trace("sandbox-cleanup", () => sandbox.kill()),
+      };
+    },
     templateId: process.env.E2B_JAVA_TEMPLATE_ID,
     enabled: true, maxSessions: 2, reserve,
   });
@@ -70,7 +90,8 @@ const runtimeHandle = createRuntimeService({token, enabled:true, execute: async 
   assert.ok(matching, "Unapproved fixture");
   assert.ok(calls < 2, "Two-execution test limit");
   calls++;
-  const pending = execute(input);
+  report("fixture-admitted", { ordinal: calls });
+  const pending = trace("fixture-execute", () => execute(input));
   active.add(pending);
   try { return await pending; }
   finally { active.delete(pending); }
@@ -84,8 +105,11 @@ const handle = async request => {
     assert.equal(payload.stdin, stdin);
     assert.equal(payload.includeDiagnostics, true);
     assert.doesNotMatch(request.body, /HIDDEN_INPUT|HIDDEN_ANSWER/);
+    report("trusted-request-validated");
   }
-  return runtimeHandle(request);
+  const response = await runtimeHandle(request);
+  report("runtime-service-response", { status: response.status });
+  return response;
 };
 // Exercise the real transport's authenticated request/response serialization
 // in process. This is not a live TLS or public sandbox security test.
@@ -115,10 +139,10 @@ try {
   await db.query("alter table codlumi_private.execution_jobs drop constraint execution_console_release_gate");
   await db.query("grant execute on function codlumi_private.admit_generated_console(uuid,uuid,jsonb,text) to codlumi_execution_submitter");
   await db.query("grant execute on function codlumi_private.read_generated_grading_manifest(uuid,uuid) to codlumi_execution_worker");
-  if (liveMode) {
+  if (useHttps) {
     liveTransport = await createConsoleFixtureHttpsTransport({
       token, handle, keyPath: process.env.LOCAL_RUNTIME_TLS_KEY,
-      certPath: process.env.LOCAL_RUNTIME_TLS_CERT,
+      certPath: process.env.LOCAL_RUNTIME_TLS_CERT, report,
     });
     observe = createIsolatedObserver({transport:liveTransport.transport});
   }
@@ -132,7 +156,7 @@ try {
     await db.query("set local role codlumi_execution_worker");
     const worker=await runOneJob({
       queue:createPostgresQueue(db), enabled:true, generatedEnabled:true, consoleEnabled:true,
-      generatedObserve:observe, executor:async()=>assert.fail("Predefined grading is not a console run"),
+      generatedObserve:(input)=>trace("worker-observe", () => observe(input)), executor:async()=>assert.fail("Predefined grading is not a console run"),
     });
     assert.equal(worker.status,"recorded");
     await db.query("reset role");
@@ -140,7 +164,10 @@ try {
     assert.equal(row.status,"completed");
     assert.deepEqual(row.files,{});
     assert.equal(row.stdin,"");
-    assert.equal(row.result.kind,"console");
+    if (row.result?.kind !== "console") {
+      report("queue-recorded-unavailable", { fixture: label, observationsStarted: calls });
+      assert.fail("Console result unavailable; inspect the preceding fixed-stage diagnostics. Do not retry E2B blindly.");
+    }
     assert.equal(row.result.outcome,expected);
     assert.equal(row.result.testsExecuted,false);
     assert.equal(Object.hasOwn(row.result,"correctness"),false);
@@ -160,7 +187,7 @@ try {
   }
   assert.equal(calls,2,"Exactly one isolated execution per console job");
   await db.query("rollback");
-  console.log(liveMode ? "CODLUMI_E2B_CONSOLE_HTTPS_INTEGRATION_PASSED" : "CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
+  console.log(liveMode ? "CODLUMI_E2B_CONSOLE_HTTPS_INTEGRATION_PASSED" : localHttpsMode ? "CODLUMI_LOCAL_CONSOLE_HTTPS_INTEGRATION_PASSED" : "CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
 } finally {
   try { if(db){try{await db.query("rollback");}finally{db.release();}} }
   finally {

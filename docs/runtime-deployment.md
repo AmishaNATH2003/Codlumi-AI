@@ -163,3 +163,12 @@ rolls back all database changes and closes the listener; confirm there are no
 remaining provider sandboxes and check usage afterwards. A pass demonstrates
 the local queue, real HTTPS and the provider adapter together for trusted
 fixtures only. It is not approval to enable public code execution.
+
+If a live fixture records `Execution unavailable`, do not automatically retry
+or increase the sandbox budget. Run `LOCAL_CONSOLE_HTTPS_TEST=1` (with both
+other fixture flags unset) against the same disposable local database and
+trusted Docker image. It exercises the same HTTPS path without reserving E2B
+sessions. The test now prints fixed-stage diagnostics and elapsed times,
+allowlisted failure codes and HTTP status only; never share secrets, provider
+exceptions, request bodies or submitted source. Recheck the persistent
+reservation counts and sandbox cleanup before any further live tests.
