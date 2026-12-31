@@ -144,3 +144,22 @@ but are loaded on demand when opening an assessment workspace. When upgrading
 Monaco, update the npm pin, Vite preparation script and client loader path together.
 Editor model paths are scoped to a mounted workspace to avoid reusing a model
 from a previous session; persisted drafts remain scoped to the signed-in account.
+
+### Private E2B console acceptance test
+
+The same disposable database integration has a second explicit mode
+`E2B_CONSOLE_INTEGRATION_TEST=1`. Do not set the local Docker test flag at
+the same time. It starts an ephemeral, authenticated HTTPS listener bound
+only to 127.0.0.1, trusts the provided local test certificate, and runs the
+same two hardcoded developer fixtures in E2B. It does not enable generation,
+execution or console flags in the application or grant cloud database access.
+The adapter reserves at most two sessions per invocation from the existing
+persistent budget before calling E2B. Set explicit total and daily budget
+limits that include previous reservations; never reset the ledger or
+automatically raise the limits. Use existing test TLS files, a dedicated Java
+template, server-only E2B credentials and the disposable database at port
+15432 with the console preparation migration already applied. The test
+rolls back all database changes and closes the listener; confirm there are no
+remaining provider sandboxes and check usage afterwards. A pass demonstrates
+the local queue, real HTTPS and the provider adapter together for trusted
+fixtures only. It is not approval to enable public code execution.

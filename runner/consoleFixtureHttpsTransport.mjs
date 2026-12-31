@@ -1,0 +1,32 @@
+import { readFile } from "node:fs/promises";
+import { request } from "node:https";
+import { Readable } from "node:stream";
+import { createRuntimeHttps, listenLocalRuntime } from "./runtimeHttps.mjs";
+import { createRuntimeTransport } from "./runtimeTransport.mjs";
+
+// A one-process, loopback-only HTTPS test transport. Trust only the supplied
+// certificate, not an insecure global TLS override. No listener is public.
+export async function createConsoleFixtureHttpsTransport({ token, handle, keyPath, certPath }) {
+  if (!keyPath || !certPath) throw new Error("Local TLS key and certificate required");
+  const [key, cert] = await Promise.all([readFile(keyPath), readFile(certPath)]);
+  const server = createRuntimeHttps({ key, cert, handle });
+  const address = await listenLocalRuntime(server, { port: 0 });
+  const endpoint = "https://127.0.0.1:" + address.port + "/execute";
+  const fetchImpl = (url, options) => new Promise((resolve, reject) => {
+    const req = request(url, {
+      method: options.method, headers: options.headers, ca: cert,
+      rejectUnauthorized: true, signal: options.signal,
+    }, res => {
+      resolve(new Response(Readable.toWeb(res), { status: res.statusCode, headers: res.headers }));
+    });
+    req.on("error", reject);
+    req.end(options.body);
+  });
+  return {
+    transport: createRuntimeTransport({ endpoint, token, fetchImpl }),
+    async close() {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    },
+  };
+}

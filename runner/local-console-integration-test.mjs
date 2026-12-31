@@ -1,17 +1,30 @@
 // Real local PostgreSQL + Java fixture integration.
-// Intentionally no E2B, no user-supplied source, no network listener, no public gates changed.
+// Default: trusted Docker fixtures, no E2B. Explicit live test: two trusted E2B
+// fixtures over authenticated loopback HTTPS. No public gates changed.
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { stat } from "node:fs/promises";
 import { Pool } from "pg";
 import { createExecutionAdmission } from "../server/executionAdmission.mjs";
 import { createPostgresQueue } from "./postgresQueue.mjs";
 import { createLocalConsoleFixtureAdapter } from "./localConsoleFixtureAdapter.mjs";
+import { createE2BConsoleAdapter } from "./e2bConsoleAdapter.mjs";
+import { createLocalSandboxBudget } from "./localSandboxBudget.mjs";
+import { createConsoleFixtureHttpsTransport } from "./consoleFixtureHttpsTransport.mjs";
 import { createRuntimeService } from "./runtimeService.mjs";
 import { createRuntimeTransport } from "./runtimeTransport.mjs";
 import { createIsolatedObserver } from "./isolatedObserver.mjs";
 import { runOneJob } from "./worker.mjs";
 
-assert.equal(process.env.LOCAL_CONSOLE_INTEGRATION_TEST, "1", "Explicit disposable local test opt-in required");
+const localMode = process.env.LOCAL_CONSOLE_INTEGRATION_TEST === "1";
+const liveMode = process.env.E2B_CONSOLE_INTEGRATION_TEST === "1";
+assert.notEqual(localMode, liveMode, "Choose exactly one explicit disposable database test mode");
+if (liveMode) {
+  assert.ok(process.env.E2B_API_KEY, "E2B API credential required");
+  assert.ok(process.env.E2B_JAVA_TEMPLATE_ID, "Java sandbox template required");
+  assert.ok(process.env.E2B_BUDGET_DIRECTORY, "Existing local sandbox budget directory required");
+  assert.ok(process.env.LOCAL_RUNTIME_TLS_KEY && process.env.LOCAL_RUNTIME_TLS_CERT, "Local TLS files required");
+}
 
 const reference = {
   "Main.java": "class Main { public static void main(String[] args){System.out.println(Cart.total(new java.util.Scanner(System.in).nextInt()));} }",
@@ -25,25 +38,66 @@ const manifest = {protocol:"console-v1", entryClass:"Main", cases:[
 const stdin = "21\n";
 const token = randomBytes(32).toString("hex");
 
-const execute = createLocalConsoleFixtureAdapter({trustedProjects:[reference, invalid]});
-const handle = createRuntimeService({token, execute, enabled:true});
+let execute;
+if (liveMode) {
+  // This test's independent per-process cap is two sandbox sessions. Reserve
+  // from the existing persistent ledger before each provider call.
+  const directory = process.env.E2B_BUDGET_DIRECTORY;
+  assert.ok((await stat(directory)).isDirectory(), "Use the existing budget directory");
+  const maxSessions = Number(process.env.E2B_TOTAL_SESSIONS ?? 0);
+  const dailySessions = Number(process.env.E2B_DAILY_SESSIONS ?? 0);
+  assert.ok(maxSessions > 0 && dailySessions > 0, "Explicit nonzero ledger limits required");
+  const reserve = createLocalSandboxBudget({directory, maxSessions, dailySessions});
+  const { Sandbox } = await import("e2b");
+  execute = createE2BConsoleAdapter({
+    createSandbox: (id, options) => Sandbox.create(id, options),
+    templateId: process.env.E2B_JAVA_TEMPLATE_ID,
+    enabled: true, maxSessions: 2, reserve,
+  });
+} else {
+  execute = createLocalConsoleFixtureAdapter({trustedProjects:[reference, invalid]});
+}
 let calls = 0;
+const active = new Set();
+const runtimeHandle = createRuntimeService({token, enabled:true, execute: async input => {
+  // Admit only the exact two hardcoded developer fixtures, never candidate code.
+  assert.equal(input.entryClass, "Main");
+  assert.equal(input.stdin, stdin);
+  assert.equal(input.includeDiagnostics, true);
+  const matching = [reference, invalid].some(project =>
+    Object.keys(input.files).length === Object.keys(project).length &&
+    Object.entries(project).every(([name, source]) => input.files[name] === source));
+  assert.ok(matching, "Unapproved fixture");
+  assert.ok(calls < 2, "Two-execution test limit");
+  calls++;
+  const pending = execute(input);
+  active.add(pending);
+  try { return await pending; }
+  finally { active.delete(pending); }
+}});
+const handle = async request => {
+  // Validate the serialization only after the test credential matches; the
+  // normal service still owns authentication and request validation.
+  if (request.authorization === "Bearer " + token) {
+    const payload = JSON.parse(request.body);
+    assert.deepEqual(Object.keys(payload).sort(), ["entryClass","files","includeDiagnostics","protocol","stdin"]);
+    assert.equal(payload.stdin, stdin);
+    assert.equal(payload.includeDiagnostics, true);
+    assert.doesNotMatch(request.body, /HIDDEN_INPUT|HIDDEN_ANSWER/);
+  }
+  return runtimeHandle(request);
+};
 // Exercise the real transport's authenticated request/response serialization
 // in process. This is not a live TLS or public sandbox security test.
 const transport = createRuntimeTransport({
   endpoint:"https://fixture.example.test/execute", token,
   fetchImpl:async (_url, options)=>{
-    calls++;
-    const payload = JSON.parse(options.body);
-    assert.deepEqual(Object.keys(payload).sort(), ["entryClass","files","includeDiagnostics","protocol","stdin"]);
-    assert.equal(payload.stdin, stdin);
-    assert.equal(payload.includeDiagnostics, true);
-    assert.doesNotMatch(options.body, /HIDDEN_INPUT|HIDDEN_ANSWER/);
     const response = await handle({method:options.method, authorization:options.headers.Authorization, body:options.body, signal:options.signal});
     return Response.json(response.body,{status:response.status});
   },
 });
-const observe = createIsolatedObserver({transport});
+let liveTransport;
+let observe = createIsolatedObserver({transport});
 const pool = new Pool({host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres",max:1,connectionTimeoutMillis:5000,statement_timeout:10000});
 let db;
 try {
@@ -61,6 +115,13 @@ try {
   await db.query("alter table codlumi_private.execution_jobs drop constraint execution_console_release_gate");
   await db.query("grant execute on function codlumi_private.admit_generated_console(uuid,uuid,jsonb,text) to codlumi_execution_submitter");
   await db.query("grant execute on function codlumi_private.read_generated_grading_manifest(uuid,uuid) to codlumi_execution_worker");
+  if (liveMode) {
+    liveTransport = await createConsoleFixtureHttpsTransport({
+      token, handle, keyPath: process.env.LOCAL_RUNTIME_TLS_KEY,
+      certPath: process.env.LOCAL_RUNTIME_TLS_CERT,
+    });
+    observe = createIsolatedObserver({transport:liveTransport.transport});
+  }
   const admission=createExecutionAdmission(db);
   for (const [label, files, expected] of [["valid",reference,"exited"],["invalid",invalid,"compile_error"]]) {
     await db.query("set local role codlumi_execution_submitter");
@@ -99,8 +160,13 @@ try {
   }
   assert.equal(calls,2,"Exactly one isolated execution per console job");
   await db.query("rollback");
-  console.log("CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
+  console.log(liveMode ? "CODLUMI_E2B_CONSOLE_HTTPS_INTEGRATION_PASSED" : "CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
 } finally {
   try { if(db){try{await db.query("rollback");}finally{db.release();}} }
-  finally { await pool.end(); }
+  finally {
+    try {
+      if (liveTransport) await liveTransport.close();
+      await Promise.allSettled([...active]);
+    } finally { await pool.end(); }
+  }
 }
