@@ -23,6 +23,8 @@ const localMode = process.env.LOCAL_CONSOLE_INTEGRATION_TEST === "1";
 const liveMode = process.env.E2B_CONSOLE_INTEGRATION_TEST === "1";
 const localHttpsMode = process.env.LOCAL_CONSOLE_HTTPS_TEST === "1";
 const useHttps = liveMode || localHttpsMode;
+const liveFixture = process.env.E2B_CONSOLE_FIXTURE_CASE;
+assert.ok(liveFixture === undefined || (liveMode && ["valid", "invalid"].includes(liveFixture)), "E2B_CONSOLE_FIXTURE_CASE must be valid or invalid and is live-mode only");
 assert.equal([localMode, liveMode, localHttpsMode].filter(Boolean).length, 1, "Choose exactly one explicit disposable database test mode");
 const { report, run: trace } = createFixtureTracer();
 report("mode", { mode: liveMode ? "e2b-https" : localHttpsMode ? "local-https" : "local-in-process" });
@@ -38,6 +40,9 @@ const reference = {
   "Cart.java": "class Cart { static int total(int n){return n*2;} }",
 };
 const invalid = {...reference, "Cart.java": "class Cart { invalid syntax }"};
+const fixtures = [["valid", reference, "exited"], ["invalid", invalid, "compile_error"]]
+  .filter(([label]) => liveFixture === undefined || label === liveFixture);
+if (liveFixture) report("single-live-fixture", { fixture: liveFixture });
 const manifest = {protocol:"console-v1", entryClass:"Main", cases:[
   {id:"first", stdin:"HIDDEN_INPUT_ONE", expectedStdout:"HIDDEN_ANSWER_ONE"},
   {id:"second", stdin:"HIDDEN_INPUT_TWO", expectedStdout:"HIDDEN_ANSWER_TWO"},
@@ -47,7 +52,7 @@ const token = randomBytes(32).toString("hex");
 
 let execute;
 if (liveMode) {
-  // This test's independent per-process cap is two sandbox sessions. Reserve
+  // The per-process cap is exactly the selected fixture count (one or two). Reserve
   // from the existing persistent ledger before each provider call.
   const directory = process.env.E2B_BUDGET_DIRECTORY;
   assert.ok((await stat(directory)).isDirectory(), "Use the existing budget directory");
@@ -72,7 +77,7 @@ if (liveMode) {
       };
     },
     templateId: process.env.E2B_JAVA_TEMPLATE_ID,
-    enabled: true, maxSessions: 2, reserve,
+    enabled: true, maxSessions: fixtures.length, reserve,
   });
 } else {
   execute = createLocalConsoleFixtureAdapter({trustedProjects:[reference, invalid]});
@@ -84,11 +89,11 @@ const runtimeHandle = createRuntimeService({token, enabled:true, execute: async 
   assert.equal(input.entryClass, "Main");
   assert.equal(input.stdin, stdin);
   assert.equal(input.includeDiagnostics, true);
-  const matching = [reference, invalid].some(project =>
+  const matching = fixtures.some(([, project]) =>
     Object.keys(input.files).length === Object.keys(project).length &&
     Object.entries(project).every(([name, source]) => input.files[name] === source));
   assert.ok(matching, "Unapproved fixture");
-  assert.ok(calls < 2, "Two-execution test limit");
+  assert.ok(calls < fixtures.length, "Selected fixture execution limit");
   calls++;
   report("fixture-admitted", { ordinal: calls });
   const pending = trace("fixture-execute", () => execute(input));
@@ -147,7 +152,7 @@ try {
     observe = createIsolatedObserver({transport:liveTransport.transport});
   }
   const admission=createExecutionAdmission(db);
-  for (const [label, files, expected] of [["valid",reference,"exited"],["invalid",invalid,"compile_error"]]) {
+  for (const [label, files, expected] of fixtures) {
     await db.query("set local role codlumi_execution_submitter");
     const job=await admission.submitConsole(owner,artifact,files,stdin);
     assert.equal(job.status,"queued");
@@ -185,9 +190,9 @@ try {
     await db.query("reset role");
     console.log("PASS "+label+" console output through database, lease, worker and runtime");
   }
-  assert.equal(calls,2,"Exactly one isolated execution per console job");
+  assert.equal(calls, fixtures.length, "Exactly one isolated execution per console job");
   await db.query("rollback");
-  console.log(liveMode ? "CODLUMI_E2B_CONSOLE_HTTPS_INTEGRATION_PASSED" : localHttpsMode ? "CODLUMI_LOCAL_CONSOLE_HTTPS_INTEGRATION_PASSED" : "CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
+  console.log(liveMode && liveFixture ? "CODLUMI_E2B_CONSOLE_SINGLE_FIXTURE_PASSED" : liveMode ? "CODLUMI_E2B_CONSOLE_HTTPS_INTEGRATION_PASSED" : localHttpsMode ? "CODLUMI_LOCAL_CONSOLE_HTTPS_INTEGRATION_PASSED" : "CODLUMI_LOCAL_CONSOLE_INTEGRATION_PASSED");
 } finally {
   try { if(db){try{await db.query("rollback");}finally{db.release();}} }
   finally {

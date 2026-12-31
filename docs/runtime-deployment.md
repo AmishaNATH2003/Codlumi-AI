@@ -172,3 +172,11 @@ sessions. The test now prints fixed-stage diagnostics and elapsed times,
 allowlisted failure codes and HTTP status only; never share secrets, provider
 exceptions, request bodies or submitted source. Recheck the persistent
 reservation counts and sandbox cleanup before any further live tests.
+
+For a narrowly bounded follow-up of a failed live test, set
+`E2B_CONSOLE_FIXTURE_CASE=valid` or `invalid` together with the explicit
+live test opt-in. This runs exactly one selected trusted fixture, restricts
+the in-process adapter cap to one provider session, and still reserves from
+the existing ledger. It does not raise the total or daily limits. A
+single-fixture pass is not the same as a full two-fixture acceptance pass.
+Unset the selector after running.
