@@ -218,7 +218,11 @@ Stop any running Vite server, then run:
 npm run dev:full
 ```
 
-This runs `npx vercel dev`, which serves the frontend and the API functions together. Follow the Vercel CLI setup prompts if necessary, configure your local environment, and open the URL printed by the CLI. A 404 from `/api/generate-assessment` on the Vite-only server means the function is not being served; switching to the full server resolves that routing issue. A subsequent JSON error may indicate missing server credentials, authorization, or a provider failure.
+The launcher loads the project’s gitignored `.env.local` into the Vercel process and uses the Vite Supabase URL and publishable key as fallbacks for the corresponding backend variables. It runs `vercel dev` through npm, serving the frontend and API functions together without printing secrets. Follow any Vercel CLI setup prompts and open the actual URL printed by the CLI. If port 3000 is occupied, stop the previous dev server or use the new port shown in the terminal.
+
+For static AI assessments, coaching, evaluation and interviews, no local Docker queue or E2B runner is required. Supabase must be active and Gemini credentials must be valid. Keep the experimental verified-generation and execution flags disabled unless following the documented private runtime verification procedure.
+
+A 404 from `/api/generate-assessment` on the Vite-only server means the function is not being served. If the full server reports missing auth configuration, verify that the local environment file or Vercel Development environment contains the required Supabase credentials.
 
 ## Testing
 
