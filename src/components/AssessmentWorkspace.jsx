@@ -22,6 +22,7 @@ import DebuggingCoach from "./DebuggingCoach";
 import ExecutionPanel from "./ExecutionPanel.jsx";
 import SqlPreview from "./SqlPreview.jsx";
 import ReactPreview from "./ReactPreview.jsx";
+import ProjectDownload from "./ProjectDownload.jsx";
 import EvaluationReport from "./EvaluationReport.jsx";
 
 import { Code2,
@@ -576,7 +577,7 @@ export default function AssessmentWorkspace({
         </ul>
       </details>
 
-      <div className="cl-ide-toolbar"><span><Code2 size={16}/> Project workspace</span><span>{Object.keys(files).length} files · {languageFor(activeFile)}</span><span role="status">{saving?"Saving":evaluating?"Evaluating":"Editor ready"}</span></div>
+      <div className="cl-ide-toolbar"><span><Code2 size={16}/> Project workspace</span><span>{Object.keys(files).length} files · {languageFor(activeFile)}</span><span role="status">{saving?"Saving":evaluating?"Evaluating":"Editor ready"}</span><ProjectDownload assessment={assessment} challenge={challenge} files={files} /></div>
       <div className="cl-workbench">
         <aside className="cl-explorer rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">

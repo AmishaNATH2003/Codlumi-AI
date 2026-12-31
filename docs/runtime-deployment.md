@@ -115,3 +115,20 @@ sandbox: client-side resource exhaustion remains possible. Keep this limited to
 the curated exercise; do not count its output as verified activity. No server
 runtime release gates are changed. Never execute candidate source using the Node
 test harness (only trusted developer fixtures are tested there).
+
+## Source-code ZIP export
+
+All assessment workspaces can generate a ZIP in the learner's browser. It contains
+a snapshot of the visible editor files (including edits) under project/ and a
+separate CODLUMI-README.txt with the displayed task and safe local-use guidance.
+No execution, dependency installation, API calls, authentication credentials,
+hidden grading data, or verified completion is added by export. Existing project
+README and configuration files are preserved. The project may not be runnable
+without its appropriate runtime or dependencies; review code and scripts before
+running or installing anything, and never execute practice SQL on production data.
+
+The archive builder rejects traversal, absolute paths, unsafe Windows filenames,
+conflicting case/Unicode names and file/directory collisions. It refuses projects
+over 32 files, 256 KiB per file or 1 MiB total rather than silently omitting source.
+It uses the already-locked JSZip version, explicitly declared as a dependency.
+No public runtime release gates or grading permissions are changed.

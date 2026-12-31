@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import JSZip from "jszip";
 
 const fakeChallenge = {
   title: "E2E Debugging Challenge",
@@ -47,6 +49,16 @@ async function navigate(page, name) {
 async function openAssessments(page) {
   await navigate(page, "Assessments");
   await expect(page.getByText("All assessments")).toBeVisible();
+}
+
+
+async function downloadProject(page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download project" }).click(),
+  ]);
+  const zip = await JSZip.loadAsync(await readFile(await download.path()));
+  return { filename: download.suggestedFilename(), zip };
 }
 
 async function signOut(page) {
@@ -184,6 +196,29 @@ export default function Users() {
   await expect(preview.getByRole("button", { name: "Run React Preview" })).toBeEnabled();
 });
 
+
+test("project ZIP includes current draft files and local task notes", async ({ page }) => {
+  await login(page);
+  const query = "SELECT 'practice draft';";
+  await page.evaluate((code) => localStorage.setItem(
+    "devarena:v2:e2e-tester-example-com:draft:2",
+    JSON.stringify({ "report.sql": code })
+  ), query);
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Fix a SQL Query" }).getByRole("button", { name: "View challenge" }).click();
+  const { filename, zip } = await downloadProject(page);
+  expect(filename).toBe("codlumi-fix-a-sql-query.zip");
+  const root = "codlumi-fix-a-sql-query/";
+  expect(await zip.file(root + "project/report.sql").async("string")).toBe(query);
+  expect(zip.file(root + "project/schema.sql")).toBeTruthy();
+  expect(zip.file(root + "project/sample-data.sql")).toBeTruthy();
+  const notes = await zip.file(root + "CODLUMI-README.txt").async("string");
+  expect(notes).toContain("Join employees.department_id");
+  expect(notes).toContain("not a verified build");
+  expect(Object.values(zip.files).filter(file => !file.dir)).toHaveLength(4);
+  await expect(page.getByText("Download started · 3 files")).toBeVisible();
+});
+
 test("generated challenge works with mocked Gemini response", async ({ page }) => {
   await page.route("**/api/generate-assessment", (route) =>
     route.fulfill({
@@ -198,6 +233,11 @@ test("generated challenge works with mocked Gemini response", async ({ page }) =
   await expect(page.getByText("Assessment generated successfully")).toBeVisible();
   await page.getByRole("button", { name: "Start Assessment" }).click();
   await expect(page.getByRole("heading", { name: "E2E Debugging Challenge" })).toBeVisible();
+  const { filename, zip } = await downloadProject(page);
+  expect(filename).toBe("codlumi-e2e-debugging-challenge.zip");
+  expect(await zip.file("codlumi-e2e-debugging-challenge/project/Calculator.java").async("string")).toBe(fakeChallenge.files["Calculator.java"]);
+  expect(await zip.file("codlumi-e2e-debugging-challenge/project/README.md").async("string")).toBe(fakeChallenge.files["README.md"]);
+  expect(Object.values(zip.files).filter(file => !file.dir)).toHaveLength(3);
   const terminal = page.getByRole("region", { name: "Program terminal" });
   await expect(terminal.getByRole("button", { name: "Run Code" })).toBeDisabled();
   await expect(terminal.getByText(/Standalone execution requires a verified Java console project/)).toBeVisible();

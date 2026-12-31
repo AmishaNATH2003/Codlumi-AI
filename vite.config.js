@@ -10,9 +10,9 @@ const isE2E = process.env.DEVARENA_E2E === "1";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), reactPreviewPlugin()],
-  // The SQL engine is imported only inside a worker; discover it at startup
-  // so the first query cannot trigger late dependency optimization and reload.
-  optimizeDeps: { include: ["sql.js"] },
+  // SQL worker and lazy ZIP export imports must be optimized at startup,
+  // not on a learner's first query or download.
+  optimizeDeps: { include: ["sql.js", "jszip"] },
   ...(isE2E
     ? {
         resolve: {
