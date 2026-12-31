@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {Sandbox} from "e2b";
+import {createE2BConsoleAdapter} from "./e2bConsoleAdapter.mjs";
+
+if(process.env.E2B_LIVE_TEST_ENABLED!=="1" || !process.env.E2B_API_KEY || !process.env.E2B_JAVA_TEMPLATE_ID) throw new Error("Explicit live test configuration required");
+const execute=createE2BConsoleAdapter({createSandbox:(id,options)=>Sandbox.create(id,options),templateId:process.env.E2B_JAVA_TEMPLATE_ID,enabled:true,maxSessions:5});
+const run=main=>execute({files:{"Main.java":main,"Cart.java":"public class Cart { static int total(int a,int b){return a*b;} }"},entryClass:"Main",stdin:"21 2\n"});
+const valid=await run("public class Main { public static void main(String[] args){java.util.Scanner s=new java.util.Scanner(System.in); System.out.println(Cart.total(s.nextInt(),s.nextInt()));} }");
+assert.equal(valid.stdout.trim(),"42");
+assert.equal(valid.exitCode,0);
+assert.equal(valid.compileError,false);
+console.log("PASS: multi-file compilation and stdin");
+const invalid=await run("public class Main { invalid syntax }");
+assert.equal(invalid.compileError,true);
+console.log("PASS: compilation error");
+const crash=await run("public class Main { public static void main(String[] args){throw new RuntimeException();} }");
+assert.notEqual(crash.exitCode,0);
+assert.equal(crash.compileError,false);
+assert.equal(crash.timedOut,false);
+console.log("PASS: runtime error");
+const loop=await run("public class Main { public static void main(String[] args){while(true){}} }");
+assert.equal(loop.timedOut,true);
+console.log("PASS: infinite loop timeout");
+const flood=await run('public class Main { public static void main(String[] args){System.out.print("x".repeat(10000));} }');
+assert.equal(flood.outputLimitExceeded,true);
+assert.equal(flood.stdout.length,8192);
+console.log("PASS: output limit");
+console.log("Live Java adapter tests passed");

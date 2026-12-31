@@ -1,0 +1,6 @@
+FROM eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d
+WORKDIR /work
+USER 10001:10001
+ENV HOME=/tmp
+ENTRYPOINT ["java"]
+CMD ["-version"]

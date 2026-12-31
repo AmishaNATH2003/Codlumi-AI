@@ -25,6 +25,8 @@ const EMPTY_PROFILE = {
 export default function DeveloperProfile() {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [skillsText, setSkillsText] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [savedProfile, setSavedProfile] = useState(EMPTY_PROFILE);
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -69,6 +71,7 @@ export default function DeveloperProfile() {
         };
 
         setProfile(initialProfile);
+        setSavedProfile(initialProfile);
         setSkillsText(
           Array.isArray(initialProfile.skills)
             ? initialProfile.skills.join(", ")
@@ -168,6 +171,7 @@ export default function DeveloperProfile() {
         ...payload,
       }));
 
+      setSavedProfile(previous => ({...previous,...payload}));
       setSuccess("Profile saved successfully!");
     } catch (err) {
       setError(err.message || "Unable to save profile.");
@@ -176,7 +180,7 @@ export default function DeveloperProfile() {
     }
   }
 
-  const initials = (profile.full_name || email || "D")
+  const initials = (savedProfile.full_name || email || "D")
     .split(/[\s@]+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -196,20 +200,21 @@ export default function DeveloperProfile() {
     "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="cl-portfolio mx-auto max-w-4xl space-y-6">
       <div>
         <p className="text-sm font-semibold text-indigo-600">
           MY ACCOUNT
         </p>
         <h2 className="mt-2 text-3xl font-bold text-slate-900">
-          Developer Profile
+          My profile
         </h2>
         <p className="mt-2 text-sm text-slate-500">
           Tell us about your skills, experience, and career goals.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="cl-portfolio-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="cl-portfolio-banner"><span>CODLUMI AI</span><strong>Where developers become engineers.</strong></div>
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-2xl font-bold text-indigo-700">
             {initials || <UserRound size={30} />}
@@ -217,24 +222,28 @@ export default function DeveloperProfile() {
 
           <div className="min-w-0">
             <h3 className="text-xl font-bold text-slate-900">
-              {profile.full_name || "Developer"}
+              {savedProfile.full_name || "Developer"}
             </h3>
             <p className="mt-1 break-all text-sm text-slate-500">
               {email}
             </p>
             <p className="mt-2 text-sm text-indigo-600">
-              {profile.headline || profile.target_role}
+              {savedProfile.headline || savedProfile.target_role}
             </p>
           </div>
+          <button type="button" className="cl-button-secondary cl-profile-edit" aria-expanded={editing} aria-controls="edit-profile" onClick={()=>setEditing(v=>!v)}>{editing?"Close editor":"Edit Profile"}</button>
         </div>
+        <p className="cl-profile-bio">{savedProfile.bio || "Add a short introduction to your profile."}</p>
+        <p className="cl-muted text-xs">Private account profile · Not published as a public portfolio</p>
       </div>
-
-      <form
+      <div className="cl-profile-overview"><section><h3>Career overview</h3><dl><dt>Target role</dt><dd>{savedProfile.target_role}</dd><dt>Experience</dt><dd>{savedProfile.experience_level}</dd></dl></section><section><h3>Technical skills</h3><div className="cl-profile-skills">{Array.isArray(savedProfile.skills)&&savedProfile.skills.length?savedProfile.skills.map(skill=><span key={skill}>{skill}</span>):<p className="cl-muted text-sm">No skills added yet.</p>}</div></section></div>
+      {!editing && error && <p role="alert">{error}</p>}
+      <form hidden={!editing} id="edit-profile"
         onSubmit={saveProfile}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
       >
         <h3 className="text-xl font-semibold">
-          Personal Information
+          Edit profile
         </h3>
 
         {error && (
@@ -251,7 +260,7 @@ export default function DeveloperProfile() {
           </div>
         )}
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <fieldset className="cl-profile-fieldset"><legend>General information</legend><p className="cl-muted text-xs">Your name, headline and introduction.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             Full Name
             <input
@@ -265,6 +274,35 @@ export default function DeveloperProfile() {
             />
           </label>
 
+          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+            Professional Headline
+            <input
+              value={profile.headline || ""}
+              onChange={(event) =>
+                update("headline", event.target.value)
+              }
+              maxLength={150}
+              placeholder="Aspiring Software Engineer | Java, React and SQL"
+              className={inputClass}
+            />
+          </label>
+
+          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+            About Me
+            <textarea
+              value={profile.bio || ""}
+              onChange={(event) =>
+                update("bio", event.target.value)
+              }
+              rows={4}
+              maxLength={1000}
+              placeholder="Write a short introduction about yourself..."
+              className={inputClass}
+            />
+          </label>
+
+        </div></fieldset>
+        <fieldset className="cl-profile-fieldset"><legend>Career & skills</legend><p className="cl-muted text-xs">Your target role, experience and technical skills.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             Target Job Role
             <select
@@ -283,19 +321,6 @@ export default function DeveloperProfile() {
               <option>Machine Learning Engineer</option>
               <option>Other</option>
             </select>
-          </label>
-
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-            Professional Headline
-            <input
-              value={profile.headline || ""}
-              onChange={(event) =>
-                update("headline", event.target.value)
-              }
-              maxLength={150}
-              placeholder="Aspiring Software Engineer | Java, React and SQL"
-              className={inputClass}
-            />
           </label>
 
           <label className="text-sm font-semibold text-slate-700">
@@ -333,20 +358,8 @@ export default function DeveloperProfile() {
             </span>
           </label>
 
-          <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-            About Me
-            <textarea
-              value={profile.bio || ""}
-              onChange={(event) =>
-                update("bio", event.target.value)
-              }
-              rows={4}
-              maxLength={1000}
-              placeholder="Write a short introduction about yourself..."
-              className={inputClass}
-            />
-          </label>
-
+        </div></fieldset>
+        <fieldset className="cl-profile-fieldset"><legend>Social links</legend><p className="cl-muted text-xs">Optional professional profile links.</p><div className="mt-4 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">
             <span className="flex items-center gap-2">
               <ExternalLink size={16} />
@@ -378,9 +391,8 @@ export default function DeveloperProfile() {
               className={inputClass}
             />
           </label>
-        </div>
-
-        <div className="mt-8 flex justify-end">
+        </div></fieldset>
+        <div className="mt-8 flex flex-wrap justify-end gap-3"><button type="button" disabled={saving} className="cl-button-secondary" onClick={()=>{setProfile(savedProfile);setSkillsText(Array.isArray(savedProfile.skills)?savedProfile.skills.join(", "):"");setError("");setSuccess("");setEditing(false);}}>Cancel</button>
           <button
             type="submit"
             disabled={saving || !userId}

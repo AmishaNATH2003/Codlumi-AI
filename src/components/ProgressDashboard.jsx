@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from "react";
+import PracticeStreak from "./PracticeStreak";
+import { personalReviewAnalytics, recordedScore } from "../utils/personalReviews.js";
 
 import {
-  Trophy,
   CheckCircle2,
   Target,
   Code2,
@@ -116,7 +117,9 @@ function AssessmentResultCard({ attempt }) {
   const isAiEvaluation =
     attempt.evaluationType === "ai-static-review";
 
+  const isSourceCheck = attempt.evaluationType === "source-pattern-check";
   const evaluation = attempt.evaluation;
+  const score = recordedScore(attempt.score);
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-5">
@@ -129,13 +132,14 @@ function AssessmentResultCard({ attempt }) {
           <p className="mt-2 text-xs text-slate-500">
             {isAiEvaluation
               ? "Gemini AI Static Code Evaluation"
-              : "Predefined Source-Pattern Checks"}
+              : isSourceCheck ? "Predefined Source-Pattern Checks" : "Unclassified practice record"}
+            {attempt.language ? ` · ${attempt.language}` : ""}
           </p>
         </div>
 
         <div className="text-right">
           <p className="text-2xl font-bold text-indigo-600">
-            {safeScore(attempt.score)}%
+            {score === null ? "—" : `${score}%`}
           </p>
 
           <span
@@ -145,16 +149,14 @@ function AssessmentResultCard({ attempt }) {
                 : "bg-amber-50 text-amber-700"
             }`}
           >
-            {attempt.completed ? "Completed" : "Attempted"}
+            {attempt.completed ? (isAiEvaluation ? "Submitted" : "Completed") : "Attempted"}
           </span>
         </div>
       </div>
 
-      <div className="mt-4">
-        <ScoreBar score={attempt.score} />
-      </div>
+      {score !== null && <div className="mt-4"><ScoreBar score={score} /></div> }
 
-      {!isAiEvaluation && (
+      {isSourceCheck && (
         <p className="mt-3 text-sm text-slate-600">
           {attempt.passed ?? 0}/{attempt.total ?? 0} source
           checks passed
@@ -444,6 +446,7 @@ function normalizeAssessment(row) {
     assessmentId: row.assessment_id,
     title: row.title,
     score: row.score,
+    language: row.language || saved.language || null,
     completed: row.status === "completed",
     completedAt: row.completed_at,
   };
@@ -484,6 +487,7 @@ export default function ProgressDashboard() {
   const [activeFilter, setActiveFilter] =
     useState("all");
 
+  const [view, setView] = useState("Overview");
   const [loading, setLoading] = useState(true);
   const [cloudError, setCloudError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
@@ -545,18 +549,9 @@ export default function ProgressDashboard() {
       new Date(a.completedAt || 0).getTime()
   );
 
-  const completedAssessments = attempts.filter(
-    (item) => item.completed
-  ).length;
-
-  const averageCodingScore = attempts.length
-    ? Math.round(
-        attempts.reduce(
-          (sum, item) => sum + safeScore(item.score),
-          0
-        ) / attempts.length
-      )
-    : 0;
+  const aiReviews = personalReviewAnalytics(attempts);
+  const sourceChecks = attempts.filter(item => item.evaluationType === "source-pattern-check");
+  const scoredSourceChecks = sourceChecks.filter(item => recordedScore(item.score) !== null);
 
   // Interview calculations.
   const interviews = [...interviewHistory].sort(
@@ -577,23 +572,10 @@ export default function ProgressDashboard() {
     (item) => item.completed
   ).length;
 
-  const averageInterviewScore = interviews.length
-    ? Math.round(
-        interviews.reduce(
-          (sum, item) =>
-            sum + safeScore(item.averageScore),
-          0
-        ) / interviews.length
-      )
-    : 0;
-
-  const bestInterviewScore = interviews.length
-    ? Math.max(
-        ...interviews.map((item) =>
-          safeScore(item.averageScore)
-        )
-      )
-    : 0;
+  const scoredInterviews = interviews.map(item => recordedScore(item.averageScore)).filter(score => score !== null);
+  const averageInterviewScore = scoredInterviews.length
+    ? Math.round(scoredInterviews.reduce((sum, score) => sum + score, 0) / scoredInterviews.length)
+    : null;
 
   const filteredInterviews = interviews.filter(
     (item) =>
@@ -665,7 +647,7 @@ export default function ProgressDashboard() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="cl-progress-page space-y-8">
       {/* PAGE HEADING */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -701,11 +683,13 @@ export default function ProgressDashboard() {
         </p>
       </div>
 
+      <nav className="cl-progress-tabs" aria-label="Progress views">{["Overview","Assessments","Interviews"].map(tab=><button type="button" key={tab} aria-pressed={view===tab} onClick={()=>setView(tab)}>{tab}</button>)}</nav>
+      {view==="Overview" && <PracticeStreak key={refreshCount}/> }
       {/* SUMMARY CARDS */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Coding Assessments Completed"
-          value={completedAssessments}
+          label="AI review submissions"
+          value={aiReviews.total}
           Icon={Code2}
         />
 
@@ -717,19 +701,44 @@ export default function ProgressDashboard() {
 
         <StatCard
           label="Average Interview Score"
-          value={`${averageInterviewScore}%`}
+          value={averageInterviewScore === null ? "—" : `${averageInterviewScore}%`}
           Icon={Target}
         />
 
         <StatCard
-          label="Best Interview Score"
-          value={`${bestInterviewScore}%`}
-          Icon={Trophy}
+          label="Average AI coding review"
+          value={aiReviews.average === null ? "—" : `${aiReviews.average}%`}
+          Icon={CheckCircle2}
         />
       </div>
 
+      {view === "Overview" && (
+        <section className="cl-progress-trend rounded-2xl border border-slate-200 p-5">
+          <h3 className="font-semibold">Recorded score trends</h3>
+          <p className="mt-2 text-xs text-slate-500">Latest result per coding assessment; interview attempts are separate. Missing scores are excluded.</p>
+          {[
+            ["AI coding reviews", aiReviews.scored, "score"],
+            ["Source-pattern checks", scoredSourceChecks, "score"],
+            ["AI interviews", interviews.filter(item => recordedScore(item.averageScore) !== null), "averageScore"],
+          ].map(([label, items, field]) => (
+            <div key={label} className="mt-4">
+              <h4 className="text-sm">{label}</h4>
+              {items.length ? (
+                <div className="cl-trend-bars" aria-label={label + " score chart"}>
+                  {items.slice(0, 10).reverse().map((item, index) => (
+                    <div key={index} title={formatDate(item.completedAt) + ": " + recordedScore(item[field]) + "%"}>
+                      <span>{recordedScore(item[field])}%</span>
+                      <i style={{ height: recordedScore(item[field]) + "%" }} />
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="mt-2 text-xs text-slate-500">No recorded scores yet.</p>}
+            </div>
+          ))}
+        </section>
+      )}
       {/* CODING ASSESSMENT PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={view==="Interviews"} className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Code2 className="text-indigo-600" />
@@ -762,11 +771,11 @@ export default function ProgressDashboard() {
                 />
 
                 <p className="mt-3 text-sm text-indigo-800">
-                  Average Coding Score
+                  Average AI Coding Review
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-indigo-700">
-                  {averageCodingScore}%
+                  {aiReviews.average === null ? "—" : `${aiReviews.average}%`}
                 </p>
               </div>
 
@@ -777,11 +786,11 @@ export default function ProgressDashboard() {
                 />
 
                 <p className="mt-3 text-sm text-green-800">
-                  Completed Challenges
+                  AI Review Submissions
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-green-700">
-                  {completedAssessments}
+                  {aiReviews.total}
                 </p>
               </div>
             </div>
@@ -798,15 +807,12 @@ export default function ProgressDashboard() {
         )}
 
         <p className="mt-5 text-xs leading-5 text-slate-500">
-          Coding scores are based on Gemini AI static
-          evaluation or predefined source-pattern checks.
-          These results do not represent actual code
-          compilation, runtime execution, or automated tests.
+          AI coding reviews and source-pattern checks are separate measures. Neither represents actual compilation, runtime execution, or automated tests. Personal practice records do not change server-recorded activity or streaks.
         </p>
       </section>
 
       {/* INTERVIEW PERFORMANCE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section hidden={view==="Assessments"} className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Mic className="text-indigo-600" />

@@ -5,6 +5,7 @@ import process from "node:process";
 import {
   validateGeneratedAssessment,
   ASSESSMENT_LIMITS,
+  hasLabeledStarterDefect,
 } from "../src/utils/assessmentValidation.js";
 
 const ALLOWED_TECHNOLOGIES = [
@@ -43,6 +44,10 @@ function isValidGeneratedProject(project) {
       valid: false,
       errors,
     };
+  }
+
+  if (hasLabeledStarterDefect(project.files)) {
+    return { valid: false, errors: ["files: labeled defect in starter code"] };
   }
 
   const fileCount = Object.keys(project.files).length;
@@ -115,6 +120,9 @@ The project must contain:
 - Realistic source code suitable for debugging.
 - Clear instructions and acceptance criteria.
 - Expected behavior without revealing solutions.
+- Starter code must look like ordinary production code. Do not label deliberate defects with BUG, FIXME, TODO, or comments that describe the missing or incorrect implementation.
+- Do not disclose the faulty line, exact fix, or replacement code in the title, description, or instructions. Describe observable symptoms, constraints, and expected behavior instead.
+- Provide a small runnable project (or executable SQL queries) with realistic input examples where appropriate, but do not claim generated code was compiled or tested.
 
 STRICT OUTPUT LIMITS:
 - Title: 1-${ASSESSMENT_LIMITS.maxTitleLength} characters.

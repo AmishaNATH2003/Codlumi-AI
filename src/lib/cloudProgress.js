@@ -132,3 +132,58 @@ export async function getCloudInterviews() {
 
   return data || [];
 }
+
+// Lightweight dashboard read: no source files or full feedback JSON.
+export async function getCloudAssessmentSummaries() {
+  const userId = await getCurrentUserId();
+  const rows = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase
+      .from("assessment_progress")
+      .select("assessment_id,title,language,status,score,completed_at,review_type:result->>evaluationType")
+      .eq("user_id", userId)
+      .order("assessment_id", { ascending: true })
+      .range(offset, offset + 499);
+    if (error) throw error;
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < 500) return rows;
+  }
+}
+
+// Lightweight activity queries: do not fetch interview transcripts for the calendar.
+export async function getCloudInterviewSummaries() {
+  const userId = await getCurrentUserId();
+  const rows = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase
+      .from("interview_attempts")
+      .select("id,questions_count,completed_at,review_type:result->>evaluationType,completion:result->>completed,total_questions:result->>totalQuestions")
+      .eq("user_id", userId)
+      .order("id", { ascending: true })
+      .range(offset, offset + 499);
+    if (error) throw error;
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < 500) return rows;
+  }
+}
+
+// Signed activity only; never count client-submitted reviews in this dataset.
+export async function getCloudVerifiedActivity() {
+  const userId = await getCurrentUserId();
+  const rows = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase
+      .from("codlumi_verified_activity")
+      .select("kind,completed_at")
+      .eq("user_id", userId)
+      .order("completed_at", { ascending: true })
+      .order("proof_id", { ascending: true })
+      .range(offset, offset + 499);
+    if (error) throw error;
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < 500) return rows;
+  }
+}

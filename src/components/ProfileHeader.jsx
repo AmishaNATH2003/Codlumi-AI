@@ -160,7 +160,7 @@ export default function ProfileHeader({ onNavigate }) {
   return (
     <div
       ref={menuRef}
-      className="relative shrink-0"
+      className="cl-profile-menu relative shrink-0"
     >
       {/* PROFILE TRIGGER */}
       <button
@@ -172,9 +172,9 @@ export default function ProfileHeader({ onNavigate }) {
         aria-label="Open account menu"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        className="flex items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+        className="cl-profile-trigger flex items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+        <div className="cl-profile-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
           {initials || <UserRound size={20} />}
         </div>
 
@@ -201,7 +201,7 @@ export default function ProfileHeader({ onNavigate }) {
         <div
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="cl-profile-dropdown absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
         >
           {/* USER INFORMATION */}
           <div className="border-b border-slate-100 px-3 py-3">

@@ -19,7 +19,8 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 4179 --strictPort",
+    // Always exercise a cold dependency cache, including worker-only imports.
+    command: "npm run dev -- --force --host 127.0.0.1 --port 4179 --strictPort",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120000,
@@ -27,6 +28,9 @@ export default defineConfig({
       DEVARENA_E2E: "1",
       VITE_SUPABASE_URL: "https://example.invalid",
       VITE_SUPABASE_PUBLISHABLE_KEY: "fake-e2e-key",
+      VITE_VERIFIED_GENERATION_ENABLED: "false",
+      VITE_GENERATED_EXECUTION_ENABLED: "false",
+      VITE_CONSOLE_EXECUTION_ENABLED: "false",
     },
   },
 });

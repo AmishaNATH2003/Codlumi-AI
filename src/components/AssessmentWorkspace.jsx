@@ -1,7 +1,9 @@
+import { buildInterviewContext } from "../utils/interviewContext.js";
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Editor from "@monaco-editor/react";
+import "../lib/monaco.js";
 
 import {
   saveAssessmentResult,
@@ -18,8 +20,13 @@ import {
 
 import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
+import ExecutionPanel from "./ExecutionPanel.jsx";
+import SqlPreview from "./SqlPreview.jsx";
+import ReactPreview from "./ReactPreview.jsx";
+import ProjectDownload from "./ProjectDownload.jsx";
+import EvaluationReport from "./EvaluationReport.jsx";
 
-import {
+import { Code2,
   ArrowLeft,
   Play,
   Lightbulb,
@@ -30,7 +37,6 @@ import {
   Sparkles,
   Loader2,
   AlertCircle,
-  ClipboardCheck,
 } from "lucide-react";
 
 function isValidDraft(draft) {
@@ -78,32 +84,6 @@ function getChangedFiles(originalFiles, submittedFiles) {
   );
 }
 
-function safeScore(value) {
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) return 0;
-
-  return Math.min(100, Math.max(0, number));
-}
-
-function FeedbackItems({ items }) {
-  if (!Array.isArray(items) || items.length === 0) {
-    return (
-      <p className="mt-3 text-sm text-slate-500">
-        No additional feedback.
-      </p>
-    );
-  }
-
-  return (
-    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-      {items.map((item, index) => (
-        <li key={index}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
 export default function AssessmentWorkspace({
   assessment,
   onBack,
@@ -115,11 +95,15 @@ export default function AssessmentWorkspace({
     assessment.generatedChallenge ||
     challenges[assessment.id];
 
+  const verifiedRuntime = import.meta.env.VITE_GENERATED_EXECUTION_ENABLED === "true" && assessment.verifiedArtifact === true && assessment.generatedChallenge?.technology === "java" && assessment.generatedChallenge?.runtime === "java21" && typeof assessment.id === "string" && assessment.id === assessment.generatedChallenge.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assessment.id);
+  const consoleAvailable = verifiedRuntime && import.meta.env.VITE_CONSOLE_EXECUTION_ENABLED === "true";
   const isGenerated = Boolean(
     assessment.generatedChallenge
   );
 
   const draftKey = `draft:${assessment.id}`;
+  // Monaco model identity must not be shared between workspace mounts/accounts.
+  const editorSession = useId();
 
   const [files, setFiles] = useState(() =>
     loadDraft(
@@ -145,6 +129,7 @@ export default function AssessmentWorkspace({
     useState("");
   const [cloudStatus, setCloudStatus] = useState("");
 
+  const [completionProof, setCompletionProof] = useState(null);
   const [evaluation, setEvaluation] = useState(() => {
     const saved =
       getAssessmentResults()[assessment.id];
@@ -172,20 +157,7 @@ export default function AssessmentWorkspace({
   });
 
   const shareCodeWithInterview = (updatedFiles) => {
-    onCodeChange?.({
-      title: assessment.title,
-      description: [
-        challenge?.description || "",
-        ...(challenge?.instructions || []),
-      ].join("\n"),
-      codeSummary: Object.entries(updatedFiles)
-        .map(
-          ([filename, code]) =>
-            `File: ${filename}\n${code}`
-        )
-        .join("\n\n")
-        .slice(0, 10000),
-    });
+    onCodeChange?.(buildInterviewContext({ assessment, challenge, liveFiles: updatedFiles }));
   };
 
   const languageFor = (filename) => {
@@ -225,6 +197,7 @@ export default function AssessmentWorkspace({
     shareCodeWithInterview(updatedFiles);
 
     setResults(null);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -306,7 +279,8 @@ export default function AssessmentWorkspace({
     );
 
     if (changedFiles.length === 0) {
-      setEvaluation(null);
+      setCompletionProof(null);
+    setEvaluation(null);
       setSubmitted(false);
       setCloudStatus("");
       setSaveError("");
@@ -317,6 +291,7 @@ export default function AssessmentWorkspace({
     }
 
     setEvaluating(true);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -361,6 +336,7 @@ export default function AssessmentWorkspace({
         );
       }
 
+      setCompletionProof(typeof data.completionProof === "string" ? data.completionProof : null);
       setEvaluation(data.evaluation);
 
       if (Array.isArray(data.sourceChecks?.checks)) {
@@ -428,7 +404,7 @@ export default function AssessmentWorkspace({
       const savedResults = saveAssessmentResult({
         assessmentId: assessment.id,
         title: assessment.title,
-        language: challenge.language || null,
+        language: challenge.technology || challenge.language || assessment.category || null,
         score,
 
         passed:
@@ -442,6 +418,7 @@ export default function AssessmentWorkspace({
         evaluationType: "ai-static-review",
         evaluation,
 
+        interviewDescription: [challenge.description || "", ...(challenge.instructions || [])].join("\n").slice(0, 4000),
         submittedFiles: {
           ...files,
         },
@@ -469,9 +446,19 @@ export default function AssessmentWorkspace({
     try {
       await saveCloudAssessment(savedResult);
 
-      setCloudStatus(
-        "Assessment saved to Supabase successfully."
-      );
+      setCloudStatus("Assessment saved to Supabase successfully.");
+      if (completionProof) {
+        try {
+          const response = await authenticatedFetch("/api/complete-assessment", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ completionProof }),
+          });
+          if (!response.ok || (await response.json()).recorded !== true) throw new Error("Activity not recorded");
+          setCloudStatus("Assessment saved. Verified practice activity recorded.");
+        } catch {
+          setCloudStatus("Assessment saved, but verified activity could not be recorded. Evaluate again to retry.");
+        }
+      }
     } catch (error) {
       console.error(
         "Assessment cloud save failed:",
@@ -490,22 +477,7 @@ export default function AssessmentWorkspace({
 
   const startProjectInterview = () => {
     if (!submitted || !challenge) return;
-
-    onStartInterview?.({
-      title: assessment.title,
-      description: [
-        challenge.description,
-        ...(challenge.instructions || []),
-      ].join("\n"),
-
-      codeSummary: Object.entries(files)
-        .map(
-          ([filename, code]) =>
-            `File: ${filename}\n${code}`
-        )
-        .join("\n\n")
-        .slice(0, 10000),
-    });
+    onStartInterview?.(buildInterviewContext({ assessment, challenge, liveFiles: files }));
   };
 
   const resetFiles = () => {
@@ -541,6 +513,7 @@ export default function AssessmentWorkspace({
 
     setResults(null);
     setShowHint(false);
+    setCompletionProof(null);
     setEvaluation(null);
     setEvaluationError("");
     setSubmitted(false);
@@ -568,7 +541,7 @@ export default function AssessmentWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="cl-workspace cl-ide space-y-5">
       <button
         type="button"
         onClick={onBack}
@@ -595,8 +568,8 @@ export default function AssessmentWorkspace({
         </p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h3 className="font-semibold">Your task</h3>
+      <details open className="cl-ide-task rounded-xl border border-slate-200 bg-white p-5">
+        <summary className="font-semibold">Your task</summary>
 
         <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-slate-600">
           {(challenge.instructions || []).map(
@@ -605,10 +578,11 @@ export default function AssessmentWorkspace({
             )
           )}
         </ul>
-      </section>
+      </details>
 
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-        <aside className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="cl-ide-toolbar"><span><Code2 size={16}/> Project workspace</span><span>{Object.keys(files).length} files · {languageFor(activeFile)}</span><span role="status">{saving?"Saving":evaluating?"Evaluating":"Editor ready"}</span><ProjectDownload assessment={assessment} challenge={challenge} files={files} /></div>
+      <div className="cl-workbench">
+        <aside className="cl-explorer rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-4 text-xs font-bold uppercase text-slate-500">
             Project Explorer
           </h3>
@@ -617,6 +591,7 @@ export default function AssessmentWorkspace({
             <button
               type="button"
               key={filename}
+              aria-pressed={activeFile === filename}
               onClick={() => setActiveFile(filename)}
               className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs ${
                 activeFile === filename
@@ -628,14 +603,14 @@ export default function AssessmentWorkspace({
                 size={16}
                 className="shrink-0"
               />
-              <span className="break-all">
+              <span className="cl-explorer-filename" title={filename}>
                 {filename}
               </span>
             </button>
           ))}
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="cl-ide-editor min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <span className="truncate text-sm font-semibold">
               {activeFile}
@@ -654,10 +629,10 @@ export default function AssessmentWorkspace({
 
           <Editor
             key={`${assessment.id}-${activeFile}`}
-            height="390px"
+            height="clamp(360px, 60vh, 760px)"
             language={languageFor(activeFile)}
             theme="vs-dark"
-            path={`${assessment.id}/${activeFile}`}
+            path={`workspace/${editorSession}/${assessment.id}/${activeFile}`}
             value={files[activeFile] ?? ""}
             onChange={(value) =>
               updateFile(activeFile, value)
@@ -668,12 +643,14 @@ export default function AssessmentWorkspace({
               automaticLayout: true,
               wordWrap: "on",
               scrollBeyondLastLine: false,
+              padding: { top: 12 },
+              renderLineHighlight: "line",
               readOnly: saving || evaluating,
             }}
           />
+          <div className="cl-ide-status"><span>{activeFile}</span><span>{languageFor(activeFile)} · {saving || evaluating ? "Read only" : "Editable"}</span></div>
         </div>
-      </div>
-
+      <div className="cl-workbench-coach">
       <DebuggingCoach
         key={assessment.id}
         assessmentId={assessment.id}
@@ -684,8 +661,10 @@ export default function AssessmentWorkspace({
           ...(challenge.instructions || []),
         ].join("\n")}
       />
+      </div>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="cl-workspace-actions flex flex-wrap items-center gap-3">
         {!isGenerated && (
           <>
             <button
@@ -715,7 +694,7 @@ export default function AssessmentWorkspace({
           type="button"
           onClick={evaluateSolution}
           disabled={evaluating || saving}
-          className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+          className="cl-workspace-primary flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold disabled:opacity-60"
         >
           {evaluating ? (
             <>
@@ -734,6 +713,35 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
+      {!isGenerated && assessment.id === 2 ? (
+        <SqlPreview query={files["report.sql"] || ""} disabled={saving || evaluating} />
+      ) : !isGenerated && assessment.id === 3 ? (
+        <ReactPreview source={files["Users.jsx"] || ""} disabled={saving || evaluating} />
+      ) : (
+      <ExecutionPanel key={`console-${assessment.id}`} mode="console" assessmentId={assessment.id} files={files}
+        available={consoleAvailable} disabled={saving || evaluating}
+        unavailableReason={verifiedRuntime ? "Standalone Java execution is currently disabled by the runtime release gate." : "Standalone execution requires a verified Java console project. This project can still use AI static review or supported runtime tests."} />
+      )}
+      {((!isGenerated && assessment.id === 1) || verifiedRuntime) && (
+        <ExecutionPanel key={assessment.id} assessmentId={assessment.id} testDescriptions={verifiedRuntime ? assessment.generatedChallenge.tests : []} files={files} disabled={saving || evaluating} />
+      )}
+
+      {!verifiedRuntime && (isGenerated || assessment.id !== 1) && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold">Execution tests</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Runtime testing is not yet supported for this project. Use AI evaluation for static feedback.
+              </p>
+            </div>
+            <button type="button" disabled className="cl-button flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold opacity-50">
+              <Play size={16} aria-hidden="true" /> Run Tests
+            </button>
+          </div>
+        </section>
+      )}
+
       {evaluationError && (
         <p
           role="alert"
@@ -745,124 +753,17 @@ export default function AssessmentWorkspace({
       )}
 
       {evaluation && (
-        <section className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-3">
-            <ClipboardCheck
-              size={24}
-              className="text-violet-600"
-            />
-            <div>
-              <h3 className="text-xl font-bold">
-                AI Code Evaluation Report
-              </h3>
-              <p className="text-xs text-slate-500">
-                Static analysis by Gemini AI
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {[
-              ["Correctness", evaluation.correctness],
-              ["Code Quality", evaluation.codeQuality],
-              ["Requirements", evaluation.requirements],
-            ].map(([label, score]) => (
-              <div
-                key={label}
-                className="rounded-xl bg-violet-50 p-5 text-center"
-              >
-                <p className="text-3xl font-bold text-violet-700">
-                  {safeScore(score)}%
-                </p>
-                <p className="mt-2 text-xs font-medium text-slate-600">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6">
-            <h4 className="font-semibold">
-              Overall Feedback
-            </h4>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-              {evaluation.summary}
-            </p>
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-green-700">
-              <CheckCircle2 size={18} />
-              Strengths
-            </h4>
-            <FeedbackItems items={evaluation.strengths} />
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-red-700">
-              <XCircle size={18} />
-              Issues Found
-            </h4>
-            <FeedbackItems items={evaluation.issues} />
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-indigo-700">
-              <Lightbulb size={18} />
-              Suggested Improvements
-            </h4>
-            <FeedbackItems items={evaluation.improvements} />
-          </div>
-
-          <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
-            Scores are based on static AI review.
-            Predefined challenges also use source-pattern
-            checks. Candidate code was not compiled or executed.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-            <button
-              type="button"
-              onClick={submitAssessment}
-              disabled={submitted || evaluating || saving}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white disabled:bg-green-600"
-            >
-              {saving ? (
-                <Loader2
-                  size={18}
-                  className="animate-spin"
-                />
-              ) : (
-                <CheckCircle2 size={18} />
-              )}
-
-              {saving
-                ? "Saving..."
-                : submitted
-                  ? "Assessment Submitted"
-                  : "Submit Assessment"}
-            </button>
-
-            {submitted && (
-              <button
-                type="button"
-                onClick={startProjectInterview}
-                disabled={!onStartInterview || saving}
-                className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                <Sparkles size={18} />
-                Start AI Interview
-              </button>
-            )}
-          </div>
-
-          {submitted && (
-            <p className="mt-4 text-sm text-green-700">
-              Your assessment has been saved.
-              You can continue to your project-based interview.
-            </p>
-          )}
-        </section>
+        <EvaluationReport
+          evaluation={evaluation}
+          changedFiles={getChangedFiles(challenge.files || {}, files).length}
+          sourceChecks={isGenerated ? null : results}
+          submitted={submitted}
+          saving={saving}
+          evaluating={evaluating}
+          onSubmit={submitAssessment}
+          onStartInterview={startProjectInterview}
+          canStartInterview={Boolean(onStartInterview)}
+        />
       )}
 
       {cloudStatus && (

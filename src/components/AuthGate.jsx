@@ -267,7 +267,7 @@ export default function AuthGate({ children }) {
             <div id="interviews"><span className="cl-detail-index">03 / Explain</span><h2>Practice your engineering decisions.</h2><p>Use a completed assessment or your resume to practice adaptive interview questions and review your feedback.</p></div>
           </section>
         </main>
-        <footer className="mx-auto max-w-6xl border-t border-neutral-800 px-6 py-6 text-xs cl-muted">Codlumi AI · Built for engineers.</footer>
+        <footer className="mx-auto max-w-6xl border-t border-neutral-800 px-6 py-6 text-xs cl-muted">Codlumi AI · Built for engineers. <nav className="mt-3 flex flex-wrap gap-4"><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Billing &amp; refunds</a></nav></footer>
       </div>
     );
   }

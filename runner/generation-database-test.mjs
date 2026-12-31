@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import pg from "pg";
+const config={host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres"};
+const a=new pg.Client(config),b=new pg.Client(config);
+const owner=randomUUID(),other=randomUUID();
+const q=(sql,args=[])=>a.query(sql,args);
+let connected=false;
+try{
+ await a.connect();connected=true;await b.connect();
+ await q("insert into auth.users(id) values($1),($2)",[owner,other]);
+ const {rows:[{id}]}=await q("select codlumi_private.admit_generation($1,'beginner') as id",[owner]);
+ await assert.rejects(q("select codlumi_private.admit_generation($1,'beginner')",[owner]),/Active generation exists/);
+ const claims=await Promise.all([q("select * from codlumi_private.claim_generation()"),b.query("select * from codlumi_private.claim_generation()")]);
+ const mine=claims.flatMap(r=>r.rows).filter(r=>r.id===id);
+ assert.equal(mine.length,1);
+ assert.equal(claims.flatMap(r=>r.rows).length,1,"Use an empty disposable generation queue");
+ const lease=mine[0].lease_id;
+ const metadata={title:"Cart",description:"Fix cart",instructions:["Fix totals"],technology:"java",difficulty:"beginner"};
+ const artifact={version:1,runtime:"java21",starterFiles:{"Main.java":"starter","Cart.java":"helper"},referenceFiles:{"Main.java":"reference","Cart.java":"helper"},tests:[{id:"one",description:"Total"}]};
+ const manifest={protocol:"console-v1",entryClass:"Main",cases:[]};
+ const publish=(l,m=metadata)=>q("select codlumi_private.publish_generation($1,$2,$3,$4,$5,$6) as id",[id,l,m,artifact,manifest,{}]);
+ assert.equal((await publish(randomUUID())).rows[0].id,null);
+ await assert.rejects(publish(lease,{...metadata,difficulty:"advanced"}),/Invalid publication metadata/);
+ assert.equal((await q("select count(*)::int as n from codlumi_private.generated_artifacts where user_id=$1",[owner])).rows[0].n,0);
+ const published=(await publish(lease)).rows[0].id;
+ assert.ok(published);
+ assert.equal((await publish(lease)).rows[0].id,null);
+ const status=async u=>(await q("select codlumi_private.generation_status($1,$2) as result",[u,id])).rows[0].result;
+ assert.equal((await status(owner)).artifactId,published);
+ assert.equal(await status(other),null);
+ assert.equal((await q("select count(*)::int as n from codlumi_private.generated_artifacts where user_id=$1",[owner])).rows[0].n,1);
+ const second=(await q("select codlumi_private.admit_generation($1,'beginner') as id",[owner])).rows[0].id;
+ await q("update codlumi_private.generation_jobs set created_at=clock_timestamp()-interval '11 minutes' where id=$1",[second]);
+ await q("select codlumi_private.expire_generation()");
+ assert.equal((await q("select status from codlumi_private.generation_jobs where id=$1",[second])).rows[0].status,"failed");
+ await q("select codlumi_private.admit_generation($1,'beginner')",[owner]);
+ const third=(await q("select * from codlumi_private.claim_generation()")).rows[0];
+ assert.equal(third.user_id,owner);
+ assert.equal((await q("select codlumi_private.fail_generation($1,$2) as ok",[third.id,third.lease_id])).rows[0].ok,true);
+ await assert.rejects(q("select codlumi_private.admit_generation($1,'beginner')",[owner]),/Generation limit reached/);
+ console.log("CODLUMI_GENERATION_DATABASE_PASSED");
+}finally{
+ if(connected) await q("delete from auth.users where id in ($1,$2)",[owner,other]).catch(()=>{});
+ await Promise.allSettled([a.end(),b.end()]);
+}

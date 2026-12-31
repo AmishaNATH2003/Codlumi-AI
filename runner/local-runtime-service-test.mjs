@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {createRuntimeService} from "./runtimeService.mjs";
+import {createLocalConsoleFixtureAdapter} from "./localConsoleFixtureAdapter.mjs";
+
+const files={"Main.java":"class Main { public static void main(String[] args){System.out.println(Helper.twice(new java.util.Scanner(System.in).nextInt()));} }","Helper.java":"class Helper { static int twice(int n){return n*2;} }"};
+const token="local-fixture-token-not-for-production-123";
+const execute=createLocalConsoleFixtureAdapter({trustedProjects:[files]});
+const handle=createRuntimeService({token,execute,enabled:true});
+const request={method:"POST",authorization:"Bearer "+token,body:JSON.stringify({protocol:"console-v1",files,entryClass:"Main",stdin:"21\n"})};
+assert.equal((await handle({...request,authorization:"Bearer invalid"})).status,401);
+const result=await handle(request);
+assert.equal(result.status,200);
+assert.equal(result.body.stdout.trim(),"42");
+assert.equal(result.body.exitCode,0);
+assert.equal(result.body.compileError,false);
+assert.equal(result.body.timedOut,false);
+assert.equal(result.body.outputLimitExceeded,false);
+const rejected=await handle({...request,body:JSON.stringify({protocol:"console-v1",files:{...files,"Helper.java":"class Helper {}"},entryClass:"Main",stdin:"21\n"})});
+assert.equal(rejected.status,503);
+assert.equal((await createRuntimeService({token,execute})(request)).status,503);
+console.log("Local runtime service integration passed");

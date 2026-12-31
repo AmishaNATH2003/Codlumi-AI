@@ -8,23 +8,34 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "npm run test:security && npm run test:e2e",
+    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:console",
     "test:security": "node --test tests/security.test.mjs",
     "test:e2e": "playwright test",
     "test:live:assessment": "node test-assessment.cjs",
     "test:live:coach": "node test-gemini.cjs",
     "test:live:evaluation": "node test-evaluation.cjs",
-    "test:live:interview": "node test-interview.cjs"
+    "test:live:interview": "node test-interview.cjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "check": "npm run lint && npm run build && npm test",
+    "dev:full": "node scripts/dev-full.mjs",
+    "test:e2e:console": "playwright test --config playwright.console.config.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.5",
+    "e2b": "2.68.0",
+    "jszip": "3.10.2",
     "lucide-react": "^1.75.0",
     "mammoth": "^1.13.0",
+    "monaco-editor": "0.57.0",
     "pdfjs-dist": "^6.5.438",
+    "pg": "8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-test-renderer": "19.3.1",
+    "sql.js": "1.17.0",
+    "sucrase": "3.35.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -37,6 +48,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "rolldown": "1.2.19",
     "vite": "^8.3.6"
   },
   "overrides": {
