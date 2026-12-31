@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Flame, CalendarDays, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { getCloudAssessmentSummaries, getCloudInterviewSummaries, getCloudVerifiedActivity } from "../lib/cloudProgress.js";
 import { calculateStreaks } from "../utils/streaks";
@@ -17,6 +17,7 @@ export default function PracticeStreak() {
   const [mode, setMode] = useState("personal");
   const [state, setState] = useState({ loading: true });
   const [retry, setRetry] = useState(0);
+  const calendarRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,6 +40,13 @@ export default function PracticeStreak() {
     load();
     return () => { cancelled = true; };
   }, [mode, retry]);
+
+  // On narrow displays, begin at the most recent dates instead of a year ago.
+  useEffect(() => {
+    if (state.rows && calendarRef.current) {
+      calendarRef.current.scrollLeft = calendarRef.current.scrollWidth;
+    }
+  }, [state.rows]);
 
   const isPersonal = mode === "personal";
   const heading = isPersonal ? "Personal practice streak" : "Verified practice streak";
@@ -84,9 +92,9 @@ export default function PracticeStreak() {
           <div><h3><CalendarDays size={17} aria-hidden="true"/> Practice contributions</h3><p className="cl-muted text-xs">Last 365 days · Your local time zone</p></div>
           {todayCount > 0 && <span className="cl-streak-today"><CheckCircle2 size={15} aria-hidden="true"/> {todayCount} {todayCount === 1 ? "activity" : "activities"} today</span>}
         </div>
-        <div className="cl-heatmap-scroll" tabIndex={0} aria-label="Scrollable annual activity chart">
-          <div className="cl-heatmap-months" style={{ "--weeks": weeks }} aria-hidden="true">
-            {monthLabels.map(month => <span key={month.date} style={{ gridColumn: month.week }}>{calendarDate(month.date).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</span>)}
+        <div ref={calendarRef} className="cl-heatmap-scroll" style={{ "--weeks": weeks }} tabIndex={0} aria-label="Annual activity calendar; scroll horizontally on narrow screens">
+          <div className="cl-heatmap-months" aria-hidden="true">
+            {monthLabels.map(month => <span key={month.date} style={{ gridColumn: month.week === weeks ? `${weeks - 1} / ${weeks + 1}` : `${month.week} / span 2`, justifySelf: month.week === weeks ? "end" : "start" }}>{calendarDate(month.date).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</span>)}
           </div>
           <div className="cl-heatmap" role="img" aria-label={`Annual calendar of ${label}. ${streak.days.filter(day => day.count > 0).length} active days in the past year.`}>
             {Array.from({ length: weekday }, (_, i) => <span key={"blank" + i} aria-hidden="true"/>)}

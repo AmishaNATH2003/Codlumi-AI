@@ -619,10 +619,27 @@ export default function App() {
                   </section>
                 )}
 
-                {/* AI ASSESSMENT GENERATOR */}
-                <div className="cl-daily-grid mt-8">
-                  {activePage === "Dashboard" && <><section className="cl-streak cl-daily-card"><p className="cl-muted text-xs">DAILY CHALLENGE · {dailyChallenge.duration}</p><h2 className="mt-2 text-lg font-semibold">{dailyChallenge.title}</h2><p className="cl-muted mt-2 text-sm">{dailyChallenge.description}</p><button type="button" className="cl-button mt-4" onClick={() => openAssessment(dailyChallenge)}>Start daily challenge <ArrowRight size={16}/></button></section><PracticeStreak key={cloudRefreshCount} /></>}
-                </div>
+                {activePage === "Dashboard" && (
+                  <div className="cl-daily-grid mt-8">
+                    <section className="cl-streak cl-daily-card" aria-label="Daily challenge">
+                      <div className="cl-daily-icon"><Code2 size={24} aria-hidden="true"/></div>
+                      <div className="cl-daily-copy">
+                        <p className="cl-daily-label">Daily challenge</p>
+                        <h2>{dailyChallenge.title}</h2>
+                        <p className="cl-daily-description">{dailyChallenge.description}</p>
+                        <div className="cl-daily-meta">
+                          <span>{dailyChallenge.category}</span>
+                          <span>{dailyChallenge.difficulty}</span>
+                          <span><Clock3 size={13} aria-hidden="true"/>{dailyChallenge.duration}</span>
+                        </div>
+                      </div>
+                      <button type="button" className="cl-button cl-daily-cta" onClick={() => openAssessment(dailyChallenge)}>
+                        Start daily challenge <ArrowRight size={16} aria-hidden="true"/>
+                      </button>
+                    </section>
+                    <PracticeStreak key={cloudRefreshCount} />
+                  </div>
+                )}
 
                 {/* ASSESSMENTS HEADING */}
                 <div className="mb-5 mt-10">

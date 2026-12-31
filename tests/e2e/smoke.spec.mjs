@@ -380,3 +380,30 @@ test("personal practice streak counts cloud submissions while verified activity 
   await verified.getByRole("button", { name: "Personal practice" }).click();
   await expect(personal.getByText("3 activities today", { exact: true })).toBeVisible();
 });
+
+test("daily challenge stays compact and annual calendar fits wide dashboards", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page);
+  const daily = page.getByRole("region", { name: "Daily challenge" });
+  const streak = page.getByRole("region", { name: "Personal practice streak" });
+  const calendar = streak.getByLabel("Annual activity calendar; scroll horizontally on narrow screens");
+  await expect(daily).toBeVisible();
+  await expect(calendar).toBeVisible();
+  const dailyBox = await daily.boundingBox();
+  const streakBox = await streak.boundingBox();
+  expect(dailyBox.height).toBeLessThan(260);
+  expect(streakBox.y).toBeGreaterThanOrEqual(dailyBox.y + dailyBox.height);
+  expect(Math.abs(dailyBox.width - streakBox.width)).toBeLessThanOrEqual(2);
+  expect(await calendar.evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true);
+  await expect(calendar.locator(".cl-heatmap [data-level]")).toHaveCount(365);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(daily.getByRole("button", { name: "Start daily challenge" })).toBeVisible();
+  expect(await daily.evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true);
+  expect(await streak.evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true);
+  expect(await calendar.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await streak.getByRole("button", { name: "Verified activity" }).click();
+  const verifiedCalendar = page.getByRole("region", { name: "Verified practice streak" }).getByLabel("Annual activity calendar; scroll horizontally on narrow screens");
+  await expect(verifiedCalendar).toBeVisible();
+  await expect.poll(() => verifiedCalendar.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(2);
+});
