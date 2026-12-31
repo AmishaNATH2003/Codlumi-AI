@@ -103,7 +103,8 @@ test("predefined SQL preview executes a saved query in the browser without verif
   await page.locator("article").filter({ hasText: "Fix a SQL Query" }).getByRole("button", { name: "View challenge" }).click();
   const preview = page.getByRole("region", { name: "SQL query preview" });
   await preview.getByRole("button", { name: "Run SQL" }).click();
-  await expect(preview.getByRole("status")).toContainText("2 row(s) returned", { timeout: 20000 });
+  const outcome = preview.getByRole("status").or(preview.getByRole("alert"));
+  await expect(outcome).toContainText("2 row(s) returned", { timeout: 20000 });
   const rows = preview.getByRole("table", { name: "SQL results" }).getByRole("row");
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(1)).toContainText("Neha");
@@ -111,6 +112,10 @@ test("predefined SQL preview executes a saved query in the browser without verif
   await expect(rows.nth(2)).toContainText("Asha");
   await expect(page.getByRole("button", { name: "Run Tests", exact: true })).toBeDisabled();
   await expect(preview.getByText(/not a verified assessment test/)).toBeVisible();
+  // A second run must create another fresh worker and return the same rows.
+  await preview.getByRole("button", { name: "Run SQL" }).click();
+  await expect(outcome).toContainText("2 row(s) returned", { timeout: 20000 });
+  await expect(rows).toHaveCount(3);
 });
 
 test("generated challenge works with mocked Gemini response", async ({ page }) => {

@@ -19,7 +19,8 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 4179 --strictPort",
+    // Always exercise a cold dependency cache, including worker-only imports.
+    command: "npm run dev -- --force --host 127.0.0.1 --port 4179 --strictPort",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120000,
