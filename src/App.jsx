@@ -4,6 +4,7 @@ import { Component, lazy, Suspense, useEffect, useState } from "react";
 import ProfileHeader from "./components/ProfileHeader";
 
 import { challenges } from "./data/challenges";
+import { buildSavedInterviewContext } from "./utils/interviewContext.js";
 import { supabase } from "./lib/supabase";
 import { calculateVerifiedStats } from "./lib/verifiedStats.mjs";
 import { getAssessmentResults } from "./utils/progressStorage";
@@ -117,57 +118,14 @@ const navigation = [
   { label: "Settings", icon: Settings },
 ];
 
-// CREATE INTERVIEW CONTEXT USING ACCOUNT-SPECIFIC DRAFTS
+// Restore only the current account's project context.
 function buildInterviewContext(assessment) {
   if (!assessment) return null;
-
-  const challenge =
-    assessment.generatedChallenge ||
-    challenges[assessment.id];
-
-  if (!challenge) return null;
-
-  const originalFiles = {
-    ...(challenge.files || {}),
-  };
-
-  const files = { ...originalFiles };
-
-  // Never use the old shared localStorage draft.
-  const savedDraft = readUserStorage(
-    `draft:${assessment.id}`,
-    null
+  return buildSavedInterviewContext(
+    assessment,
+    assessment.generatedChallenge || challenges[assessment.id],
+    getAssessmentResults()[assessment.id]
   );
-
-  if (
-    savedDraft &&
-    typeof savedDraft === "object" &&
-    !Array.isArray(savedDraft)
-  ) {
-    for (const filename of Object.keys(originalFiles)) {
-      if (typeof savedDraft[filename] === "string") {
-        files[filename] = savedDraft[filename];
-      }
-    }
-  }
-
-  return {
-    title: assessment.title,
-    description: [
-      challenge.description ||
-        assessment.description ||
-        "",
-      ...(challenge.instructions || []),
-    ].join("\n"),
-
-    codeSummary: Object.entries(files)
-      .map(
-        ([filename, code]) =>
-          `File: ${filename}\n${code}`
-      )
-      .join("\n\n")
-      .slice(0, 10000),
-  };
 }
 
 export default function App() {

@@ -283,3 +283,67 @@ test("static review report shows derived scores and separates source checks from
   await navigate(page, "My Progress");
   await expect(page.getByText("Average AI coding review", { exact: true }).locator("..")).toContainText("82%");
 });
+
+test("saved generated interview retries incomplete AI feedback and completes exactly five questions", async ({ page }) => {
+  let rejectedOnce = false;
+  const requests = [];
+  await page.route("**/api/interview", async route => {
+    const payload = route.request().postDataJSON();
+    requests.push(payload);
+    const questionNumber = payload.questionNumber;
+    let body;
+    if (payload.action === "start") {
+      body = { question: "Interview prompt 1" };
+    } else {
+      const incomplete = questionNumber === 1 && !rejectedOnce;
+      rejectedOnce = true;
+      body = {
+        score: 60 + questionNumber * 5,
+        feedback: "Explain the implementation and testing rationale.",
+        strengths: ["Clear explanation"],
+        improvements: ["Mention edge cases"],
+        nextQuestion: incomplete || questionNumber === 5 ? null : `Interview prompt ${questionNumber + 1}`,
+      };
+    }
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+  });
+
+  await login(page);
+  await page.evaluate(() => {
+    localStorage.setItem("devarena:v2:e2e-tester-example-com:assessment-progress", JSON.stringify({
+      "past-generated": { title: "Previous generated project", completed: true, submittedFiles: { "Example.java": "submitted solution" } },
+    }));
+    localStorage.setItem("devarena-draft-past-generated", JSON.stringify({ "Example.java": "legacy shared code" }));
+  });
+  await navigate(page, "Interview Practice");
+  await page.getByRole("radio", { name: /Real Interview Simulation/ }).check();
+  await page.getByRole("button", { name: /Assignment-Based Interview/ }).click();
+  await page.getByLabel("Select Assignment").selectOption("past-generated");
+  await expect(page.getByText(/Code used: Submitted solution/)).toBeVisible();
+  await page.getByRole("button", { name: "Start AI Interview" }).click();
+  await expect(page.getByText("Interview prompt 1", { exact: true })).toBeVisible();
+  const answer = page.getByRole("textbox", { name: "Interview answer" });
+  await answer.fill("My first explanation.");
+  await page.getByRole("button", { name: "Submit Answer" }).click();
+  await expect(page.getByRole("alert")).toContainText("Your answer is preserved");
+  await expect(answer).toHaveValue("My first explanation.");
+  await expect(page.getByRole("heading", { name: "Your performance report" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Submit Answer" }).click();
+  for (let number = 2; number <= 5; number++) {
+    await expect(page.getByText(`Interview prompt ${number}`, { exact: true })).toBeVisible();
+    await answer.fill(`Explanation for question ${number}.`);
+    await page.getByRole("button", { name: "Submit Answer" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Your performance report" })).toBeVisible();
+  await expect(page.getByText("5/5", { exact: true })).toBeVisible();
+  await expect(page.getByText("Highest answer score", { exact: true })).toBeVisible();
+  expect(requests[0].assessment.codeSummary).toContain("submitted solution");
+  expect(requests[0].assessment.codeSummary).not.toContain("legacy shared code");
+  expect(requests.filter(request => request.action === "answer").map(request => request.questionNumber)).toEqual([1, 1, 2, 3, 4, 5]);
+  const result = await page.evaluate(() => JSON.parse(localStorage.getItem("devarena:v2:e2e-tester-example-com:interview-progress")));
+  expect(result.questionsAnswered).toBe(5);
+  expect(result.totalQuestions).toBe(5);
+  expect(result.completed).toBe(true);
+  expect(result.assessmentId).toBe("past-generated");
+});

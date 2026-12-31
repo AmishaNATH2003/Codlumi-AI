@@ -1,3 +1,4 @@
+import { buildInterviewContext } from "../utils/interviewContext.js";
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
 import { useState } from "react";
@@ -149,20 +150,7 @@ export default function AssessmentWorkspace({
   });
 
   const shareCodeWithInterview = (updatedFiles) => {
-    onCodeChange?.({
-      title: assessment.title,
-      description: [
-        challenge?.description || "",
-        ...(challenge?.instructions || []),
-      ].join("\n"),
-      codeSummary: Object.entries(updatedFiles)
-        .map(
-          ([filename, code]) =>
-            `File: ${filename}\n${code}`
-        )
-        .join("\n\n")
-        .slice(0, 10000),
-    });
+    onCodeChange?.(buildInterviewContext({ assessment, challenge, liveFiles: updatedFiles }));
   };
 
   const languageFor = (filename) => {
@@ -423,6 +411,7 @@ export default function AssessmentWorkspace({
         evaluationType: "ai-static-review",
         evaluation,
 
+        interviewDescription: [challenge.description || "", ...(challenge.instructions || [])].join("\n").slice(0, 4000),
         submittedFiles: {
           ...files,
         },
@@ -481,22 +470,7 @@ export default function AssessmentWorkspace({
 
   const startProjectInterview = () => {
     if (!submitted || !challenge) return;
-
-    onStartInterview?.({
-      title: assessment.title,
-      description: [
-        challenge.description,
-        ...(challenge.instructions || []),
-      ].join("\n"),
-
-      codeSummary: Object.entries(files)
-        .map(
-          ([filename, code]) =>
-            `File: ${filename}\n${code}`
-        )
-        .join("\n\n")
-        .slice(0, 10000),
-    });
+    onStartInterview?.(buildInterviewContext({ assessment, challenge, liveFiles: files }));
   };
 
   const resetFiles = () => {

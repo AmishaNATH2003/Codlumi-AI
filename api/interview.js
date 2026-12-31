@@ -1,4 +1,5 @@
 import { protectAi } from "../server/security.mjs";
+import { MAX_QUESTIONS, MAX_QUESTION_LENGTH, isInterviewQuestion, isInterviewFeedback } from "../src/utils/interviewProtocol.js";
 
 import process from "node:process";
 
@@ -58,20 +59,22 @@ export default async function handler(req, res) {
     !validString(assessment.codeSummary || "", 10000) ||
     !validString(targetRole, 120) ||
     !validString(resumeText, 12000) ||
-    !validString(question, 1000) ||
+    !validString(question, MAX_QUESTION_LENGTH) ||
     !validString(answer, 5000) ||
     !Array.isArray(history) ||
-    history.length > 5 ||
+    history.length >= MAX_QUESTIONS ||
     history.some(
       (item) =>
         !item ||
         typeof item !== "object" ||
-        !validString(item.question, 1000) ||
-        !validString(item.answer, 5000)
+        !isInterviewQuestion(item.question) ||
+        (!validString(item.answer, 5000) || !item.answer.trim())
     ) ||
     !Number.isInteger(questionNumber) ||
     questionNumber < 1 ||
-    questionNumber > 5 ||
+    questionNumber > MAX_QUESTIONS ||
+    (action === "start" && (questionNumber !== 1 || history.length !== 0)) ||
+    (action === "answer" && history.length !== questionNumber - 1) ||
     (action === "answer" &&
       (!question.trim() || !answer.trim())) ||
     (mode === "resume" &&
@@ -91,7 +94,8 @@ software engineering candidate.
 
 General rules:
 - Generate original questions using Gemini.
-- Ask only one question at a time.
+- Ask only one question at a time, at most 1000 characters.
+- Ask exactly five questions and provide feedback for each answer.
 - Be professional, conversational, and supportive.
 - Adapt later questions based on previous answers.
 - Evaluate accuracy, reasoning, and communication.
@@ -188,7 +192,7 @@ Candidate answer:
 ${JSON.stringify(answer)}
 
 Current question number: ${questionNumber}
-Maximum questions: 5
+Maximum questions: ${MAX_QUESTIONS}
 
 Evaluate the answer based on the interview mode
 and technical or behavioral expectations.
@@ -197,7 +201,7 @@ Provide an integer score from 0 to 100.
 
 Give specific feedback, strengths, and improvements.
 
-If questionNumber is less than 5, generate an
+If questionNumber is less than ${MAX_QUESTIONS}, generate an
 adaptive follow-up question.
 
 Otherwise, return nextQuestion as null.
@@ -267,10 +271,7 @@ Return JSON:
     const result = JSON.parse(raw);
 
     if (action === "start") {
-      if (
-        typeof result.question !== "string" ||
-        !result.question.trim()
-      ) {
+      if (!isInterviewQuestion(result?.question)) {
         return res.status(502).json({
           error: "Invalid interview question.",
         });
@@ -281,24 +282,7 @@ Return JSON:
       });
     }
 
-    const validList = (value) =>
-      Array.isArray(value) &&
-      value.every(
-        (item) => typeof item === "string"
-      );
-
-    if (
-      !Number.isInteger(result.score) ||
-      result.score < 0 ||
-      result.score > 100 ||
-      typeof result.feedback !== "string" ||
-      !validList(result.strengths) ||
-      !validList(result.improvements) ||
-      !(
-        result.nextQuestion === null ||
-        typeof result.nextQuestion === "string"
-      )
-    ) {
+    if (!isInterviewFeedback(result, questionNumber)) {
       return res.status(502).json({
         error: "Invalid interview feedback.",
       });
@@ -310,7 +294,7 @@ Return JSON:
       strengths: result.strengths,
       improvements: result.improvements,
       nextQuestion:
-        questionNumber >= 5
+        questionNumber >= MAX_QUESTIONS
           ? null
           : result.nextQuestion,
       evaluationType: "ai-interview-review",

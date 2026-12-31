@@ -30,11 +30,15 @@ import { getAssessmentResults } from "../utils/progressStorage";
 import { parseResume } from "../utils/resumeParser";
 import { challenges } from "../data/challenges";
 
-const MAX_QUESTIONS = 5;
+import { buildSavedInterviewContext } from "../utils/interviewContext.js";
+import { MAX_QUESTIONS, isInterviewQuestion, isInterviewFeedback } from "../utils/interviewProtocol.js";
 
 const JOB_ROLES = [
   "Software Engineer",
   "Java Backend Developer",
+  ".NET Developer",
+  "AI Engineer",
+  "Software Testing Engineer",
   "Frontend Developer",
   "Full Stack Developer",
   "Python Developer",
@@ -71,70 +75,26 @@ async function interviewRequest(payload) {
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     throw new Error(
-      data.error || "The AI interview service is unavailable."
+      data?.error || `The AI interview service returned HTTP ${response.status}. Please retry.`
     );
   }
 
+  if (!data || typeof data !== "object") {
+    throw new Error("The AI interview service returned an invalid response. Please retry.");
+  }
   return data;
 }
 
-// Load the latest source code for a saved assignment.
+// Use a submitted snapshot or the current account's saved draft.
 function contextForSavedAssessment(item) {
   if (!item) return null;
-
-  const challenge =
-    item.generatedChallenge || challenges[item.id];
-
-  if (!challenge) return null;
-
-  const files = { ...(challenge.files || {}) };
-
-  try {
-    const savedDraft = localStorage.getItem(
-      `devarena-draft-${item.id}`
-    );
-
-    if (savedDraft) {
-      const parsed = JSON.parse(savedDraft);
-
-      if (
-        parsed &&
-        typeof parsed === "object" &&
-        !Array.isArray(parsed)
-      ) {
-        for (const [filename, code] of Object.entries(parsed)) {
-          if (
-            typeof code === "string" &&
-            Object.hasOwn(files, filename)
-          ) {
-            files[filename] = code;
-          }
-        }
-      }
-    }
-  } catch {
-    // Continue using original files.
-  }
-
-  return {
-    mode: "assignment",
-    title: item.title,
-    description: [
-      challenge.description || "",
-      ...(challenge.instructions || []),
-    ].join("\n"),
-    codeSummary: Object.entries(files)
-      .map(
-        ([filename, code]) =>
-          `File: ${filename}\n${code}`
-      )
-      .join("\n\n")
-      .slice(0, 10000),
-  };
+  return buildSavedInterviewContext(
+    item, item.generatedChallenge || challenges[item.id], getAssessmentResults()[item.id]
+  );
 }
 
 // Retrieve assignments available for interview practice.
@@ -151,7 +111,7 @@ function availableAssessments() {
   }
 
   for (const [id, result] of Object.entries(progress)) {
-    if (!result?.title || !challenges[id]) continue;
+    if (!result?.title || (!challenges[id] && !(result.completed && result.submittedFiles && Object.keys(result.submittedFiles).length))) continue;
 
     const exists = entries.some(
       (item) => String(item.id) === String(id)
@@ -346,8 +306,9 @@ export default function InterviewPractice({
       (entry) => String(entry.id) === id
     );
 
-    setChosenContext(contextForSavedAssessment(item));
-    setError("");
+    const context = contextForSavedAssessment(item);
+    setChosenContext(context);
+    setError(id && !context ? "This project's code is unavailable. Open the assessment and save your solution first." : "");
   };
 
   // Return to interview mode selection.
@@ -453,10 +414,7 @@ export default function InterviewPractice({
 
       if (requestId !== requestIdRef.current) return;
 
-      if (
-        typeof data.question !== "string" ||
-        !data.question.trim()
-      ) {
+      if (!isInterviewQuestion(data?.question)) {
         throw new Error(
           "Gemini did not return a valid interview question."
         );
@@ -518,15 +476,8 @@ export default function InterviewPractice({
 
       if (requestId !== requestIdRef.current) return;
 
-      if (
-        !Number.isInteger(data.score) ||
-        data.score < 0 ||
-        data.score > 100 ||
-        typeof data.feedback !== "string"
-      ) {
-        throw new Error(
-          "Gemini returned invalid interview feedback."
-        );
+      if (!isInterviewFeedback(data, questionIndex + 1)) {
+        throw new Error("The AI returned incomplete interview feedback. Your answer is preserved; please retry.");
       }
 
       const result = {
@@ -548,9 +499,7 @@ export default function InterviewPractice({
       setFeedback(result);
       setHistory(updatedHistory);
 
-      const interviewCompleted =
-        updatedHistory.length >= MAX_QUESTIONS ||
-        !data.nextQuestion?.trim();
+      const interviewCompleted = updatedHistory.length === MAX_QUESTIONS;
 
       if (interviewCompleted) {
         setFinished(true);
@@ -564,13 +513,14 @@ export default function InterviewPractice({
           savedInterview = saveInterviewResult(
             updatedHistory,
             {
+              id: interviewContext.id,
               title: interviewContext.title,
               mode: interviewContext.mode || "assignment",
               targetRole: interviewContext.targetRole || "",
               interviewType:
                 interviewContext.interviewType || "technical",
             },
-            updatedHistory.length
+            MAX_QUESTIONS
           );
 
           setSaved(true);
@@ -705,6 +655,9 @@ export default function InterviewPractice({
         ) / history.length
       )
     : 0;
+
+  const bestAnswer = history.reduce((best, item, index) => !best || item.score > best.score ? { ...item, index } : best, null);
+  const practiceAnswer = history.reduce((lowest, item, index) => !lowest || item.score < lowest.score ? { ...item, index } : lowest, null);
 
   return (
     <div className="cl-interview space-y-6">
@@ -873,9 +826,13 @@ export default function InterviewPractice({
               </p>
 
               <p className="mt-1 text-sm text-indigo-700">
-                Up to {MAX_QUESTIONS} adaptive questions
+                {MAX_QUESTIONS} adaptive questions · {experience === "simulation" ? "Simulation" : "Guided practice"}
               </p>
 
+              <p className="mt-2 text-sm text-slate-600">
+                Code used: {({live:"Current editor files", submitted:"Submitted solution", draft:"Your saved draft", original:"Original project files"})[chosenContext.source] || "Selected project"}.
+                Starting sends the selected project context to Codlumi AI and Google Gemini.
+              </p>
               <button
                 type="button"
                 onClick={startInterview}
@@ -1126,7 +1083,7 @@ export default function InterviewPractice({
                 </p>
 
                 <p className="mt-1 text-sm text-indigo-700">
-                  Up to {MAX_QUESTIONS} AI questions
+                  {MAX_QUESTIONS} AI questions · {experience === "simulation" ? "Simulation" : "Guided practice"}
                 </p>
 
                 <button
@@ -1385,15 +1342,28 @@ export default function InterviewPractice({
       {history.length > 0 && (experience === "guided" || finished) && (
         <section className="cl-interview-report rounded-2xl border border-slate-200 bg-white p-6">
           <h3 className="font-semibold">{finished ? "Interview performance report" : "Interview Summary"}</h3>
-          {finished && <div className="cl-report-score"><div className="cl-score-ring" style={{"--score":`${averageScore}%`}}><strong>{averageScore}</strong><span>OUT OF 100</span></div><div><h3>Interview complete</h3><p>AI-estimated performance</p><p className="text-sm">Duration: {Math.floor(elapsed/60)}m {elapsed%60}s</p><button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button></div></div>}
-
-          <p className="mt-3 text-sm text-slate-600">
-            Questions answered: {history.length}/{MAX_QUESTIONS}
-          </p>
-
-          <p className="mt-2 text-sm text-slate-600">
-            Average AI answer score: {averageScore}%
-          </p>
+          {finished && (
+            <>
+              <div className="cl-report-score">
+                <div className="cl-score-ring" style={{"--score": `${averageScore}%`}} aria-label={`Average AI answer score ${averageScore} out of 100`}>
+                  <strong>{averageScore}</strong><span>OUT OF 100</span>
+                </div>
+                <div>
+                  <h3>Interview complete</h3>
+                  <p>AI-estimated answer quality · {experience === "simulation" ? "Simulation" : "Guided practice"}</p>
+                  <p className="text-sm">Duration: {Math.floor(elapsed / 60)}m {elapsed % 60}s</p>
+                  <button type="button" onClick={restart} className="cl-interview-primary">Practice again →</button>
+                </div>
+              </div>
+              <div className="cl-interview-insights">
+                <div><span>Questions answered</span><strong>{history.length}/{MAX_QUESTIONS}</strong><progress max={MAX_QUESTIONS} value={history.length} aria-label="Questions answered"/></div>
+                <div><span>Highest answer score</span><strong>{bestAnswer.score}%</strong><small>Question {bestAnswer.index + 1}</small></div>
+                <div><span>Answer to revisit</span><strong>{practiceAnswer.score}%</strong><small>Question {practiceAnswer.index + 1}</small></div>
+              </div>
+              <p className="cl-interview-score-note">Scores reflect AI feedback on your answers, not a hiring decision or verified technical assessment.</p>
+            </>
+          )}
+          {!finished && <p className="mt-3 text-sm text-slate-600">Questions answered: {history.length}/{MAX_QUESTIONS} · Average AI answer score: {averageScore}%</p>}
 
           <div className="cl-interview-review-list mt-5 space-y-3">
             {history.map((item, index) => (

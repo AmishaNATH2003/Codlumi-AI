@@ -36,3 +36,12 @@
 .cl-voice-bars{display:flex;align-items:center;gap:4px;height:24px}.cl-voice-bars span{width:4px;height:18px;border-radius:4px;background:#ddd;animation:cl-voice-pulse .8s ease-in-out infinite alternate}.cl-voice-active{box-shadow:0 0 0 10px #ffffff15,0 0 32px #ffffff25}@keyframes cl-voice-pulse{from{transform:scaleY(.3)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.cl-voice-bars span{animation:none}}
 
 .cl-voice-settings{border:1px solid #333;background:#111;border-radius:12px;padding:16px}.cl-voice-settings summary{cursor:pointer;font-weight:600}.cl-voice-settings input[type=checkbox]{accent-color:#aaa}
+
+/* Compact performance data aligned with the dashboard's existing visual language. */
+.cl-interview-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.cl-interview-insights>div{padding:16px;display:flex;min-width:0;flex-direction:column;gap:8px;background:#19191c;border:1px solid #383840;border-radius:10px}
+.cl-interview-insights span,.cl-interview-insights small{color:#b7b3bf;font-size:12px}
+.cl-interview-insights strong{font-size:26px;line-height:1.25;font-variant-numeric:tabular-nums;color:#eeeaf6}
+.cl-interview-insights progress{width:100%;height:6px;accent-color:#b5a6d8;margin-top:4px}
+.cl-interview-score-note{margin:14px 0 0;padding:12px 14px;color:#d7c7a9;font-size:12px;background:#272219;border:1px solid #4c412d;border-radius:8px}
+@media(max-width:600px){.cl-interview-insights{grid-template-columns:1fr}.cl-interview-insights>div{padding:12px}}
