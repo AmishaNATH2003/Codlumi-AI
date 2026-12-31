@@ -347,3 +347,36 @@ test("saved generated interview retries incomplete AI feedback and completes exa
   expect(result.completed).toBe(true);
   expect(result.assessmentId).toBe("past-generated");
 });
+
+test("personal practice streak counts cloud submissions while verified activity stays separate", async ({ page }) => {
+  await login(page);
+  await page.evaluate(() => {
+    const now = new Date().toISOString();
+    const own = "e2e-tester-example-com";
+    localStorage.setItem("devarena-e2e-data", JSON.stringify({
+      assessment_progress: [
+        { user_id: own, assessment_id: "a", title: "First review", completed_at: now, status: "completed", score: 95, result: { evaluationType: "ai-static-review" } },
+        { user_id: own, assessment_id: "b", title: "Second review", completed_at: now, status: "completed", score: 97, result: { evaluationType: "ai-static-review" } },
+        { user_id: "another-user", assessment_id: "c", completed_at: now, title: "Other review", status: "completed", result: { evaluationType: "ai-static-review" } },
+      ],
+      interview_attempts: [
+        { user_id: own, id: "finished", title: "Java interview", completed_at: now, questions_count: 5, score: 80, result: { evaluationType: "ai-interview-review", completed: true, totalQuestions: 5 } },
+        { user_id: own, id: "partial", title: "Partial interview", completed_at: now, questions_count: 1, score: 100, result: { evaluationType: "ai-interview-review", completed: true, totalQuestions: 1 } },
+      ],
+      codlumi_verified_activity: [
+        { user_id: "another-user", proof_id: "other-proof", kind: "assessment", completed_at: now },
+      ],
+    }));
+  });
+  await navigate(page, "My Progress");
+  const personal = page.getByRole("region", { name: "Personal practice streak" });
+  await expect(personal.getByText("3 activities today", { exact: true })).toBeVisible();
+  await expect(personal.getByText("Current streak", { exact: true }).locator("..")).toContainText("1 day");
+  await expect(personal.getByText("Active days", { exact: true }).locator("..")).toContainText("1 day");
+  await personal.getByRole("button", { name: "Verified activity" }).click();
+  const verified = page.getByRole("region", { name: "Verified practice streak" });
+  await expect(verified.getByText("Current streak", { exact: true }).locator("..")).toContainText("0 days");
+  await expect(verified.getByText(/Complete a server-verified assessment/)).toBeVisible();
+  await verified.getByRole("button", { name: "Personal practice" }).click();
+  await expect(personal.getByText("3 activities today", { exact: true })).toBeVisible();
+});

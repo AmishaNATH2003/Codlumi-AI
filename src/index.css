@@ -1053,3 +1053,26 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-personal-review-latest small {display:block;margin-top:3px;font-size:11px;color:#a3b7aa;}
 .cl-personal-review-state {display:flex;align-items:center;gap:8px;margin-top:13px;font-size:12px;color:#bdbbc6;}
 @media(max-width:500px){.cl-personal-review {padding:13px;}.cl-personal-review-stats {grid-template-columns:1fr;}.cl-personal-review-stats > div {display:flex;align-items:center;justify-content:space-between;gap:10px;}.cl-personal-review-stats strong {font-size:21px;margin:0;}}
+
+/* Two explicitly separate activity sources, with a compact calendar legend. */
+.cl-activity-streak{--cl-day-size:clamp(11px,.9vw,15px);--cl-day-gap:4px}
+.cl-streak-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.cl-activity-streak .cl-streak-heading{margin:0;align-items:flex-start}
+.cl-streak-icon{display:grid;place-items:center;flex-shrink:0;width:42px;height:42px;border-radius:10px;background:#282236;color:#c4b1fa;border:1px solid #3c324d}
+.cl-streak-heading p{margin-top:5px;color:#b6b2c0;font-size:12px;line-height:1.5}
+.cl-streak-switch{display:inline-flex;flex-wrap:wrap;gap:3px;padding:4px;border:1px solid #38343f;background:#17161c;border-radius:9px}
+.cl-streak-switch button{padding:8px 12px;font-size:12px;border:1px solid transparent;border-radius:6px;color:#b7b3c1;font-weight:500;white-space:nowrap}
+.cl-streak-switch button[aria-pressed="true"]{color:#eee6fc;background:#30283c;border-color:#544568}
+.cl-streak-switch button:focus-visible,.cl-activity-streak .cl-heatmap-scroll:focus-visible{outline:2px solid #c4b1fa;outline-offset:3px}
+.cl-activity-streak .cl-streak-stats>div{background:#19181d;border:1px solid #35323d;border-radius:10px;padding:14px}
+.cl-activity-streak .cl-streak-stats strong{font-variant-numeric:tabular-nums;color:#eae5f4;line-height:1.25}
+.cl-activity-streak .cl-streak-week div>span[data-today="true"]{outline:1px solid #aa99cc;outline-offset:3px}
+.cl-streak-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cl-streak-calendar-heading h3{display:flex;align-items:center;gap:7px}
+.cl-streak-today{display:flex;gap:6px;align-items:center;color:#abd9ba;font-size:12px}
+.cl-activity-streak .cl-heatmap{grid-template-rows:repeat(7,var(--cl-day-size));grid-auto-columns:var(--cl-day-size);gap:var(--cl-day-gap)}
+.cl-heatmap-months{display:grid;grid-template-columns:repeat(var(--weeks),var(--cl-day-size));gap:var(--cl-day-gap);width:max-content;margin-bottom:7px;color:#b4aebd;font-size:10px;line-height:14px}
+.cl-heatmap-months span{grid-row:1;white-space:nowrap}
+.cl-streak-state{color:#b7b2c1;font-size:13px;padding-block:12px}
+.cl-streak-footnote{color:#a9a3b2;font-size:11px;line-height:1.6;margin-top:15px}
+@media(max-width:640px){.cl-activity-streak .cl-streak-stats{gap:6px}.cl-activity-streak .cl-streak-stats>div{padding:10px 8px}.cl-activity-streak .cl-streak-stats strong{font-size:20px}.cl-streak-switch{width:100%}.cl-streak-switch button{flex:1}.cl-streak-top{gap:12px}}

@@ -684,7 +684,7 @@ export default function ProgressDashboard() {
       </div>
 
       <nav className="cl-progress-tabs" aria-label="Progress views">{["Overview","Assessments","Interviews"].map(tab=><button type="button" key={tab} aria-pressed={view===tab} onClick={()=>setView(tab)}>{tab}</button>)}</nav>
-      {view==="Overview" && <PracticeStreak/>}
+      {view==="Overview" && <PracticeStreak key={refreshCount}/> }
       {/* SUMMARY CARDS */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
