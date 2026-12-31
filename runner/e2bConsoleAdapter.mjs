@@ -17,7 +17,7 @@ export function createE2BConsoleAdapter({createSandbox, templateId, enabled=fals
     try{
       await reserve();
       signal?.throwIfAborted();
-      sandbox=await createSandbox(templateId,{timeoutMs:30000,allowInternetAccess:false,network:{allowPublicTraffic:false}});
+      sandbox=await createSandbox(templateId,{timeoutMs:30000,requestTimeoutMs:30000,retries:0,allowInternetAccess:false,network:{allowPublicTraffic:false}});
       signal?.throwIfAborted();
       for(const name of names) await sandbox.files.write("/tmp/"+name,files[name]);
       await sandbox.files.write("/tmp/codlumi-input",stdin);

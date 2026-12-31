@@ -1,13 +1,15 @@
 import { gradeGeneratedJava } from "./generatedGrader.mjs";
 import { runGeneratedConsole } from "./generatedConsole.mjs";
 import { validateExecutionResult } from "../server/executionResult.mjs";
+import { runtimeDeadlines } from "./runtimeDeadlines.mjs";
 
 const expectedIds = ["zeroRejected", "negativeRejected", "existingUser", "missingUser"];
 
 // Trusted control plane only. The executor must provide independently observed
 // outcomes from a hardened sandbox. No Docker-only production fallback.
-export async function runOneJob({ queue, executor, enabled = false, generatedObserve, generatedEnabled = false, consoleEnabled = false }) {
+export async function runOneJob({ queue, executor, enabled = false, generatedObserve, generatedEnabled = false, consoleEnabled = false, deadlineProfile = "standard" }) {
   if (enabled !== true) return { status: "disabled" };
+  const limits = runtimeDeadlines(deadlineProfile);
   if (typeof executor !== "function") throw new Error("Trusted executor required");
   await queue.expire();
   const job = await queue.claim();
@@ -18,7 +20,7 @@ export async function runOneJob({ queue, executor, enabled = false, generatedObs
     if (job.job_kind === "console") {
       if (!consoleEnabled || !generatedEnabled || job.artifact_id == null || job.assessment_id !== null || typeof generatedObserve !== "function") throw new Error("Console execution disabled");
       const manifest = await queue.readGeneratedManifest(job.id, job.lease_id);
-      result = await runGeneratedConsole({files: job.files, manifest, stdin: job.stdin, observe: generatedObserve, signal: AbortSignal.timeout(30000)});
+      result = await runGeneratedConsole({files: job.files, manifest, stdin: job.stdin, observe: generatedObserve, signal: AbortSignal.timeout(limits.consoleJobMs)});
     } else if (job.artifact_id != null) {
       if (generatedEnabled !== true || job.assessment_id !== null || typeof generatedObserve !== "function") throw new Error("Generated execution disabled");
       const manifest = await queue.readGeneratedManifest(job.id, job.lease_id);

@@ -23,6 +23,7 @@ const localMode = process.env.LOCAL_CONSOLE_INTEGRATION_TEST === "1";
 const liveMode = process.env.E2B_CONSOLE_INTEGRATION_TEST === "1";
 const localHttpsMode = process.env.LOCAL_CONSOLE_HTTPS_TEST === "1";
 const useHttps = liveMode || localHttpsMode;
+const deadlineProfile = liveMode ? "e2b-development" : "standard";
 const liveFixture = process.env.E2B_CONSOLE_FIXTURE_CASE;
 assert.ok(liveFixture === undefined || (liveMode && ["valid", "invalid"].includes(liveFixture)), "E2B_CONSOLE_FIXTURE_CASE must be valid or invalid and is live-mode only");
 assert.equal([localMode, liveMode, localHttpsMode].filter(Boolean).length, 1, "Choose exactly one explicit disposable database test mode");
@@ -84,7 +85,7 @@ if (liveMode) {
 }
 let calls = 0;
 const active = new Set();
-const runtimeHandle = createRuntimeService({token, enabled:true, execute: async input => {
+const runtimeHandle = createRuntimeService({token, enabled:true, deadlineProfile, execute: async input => {
   // Admit only the exact two hardcoded developer fixtures, never candidate code.
   assert.equal(input.entryClass, "Main");
   assert.equal(input.stdin, stdin);
@@ -119,14 +120,14 @@ const handle = async request => {
 // Exercise the real transport's authenticated request/response serialization
 // in process. This is not a live TLS or public sandbox security test.
 const transport = createRuntimeTransport({
-  endpoint:"https://fixture.example.test/execute", token,
+  endpoint:"https://fixture.example.test/execute", token, deadlineProfile,
   fetchImpl:async (_url, options)=>{
     const response = await handle({method:options.method, authorization:options.headers.Authorization, body:options.body, signal:options.signal});
     return Response.json(response.body,{status:response.status});
   },
 });
 let liveTransport;
-let observe = createIsolatedObserver({transport});
+let observe = createIsolatedObserver({transport, deadlineProfile});
 const pool = new Pool({host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres",max:1,connectionTimeoutMillis:5000,statement_timeout:10000});
 let db;
 try {
@@ -147,9 +148,9 @@ try {
   if (useHttps) {
     liveTransport = await createConsoleFixtureHttpsTransport({
       token, handle, keyPath: process.env.LOCAL_RUNTIME_TLS_KEY,
-      certPath: process.env.LOCAL_RUNTIME_TLS_CERT, report,
+      certPath: process.env.LOCAL_RUNTIME_TLS_CERT, report, deadlineProfile,
     });
-    observe = createIsolatedObserver({transport:liveTransport.transport});
+    observe = createIsolatedObserver({transport:liveTransport.transport, deadlineProfile});
   }
   const admission=createExecutionAdmission(db);
   for (const [label, files, expected] of fixtures) {
@@ -160,7 +161,7 @@ try {
     await db.query("reset role");
     await db.query("set local role codlumi_execution_worker");
     const worker=await runOneJob({
-      queue:createPostgresQueue(db), enabled:true, generatedEnabled:true, consoleEnabled:true,
+      queue:createPostgresQueue(db), enabled:true, generatedEnabled:true, consoleEnabled:true, deadlineProfile,
       generatedObserve:(input)=>trace("worker-observe", () => observe(input)), executor:async()=>assert.fail("Predefined grading is not a console run"),
     });
     assert.equal(worker.status,"recorded");

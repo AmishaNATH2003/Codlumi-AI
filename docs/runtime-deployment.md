@@ -180,3 +180,30 @@ the in-process adapter cap to one provider session, and still reserves from
 the existing ledger. It does not raise the total or daily limits. A
 single-fixture pass is not the same as a full two-fixture acceptance pass.
 Unset the selector after running.
+
+## Explicit private E2B deadline profile
+
+The live fixture observed 16 seconds of provider startup, exceeding the
+old 12-second runtime, 14-second client and 15-second observer limits.
+The `e2b-development` profile permits 50 seconds inside the runtime,
+55 for the transport, 57 for the observer, 60 for socket inactivity and
+65 for one console worker job (the existing database lease is 180 seconds).
+The private E2B development server and live fixture select that profile;
+trusted host code must explicitly select the same profile when constructing
+the transport, observer and worker. The standard profile and public release
+gates are unchanged. A profile is a trusted code option, never taken from
+browser or job data. Header/body receipt still has the original short limits.
+
+The E2B adapter retains a 30-second sandbox lifetime, 5-second command
+limits and a 3-second guest Java program limit. Provider requests have a
+30-second timeout and control-plane retries are disabled; there is no
+automatic budget increase. Cleanup remains mandatory and a failed
+provisioning/cleanup attempt quarantines the adapter. A timed-out creation
+can leave uncertainty until provider TTL/cleanup is independently checked;
+the development deadline does not establish production isolation.
+
+Run `node runner/runtime-deadline-test.mjs <test-key.pem> <test-cert.pem>`
+to simulate 16.5-second provisioning over actual loopback HTTPS, including
+worker result recording. The test uses a mock provider and mock queue,
+does not access E2B, does not reserve credits and does not replace a live
+provider integration test.

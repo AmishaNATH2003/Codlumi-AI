@@ -22,6 +22,9 @@ test("compiles multiple files, supplies input and closes sandbox",async()=>{
  assert.deepEqual(await f.execute(project),{stdout:"42\n",exitCode:0,timedOut:false,compileError:false,outputLimitExceeded:false});
  assert.equal(f.killed(),1);
  assert.deepEqual(f.writes,[["/tmp/Main.java",project.files["Main.java"]],["/tmp/Cart.java",project.files["Cart.java"]],["/tmp/codlumi-input",project.stdin]]);
+ assert.equal(f.calls[0].options.timeoutMs,30000);
+ assert.equal(f.calls[0].options.requestTimeoutMs,30000);
+ assert.equal(f.calls[0].options.retries,0);
  assert.equal(f.calls[0].options.allowInternetAccess,false);
  assert.equal(f.calls[0].options.network.allowPublicTraffic,false);
 });
@@ -71,4 +74,22 @@ test("pre-cancelled request does not create sandbox",async()=>{
  const controller=new AbortController();controller.abort();
  await assert.rejects(f.execute({...project,signal:controller.signal}));
  assert.equal(f.calls.length,0);
+});
+
+test("cancellation during provisioning cleans up the late sandbox without executing",async()=>{
+ const controller=new AbortController();
+ let resolveCreation, markStarted, killed=0, writes=0;
+ const started=new Promise(resolve=>{markStarted=resolve;});
+ const creation=new Promise(resolve=>{resolveCreation=resolve;});
+ const execute=createE2BConsoleAdapter({templateId:"test-template",enabled:true,maxSessions:1,createSandbox:async()=>{
+  markStarted();return creation;
+ }});
+ const pending=execute({...project,signal:controller.signal});
+ const rejected=assert.rejects(pending,{name:"AbortError"});
+ await started;
+ controller.abort();
+ resolveCreation({files:{write:async()=>{writes++;}},commands:{run:async()=>assert.fail("unexpected execution")},kill:async()=>{killed++;return true;}});
+ await rejected;
+ assert.equal(writes,0);
+ assert.equal(killed,1);
 });

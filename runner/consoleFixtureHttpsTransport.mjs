@@ -7,10 +7,10 @@ import { fixtureFailure } from "./consoleFixtureDiagnostics.mjs";
 
 // A one-process, loopback-only HTTPS test transport. Trust only the supplied
 // certificate, not an insecure global TLS override. No listener is public.
-export async function createConsoleFixtureHttpsTransport({ token, handle, keyPath, certPath, report = () => {} }) {
+export async function createConsoleFixtureHttpsTransport({ token, handle, keyPath, certPath, report = () => {}, deadlineProfile = "standard" }) {
   if (!keyPath || !certPath) throw new Error("Local TLS key and certificate required");
   const [key, cert] = await Promise.all([readFile(keyPath), readFile(certPath)]);
-  const server = createRuntimeHttps({ key, cert, handle });
+  const server = createRuntimeHttps({ key, cert, handle, deadlineProfile });
   const address = await listenLocalRuntime(server, { port: 0 });
   const endpoint = "https://127.0.0.1:" + address.port + "/execute";
   report("https-listener-ready");
@@ -30,7 +30,7 @@ export async function createConsoleFixtureHttpsTransport({ token, handle, keyPat
     req.end(options.body);
   });
   return {
-    transport: createRuntimeTransport({ endpoint, token, fetchImpl }),
+    transport: createRuntimeTransport({ endpoint, token, fetchImpl, deadlineProfile }),
     async close() {
       server.closeAllConnections();
       await new Promise(resolve => server.close(resolve));

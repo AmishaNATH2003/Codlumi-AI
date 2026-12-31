@@ -14,8 +14,8 @@ const execute=createE2BConsoleAdapter({
  templateId:process.env.E2B_JAVA_TEMPLATE_ID,
  enabled:true,maxSessions,reserve
 });
-const handle=createRuntimeService({token:process.env.LOCAL_RUNTIME_TOKEN,execute,enabled:true});
-const server=createRuntimeHttps({key:readFileSync(process.env.LOCAL_RUNTIME_TLS_KEY),cert:readFileSync(process.env.LOCAL_RUNTIME_TLS_CERT),handle});
+const handle=createRuntimeService({token:process.env.LOCAL_RUNTIME_TOKEN,execute,enabled:true,deadlineProfile:"e2b-development"});
+const server=createRuntimeHttps({key:readFileSync(process.env.LOCAL_RUNTIME_TLS_KEY),cert:readFileSync(process.env.LOCAL_RUNTIME_TLS_CERT),handle,deadlineProfile:"e2b-development"});
 const address=await listenLocalRuntime(server,{port:Number(process.env.LOCAL_RUNTIME_PORT??8443)});
 console.log("Development Java runtime listening on https://127.0.0.1:"+address.port+"/execute");
 let closing=false;

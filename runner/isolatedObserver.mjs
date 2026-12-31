@@ -1,10 +1,13 @@
+import {runtimeDeadlines} from "./runtimeDeadlines.mjs";
+
 // Transport must be backed by an independently isolated execution service.
 // This adapter does not itself establish isolation or terminate remote processes.
-export function createIsolatedObserver({transport}) {
+export function createIsolatedObserver({transport, deadlineProfile="standard"}) {
+  const limits=runtimeDeadlines(deadlineProfile);
   if (typeof transport !== "function") throw new Error("Isolated transport required");
   return async function observe({files,entryClass,stdin,signal,includeDiagnostics=false}) {
     signal?.throwIfAborted();
-    const deadline = AbortSignal.timeout(15000);
+    const deadline = AbortSignal.timeout(limits.observerMs);
     const combined = signal ? AbortSignal.any([signal,deadline]) : deadline;
     let abort;
     try {

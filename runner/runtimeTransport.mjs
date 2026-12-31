@@ -1,5 +1,8 @@
+import {runtimeDeadlines} from "./runtimeDeadlines.mjs";
+
 // Client boundary only: the remote service must enforce isolation and termination.
-export function createRuntimeTransport({endpoint,token,fetchImpl=fetch}={}){
+export function createRuntimeTransport({endpoint,token,fetchImpl=fetch, deadlineProfile="standard"}={}){
+ const limits=runtimeDeadlines(deadlineProfile);
  let url;
  try{url=new URL(endpoint);}catch{throw new Error("Runtime endpoint required");}
  if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash) throw new Error("Invalid runtime endpoint");
@@ -9,7 +12,7 @@ export function createRuntimeTransport({endpoint,token,fetchImpl=fetch}={}){
   const names=Object.keys(files);
   if(names.length<2||names.length>3||names.some(n=>!/^[A-Z][A-Za-z0-9_]{0,79}\.java$/.test(n)||typeof files[n]!=="string"||files[n].length>12000)) throw new Error("Invalid runtime files");
   if(typeof entryClass!=="string"||!names.includes(entryClass+".java")||typeof stdin!=="string"||stdin.length>4096) throw new Error("Invalid runtime input");
-  const deadline=AbortSignal.timeout(14000);
+  const deadline=AbortSignal.timeout(limits.transportMs);
   const combined=signal?AbortSignal.any([signal,deadline]):deadline;
   combined.throwIfAborted();
   const response=await fetchImpl(url.href,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({protocol:"console-v1",files,entryClass,stdin,...(includeDiagnostics === true ? {includeDiagnostics:true} : {})}),signal:combined});

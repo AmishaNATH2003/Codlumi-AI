@@ -1,6 +1,8 @@
 import {timingSafeEqual} from "node:crypto";
+import {runtimeDeadlines} from "./runtimeDeadlines.mjs";
 
-export function createRuntimeService({token,execute,enabled=false}={}){
+export function createRuntimeService({token,execute,enabled=false, deadlineProfile="standard"}={}){
+ const limits=runtimeDeadlines(deadlineProfile);
  if(typeof token!=="string"||!/^[A-Za-z0-9._~-]{32,4096}$/.test(token)) throw new Error("Invalid runtime credential");
  if(typeof execute!=="function") throw new Error("Runtime backend required");
  const credential=Buffer.from("Bearer "+token);
@@ -23,7 +25,7 @@ export function createRuntimeService({token,execute,enabled=false}={}){
   if(signal?.aborted)return reply(503,{error:"Runtime unavailable"});
   busy=true;
   try{
-   const deadline=AbortSignal.timeout(12000);
+   const deadline=AbortSignal.timeout(limits.serviceMs);
    const result=await execute({files,entryClass,stdin,...(includeDiagnostics?{includeDiagnostics:true}:{}),signal:signal?AbortSignal.any([signal,deadline]):deadline});
    if(deadline.aborted||signal?.aborted)throw new Error("Cancelled");
    if(!result||typeof result.stdout!=="string"||result.stdout.length>8192||!Number.isInteger(result.exitCode)||["timedOut","compileError","outputLimitExceeded"].some(key=>typeof result[key]!=="boolean"))throw new Error("Invalid result");

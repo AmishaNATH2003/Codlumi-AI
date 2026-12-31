@@ -10,7 +10,7 @@ const id=process.argv[2];
 assert.match(id??"",/^[0-9a-f-]{36}$/i);
 const endpoint=new URL(process.env.LOCAL_RUNTIME_ENDPOINT);
 assert.equal(endpoint.hostname,"127.0.0.1");
-const generatedObserve=createIsolatedObserver({transport:createRuntimeTransport({endpoint:endpoint.href,token:process.env.LOCAL_RUNTIME_TOKEN})});
+const generatedObserve=createIsolatedObserver({transport:createRuntimeTransport({endpoint:endpoint.href,token:process.env.LOCAL_RUNTIME_TOKEN,deadlineProfile:"e2b-development"}),deadlineProfile:"e2b-development"});
 const pool=new Pool({host:"127.0.0.1",port:15432,user:"postgres",password:"local-test-only",database:"postgres",max:1,connectionTimeoutMillis:5000,statement_timeout:10000});
 let db;
 try{

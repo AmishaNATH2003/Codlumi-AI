@@ -1,6 +1,8 @@
 import {createServer} from "node:https";
+import {runtimeDeadlines} from "./runtimeDeadlines.mjs";
 
-export function createRuntimeHttps({key,cert,handle}={}){
+export function createRuntimeHttps({key,cert,handle,deadlineProfile="standard"}={}){
+ const limits=runtimeDeadlines(deadlineProfile);
  if(!key||!cert||typeof handle!=="function")throw new Error("TLS and runtime handler required");
  const server=createServer({key,cert,minVersion:"TLSv1.2",maxHeaderSize:8192},async(req,res)=>{
   const controller=new AbortController();
@@ -32,7 +34,7 @@ export function createRuntimeHttps({key,cert,handle}={}){
  server.headersTimeout=5000;
  server.keepAliveTimeout=1000;
  server.maxConnections=8;
- server.setTimeout(18000,socket=>socket.destroy());
+ server.setTimeout(limits.socketMs,socket=>socket.destroy());
  return server;
 }
 
