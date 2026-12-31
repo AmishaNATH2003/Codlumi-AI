@@ -234,3 +234,44 @@ test("coach keeps wrapped guidance readable and stays inside workspace", async (
   expect(await page.locator(".cl-coach-studio").evaluate(panel => panel.scrollWidth <= panel.clientWidth + 1)).toBe(true);
   await expect(page.getByRole("textbox", { name: "Ask the debugging coach" })).toBeVisible();
 });
+
+test("static review report shows derived scores and separates source checks from runtime tests", async ({ page }) => {
+  let submittedData;
+  await page.route("**/api/evaluate", async route => {
+    submittedData = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        evaluation: {
+          correctness: 81, codeQuality: 75, requirements: 90,
+          summary: "Some functional requirements remain unresolved.",
+          strengths: ["Readable structure"],
+          issues: ["An input check is missing"],
+          improvements: ["Add null validation"],
+        },
+        overallScore: 82, evaluationType: "ai-static-review", testsExecuted: false,
+        sourceChecks: { checks: [
+          { name: "Input validation", passed: false, hint: "Validate inputs" },
+          { name: "Response structure", passed: true, hint: "" },
+        ] },
+      }),
+    });
+  });
+  await login(page);
+  await page.evaluate(() => localStorage.setItem(
+    "devarena:v2:e2e-tester-example-com:draft:1",
+    JSON.stringify({ "UserService.java": "class UserService { /* revised fixture */ }" })
+  ));
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Debug a Java REST API" }).getByRole("button", { name: "View challenge" }).click();
+  await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
+  const report = page.getByRole("region", { name: "AI Code Evaluation Report" });
+  await expect(report).toBeVisible();
+  await expect(report.getByText("82%", { exact: true })).toBeVisible();
+  await expect(report.getByText("Not runtime verified", { exact: true })).toBeVisible();
+  await expect(report.getByText("1 of 2 matched", { exact: true })).toBeVisible();
+  await expect(report.getByText("An input check is missing", { exact: true })).toBeVisible();
+  await expect(report.getByRole("button", { name: "Submit Assessment" })).toBeEnabled();
+  expect(submittedData.files["UserService.java"]).toContain("revised fixture");
+});

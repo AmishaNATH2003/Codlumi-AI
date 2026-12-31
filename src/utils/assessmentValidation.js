@@ -107,3 +107,12 @@ export function validateGeneratedAssessment(data) {
 
   return [...new Set(errors)];
 }
+
+
+// Reject obvious dedicated defect labels rather than editing source code in-place.
+// This is a narrow guard, not a guarantee that all answer-revealing text is absent.
+export function hasLabeledStarterDefect(files) {
+  if (!files || typeof files !== "object") return false;
+  const label = /^\s*(?:\/\/|--|\/\*|\*)\s*(?:BUG(?:\s*#?\d+)?|FIXME|TODO)\s*[:\-]/im;
+  return Object.values(files).some(code => typeof code === "string" && label.test(code));
+}

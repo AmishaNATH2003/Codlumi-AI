@@ -19,6 +19,7 @@ import {
 import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
 import ExecutionPanel from "./ExecutionPanel.jsx";
+import EvaluationReport from "./EvaluationReport.jsx";
 
 import { Code2,
   ArrowLeft,
@@ -31,7 +32,6 @@ import { Code2,
   Sparkles,
   Loader2,
   AlertCircle,
-  ClipboardCheck,
 } from "lucide-react";
 
 function isValidDraft(draft) {
@@ -76,32 +76,6 @@ function getChangedFiles(originalFiles, submittedFiles) {
     (filename) =>
       normalizeCode(originalFiles[filename]) !==
       normalizeCode(submittedFiles[filename])
-  );
-}
-
-function safeScore(value) {
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) return 0;
-
-  return Math.min(100, Math.max(0, number));
-}
-
-function FeedbackItems({ items }) {
-  if (!Array.isArray(items) || items.length === 0) {
-    return (
-      <p className="mt-3 text-sm text-slate-500">
-        No additional feedback.
-      </p>
-    );
-  }
-
-  return (
-    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-      {items.map((item, index) => (
-        <li key={index}>{item}</li>
-      ))}
-    </ul>
   );
 }
 
@@ -648,7 +622,7 @@ export default function AssessmentWorkspace({
                 size={16}
                 className="shrink-0"
               />
-              <span className="break-all">
+              <span className="cl-explorer-filename" title={filename}>
                 {filename}
               </span>
             </button>
@@ -740,7 +714,7 @@ export default function AssessmentWorkspace({
           type="button"
           onClick={evaluateSolution}
           disabled={evaluating || saving}
-          className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+          className="cl-workspace-primary flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold disabled:opacity-60"
         >
           {evaluating ? (
             <>
@@ -791,125 +765,17 @@ export default function AssessmentWorkspace({
       )}
 
       {evaluation && (
-        <section className="cl-evaluation-report rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-3">
-            <ClipboardCheck
-              size={24}
-              className="text-violet-600"
-            />
-            <div>
-              <h3 className="text-xl font-bold">
-                AI Code Evaluation Report
-              </h3>
-              <p className="text-xs text-slate-500">
-                Static analysis by Gemini AI · not runtime verification
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {[
-              ["Correctness", evaluation.correctness],
-              ["Code Quality", evaluation.codeQuality],
-              ["Requirements", evaluation.requirements],
-            ].map(([label, score]) => (
-              <div
-                key={label}
-                className="cl-review-score rounded-xl bg-violet-50 p-5 text-center"
-              >
-                <p className="text-3xl font-bold text-violet-700">
-                  {safeScore(score)}%
-                </p>
-                <div className="cl-review-track" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, Number(score) || 0))}%`}} /></div>
-                <p className="mt-2 text-xs font-medium text-slate-600">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="cl-review-summary mt-6">
-            <h4 className="font-semibold">
-              Overall Feedback
-            </h4>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-              {evaluation.summary}
-            </p>
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-green-700">
-              <CheckCircle2 size={18} />
-              Strengths
-            </h4>
-            <FeedbackItems items={evaluation.strengths} />
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-red-700">
-              <XCircle size={18} />
-              Issues Found
-            </h4>
-            <FeedbackItems items={evaluation.issues} />
-          </div>
-
-          <div className="mt-6">
-            <h4 className="flex items-center gap-2 font-semibold text-indigo-700">
-              <Lightbulb size={18} />
-              Suggested Improvements
-            </h4>
-            <FeedbackItems items={evaluation.improvements} />
-          </div>
-
-          <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
-            Scores are based on static AI review.
-            Predefined challenges also use source-pattern
-            checks. This AI report does not use runtime test outcomes.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-            <button
-              type="button"
-              onClick={submitAssessment}
-              disabled={submitted || evaluating || saving}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white disabled:bg-green-600"
-            >
-              {saving ? (
-                <Loader2
-                  size={18}
-                  className="animate-spin"
-                />
-              ) : (
-                <CheckCircle2 size={18} />
-              )}
-
-              {saving
-                ? "Saving..."
-                : submitted
-                  ? "Assessment Submitted"
-                  : "Submit Assessment"}
-            </button>
-
-            {submitted && (
-              <button
-                type="button"
-                onClick={startProjectInterview}
-                disabled={!onStartInterview || saving}
-                className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                <Sparkles size={18} />
-                Start AI Interview
-              </button>
-            )}
-          </div>
-
-          {submitted && (
-            <p className="mt-4 text-sm text-green-700">
-              Your assessment has been saved.
-              You can continue to your project-based interview.
-            </p>
-          )}
-        </section>
+        <EvaluationReport
+          evaluation={evaluation}
+          changedFiles={getChangedFiles(challenge.files || {}, files).length}
+          sourceChecks={isGenerated ? null : results}
+          submitted={submitted}
+          saving={saving}
+          evaluating={evaluating}
+          onSubmit={submitAssessment}
+          onStartInterview={startProjectInterview}
+          canStartInterview={Boolean(onStartInterview)}
+        />
       )}
 
       {cloudStatus && (

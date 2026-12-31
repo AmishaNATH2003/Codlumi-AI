@@ -962,3 +962,74 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-coach-studio .cl-coach-note {font-size:11px;line-height:1.45;color:#a3a3ac;margin-top:8px;}
 .cl-coach-studio .cl-coach-error {display:flex;align-items:flex-start;gap:7px;color:#f7b5bd;background:#2c1f23;border:1px solid #67454c;padding:9px;border-radius:7px;margin-bottom:8px;font-size:12px;line-height:1.5;}
 .cl-coach-studio .cl-coach-error svg {flex:none;margin-top:2px;}
+
+
+/* Static AI evaluation — visualized scores with explicit limits. */
+.cl-premium-shell.cl-dashboard .cl-ide .cl-explorer-filename {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workspace-actions {padding:11px;gap:9px;background:#161618;border-color:#38383d;}
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workspace-primary {min-height:42px;background:linear-gradient(180deg,#f0eff3,#d0ced7);color:#151519;border:1px solid #d9d7e0;border-radius:8px;}
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workspace-primary:hover:not(:disabled) {background:#fff;}
+.cl-premium-shell.cl-dashboard .cl-workspace .cl-workspace-actions button:disabled {background:#252529;color:#aaa9b3;border:1px solid #414149;opacity:.7;}
+.cl-premium-shell .cl-evaluation-report.cl-review-studio {container-type:inline-size;background:#121214;border:1px solid #39393e;color:#f3f3f5;border-radius:13px;padding:22px;box-shadow:none;}
+.cl-review-studio .cl-review-header {display:flex;align-items:center;gap:12px;padding-bottom:17px;border-bottom:1px solid #343439;flex-wrap:wrap;}
+.cl-review-studio .cl-review-header-icon {display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #4a4552;background:#27242c;color:#ded1ee;border-radius:10px;}
+.cl-review-studio .cl-review-header h3 {font-size:20px;font-weight:650;color:#f5f5f7;letter-spacing:-.3px;line-height:1.3;}
+.cl-review-studio .cl-review-header p {font-size:12px;color:#aaaab4;margin-top:4px;}
+.cl-review-studio .cl-review-mode {margin-left:auto;white-space:nowrap;border:1px solid #685b45;background:#2b261c;border-radius:6px;color:#edc78a;font-size:11px;font-weight:600;padding:5px 8px;}
+.cl-review-studio .cl-review-overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:13px;margin-top:17px;}
+.cl-review-studio .cl-review-overall {display:flex;align-items:center;gap:16px;border:1px solid #3b3b40;background:linear-gradient(135deg,#232226,#171719);padding:16px;border-radius:10px;min-width:0;}
+.cl-review-studio .cl-review-ring {display:grid;place-items:center;background:conic-gradient(#c6b5e4 0 var(--review-score),#44424b var(--review-score) 100%);width:104px;height:104px;border-radius:50%;flex:none;}
+.cl-review-studio .cl-review-ring > div {display:flex;flex-direction:column;justify-content:center;align-items:center;width:88px;height:88px;border-radius:50%;background:#1c1b20;color:#f5f2fb;}
+.cl-review-studio .cl-review-ring strong {font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;}
+.cl-review-studio .cl-review-ring span {font-size:11px;color:#bcb8c5;margin-top:4px;}
+.cl-review-studio .cl-review-overall-copy {min-width:0;}
+.cl-review-studio .cl-review-overall-copy h4 {font-size:15px;font-weight:650;color:#f2f2f4;}
+.cl-review-studio .cl-review-overall-copy p {font-size:12px;color:#adadb5;line-height:1.5;margin-top:5px;}
+.cl-review-studio .cl-review-evidence {display:flex;gap:6px;align-items:center;color:#d2c8e1;font-size:11px;margin-top:12px;}
+.cl-review-studio .cl-review-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;}
+.cl-review-studio .cl-review-metric {display:flex;flex-direction:column;justify-content:center;gap:10px;border:1px solid #38383e;background:#1a1a1d;border-radius:9px;padding:13px;min-width:0;}
+.cl-review-studio .cl-review-metric-label {display:grid;gap:7px;}
+.cl-review-studio .cl-review-metric-label h4 {font-size:12px;color:#b8b8c1;font-weight:550;}
+.cl-review-studio .cl-review-metric-label strong {font-size:23px;color:#f2eff8;font-weight:650;font-variant-numeric:tabular-nums;}
+.cl-review-studio .cl-review-metric p {font-size:11px;color:#a0a0aa;line-height:1.45;}
+.cl-review-studio .cl-review-metric-track {height:6px;border-radius:4px;background:#38383f;overflow:hidden;}
+.cl-review-studio .cl-review-metric-track span {display:block;height:100%;background:linear-gradient(90deg,#8e80a5,#cec0e9);border-radius:4px;}
+.cl-review-studio .cl-review-summary-box {margin-top:14px;padding:16px;border-radius:9px;border:1px solid #36363c;background:#19191c;}
+.cl-review-studio .cl-review-summary-box h4 {font-size:14px;font-weight:650;color:#f0f0f2;}
+.cl-review-studio .cl-review-summary-box p {font-size:13px;color:#c4c4cd;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:8px;}
+.cl-review-studio .cl-review-source-count {margin-top:14px;padding:14px;border:1px solid #38383e;background:#19191c;border-radius:9px;}
+.cl-review-studio .cl-review-source-count > div:first-child {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#e1d9ee;font-size:13px;margin-bottom:9px;}
+.cl-review-studio .cl-review-source-count p {font-size:11px;color:#afafb8;margin-top:7px;}
+.cl-review-studio .cl-review-feedback-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px;}
+.cl-review-studio .cl-review-feedback {min-width:0;border:1px solid #37373d;background:#19191b;border-radius:9px;padding:14px;}
+.cl-review-studio .cl-review-feedback-heading {display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:11px;}
+.cl-review-studio .cl-review-feedback-heading svg {flex:none;}
+.cl-review-studio .cl-review-feedback-heading h4 {flex:1;font-size:13px;font-weight:650;}
+.cl-review-studio .cl-review-feedback-heading span {font-size:11px;padding:2px 6px;border:1px solid currentColor;border-radius:5px;}
+.cl-review-studio .cl-review-issues .cl-review-feedback-heading {color:#f1afb8;}
+.cl-review-studio .cl-review-improvements .cl-review-feedback-heading {color:#d7c3f0;}
+.cl-review-studio .cl-review-strengths .cl-review-feedback-heading {color:#9dd7b0;}
+.cl-review-studio .cl-review-feedback ul {list-style:disc;padding-left:17px;display:grid;gap:8px;}
+.cl-review-studio .cl-review-feedback :is(li,p) {font-size:12px;line-height:1.6;color:#c5c5ce;overflow-wrap:anywhere;}
+.cl-review-studio .cl-review-disclaimer {display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:11px;border:1px solid #50483c;background:#262219;border-radius:8px;color:#edc78a;font-size:12px;line-height:1.5;}
+.cl-review-studio .cl-review-disclaimer svg {flex:none;}
+.cl-review-studio .cl-review-footer {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:15px;border-top:1px solid #35353b;}
+.cl-review-studio .cl-review-footer p {font-size:12px;color:#b7b7c1;}
+.cl-review-studio .cl-review-footer .cl-review-saved {display:flex;gap:6px;align-items:center;color:#a5d9b6;}
+.cl-review-studio .cl-review-footer-actions {display:flex;flex-wrap:wrap;gap:8px;}
+.cl-review-studio :is(.cl-review-primary,.cl-review-interview) {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:1px solid #dedce4;border-radius:8px;background:#e3e1e9;color:#151518;font-weight:650;font-size:13px;}
+.cl-review-studio .cl-review-primary:hover:not(:disabled) {background:white;}
+.cl-review-studio .cl-review-interview {background:#26232e;color:#f0e8fc;border-color:#575063;}
+.cl-review-studio .cl-review-interview:hover:not(:disabled) {background:#353040;}
+.cl-review-studio :is(.cl-review-primary,.cl-review-interview):disabled {opacity:.6;cursor:not-allowed;}
+@container (max-width:800px) {
+ .cl-review-studio .cl-review-overview {grid-template-columns:minmax(0,1fr);}
+ .cl-review-studio .cl-review-feedback-grid {grid-template-columns:minmax(0,1fr);}
+}
+@container (max-width:420px) {
+ .cl-review-studio .cl-review-metrics {grid-template-columns:minmax(0,1fr);}
+ .cl-review-studio .cl-review-metric-label {display:flex;align-items:center;justify-content:space-between;}
+ .cl-review-studio .cl-review-mode {margin-left:0;}
+ .cl-review-studio .cl-review-footer-actions,.cl-review-studio .cl-review-footer-actions button {width:100%;}
+}
+@media(max-width:500px){.cl-premium-shell .cl-evaluation-report.cl-review-studio {padding:14px;}.cl-review-studio .cl-review-overall {gap:11px;padding:12px;}}
