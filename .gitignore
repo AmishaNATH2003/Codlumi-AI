@@ -31,3 +31,6 @@ playwright-report/
 test-results/
 
 /runner/java-rest/target/
+
+# Prepared same-origin editor assets (copied from pinned npm package)
+/public/codlumi-monaco/

@@ -132,3 +132,15 @@ conflicting case/Unicode names and file/directory collisions. It refuses project
 over 32 files, 256 KiB per file or 1 MiB total rather than silently omitting source.
 It uses the already-locked JSZip version, explicitly declared as a dependency.
 No public runtime release gates or grading permissions are changed.
+
+## Local Monaco editor assets
+
+The pinned Monaco editor package is prepared by Vite in
+`public/codlumi-monaco/0.57.0/` and copied into the production output. The
+generated directory is ignored by Git and ESLint. Both development and production
+load Monaco's editor scripts, fonts and workers from the application origin,
+without requiring jsDelivr. The assets add about 25 MiB to the deployment output,
+but are loaded on demand when opening an assessment workspace. When upgrading
+Monaco, update the npm pin, Vite preparation script and client loader path together.
+Editor model paths are scoped to a mounted workspace to avoid reusing a model
+from a previous session; persisted drafts remain scoped to the signed-in account.

@@ -1,8 +1,9 @@
 import { buildInterviewContext } from "../utils/interviewContext.js";
 import { authenticatedFetch } from "../lib/authenticatedFetch.js";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Editor from "@monaco-editor/react";
+import "../lib/monaco.js";
 
 import {
   saveAssessmentResult,
@@ -101,6 +102,8 @@ export default function AssessmentWorkspace({
   );
 
   const draftKey = `draft:${assessment.id}`;
+  // Monaco model identity must not be shared between workspace mounts/accounts.
+  const editorSession = useId();
 
   const [files, setFiles] = useState(() =>
     loadDraft(
@@ -629,7 +632,7 @@ export default function AssessmentWorkspace({
             height="clamp(360px, 60vh, 760px)"
             language={languageFor(activeFile)}
             theme="vs-dark"
-            path={`${assessment.id}/${activeFile}`}
+            path={`workspace/${editorSession}/${assessment.id}/${activeFile}`}
             value={files[activeFile] ?? ""}
             onChange={(value) =>
               updateFile(activeFile, value)

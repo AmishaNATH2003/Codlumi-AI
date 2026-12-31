@@ -20,6 +20,10 @@ async function login(page, email = "tester@example.com") {
   await expect(page.getByRole("heading", { name: "Where developers become engineers." })).toBeVisible();
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await submitLogin(page, email);
+}
+
+async function submitLogin(page, email) {
   await page.getByLabel("Email address").fill(email);
   await page.locator("#auth-password").fill("testing-only-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
@@ -97,7 +101,7 @@ test("predefined challenge opens; unchanged code is blocked", async ({ page }) =
   await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
   await expect(page.getByText("Project Explorer")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
-  await expect(page.getByRole("alert")).toContainText("haven't modified");
+  await expect(page.getByRole("alert").filter({ hasText: "haven't modified" })).toBeVisible();
   await page.getByRole("button", { name: "Get Hints" }).click();
   await expect(page.getByText("Debugging hints")).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
@@ -243,17 +247,28 @@ test("generated challenge works with mocked Gemini response", async ({ page }) =
   await expect(terminal.getByText(/Standalone execution requires a verified Java console project/)).toBeVisible();
   await expect(terminal.getByText("No runtime connection enabled.")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Solution with AI" }).click();
-  await expect(page.getByRole("alert")).toContainText("haven't modified");
+  await expect(page.getByRole("alert").filter({ hasText: "haven't modified" })).toBeVisible();
 });
 
 test("a second user's account does not read the first user's saved draft", async ({ page }) => {
+  let editorCdnRequests = 0;
+  await page.route("**/monaco-editor@*/**", route => {
+    editorCdnRequests += 1;
+    return route.abort();
+  });
   await login(page, "one@example.com");
   await page.evaluate(() => localStorage.setItem(
     "devarena:v2:e2e-one-example-com:draft:1",
     JSON.stringify({ "UserService.java": "// private draft user one" })
   ));
+  // Verify the real editor loads that user's saved model without the CDN.
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Debug a Java REST API" }).getByRole("button", { name: "View challenge" }).click();
+  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText("private draft user one");
   await signOut(page);
-  await login(page, "two@example.com");
+  // Sign into the second account in the same document, without clearing
+  // Monaco's in-memory state through a page reload.
+  await submitLogin(page, "two@example.com");
   await openAssessments(page);
   const card = page.locator("article").filter({ hasText: "Debug a Java REST API" });
   await card.getByRole("button", { name: "View challenge" }).click();
@@ -262,8 +277,14 @@ test("a second user's account does not read the first user's saved draft", async
     () => localStorage.getItem("devarena:v2:e2e-two-example-com:draft:1")
   );
   expect(secondDraft).toBeNull();
-  await expect(page.locator(".monaco-editor .view-lines").first())
-    .not.toContainText("private draft user one");
+  const visibleCode = page.locator(".monaco-editor .view-lines").first();
+  await expect(visibleCode).toContainText("import org.springframework.stereotype.Service;");
+  await expect(visibleCode).not.toContainText("private draft user one");
+  const { zip } = await downloadProject(page);
+  const exportedCode = await zip.file("codlumi-debug-a-java-rest-api/project/UserService.java").async("string");
+  expect(exportedCode).toContain("import org.springframework.stereotype.Service;");
+  expect(exportedCode).not.toContain("private draft user one");
+  expect(editorCdnRequests).toBe(0);
 });
 
 test("onboarding preferences prioritize the selected technology and persist on reload", async ({ page }) => {
