@@ -92,6 +92,27 @@ test("predefined challenge opens; unchanged code is blocked", async ({ page }) =
   await expect(page.locator("details[open] > summary").filter({ hasText: /^Your task$/ })).toBeVisible();
 });
 
+
+test("predefined SQL preview executes a saved query in the browser without verified tests", async ({ page }) => {
+  await login(page);
+  await page.evaluate(() => localStorage.setItem(
+    "devarena:v2:e2e-tester-example-com:draft:2",
+    JSON.stringify({ "report.sql": "SELECT e.name, d.name AS department, e.salary FROM employees e JOIN departments d ON e.department_id = d.id WHERE e.status = 'active' ORDER BY e.salary DESC;" })
+  ));
+  await openAssessments(page);
+  await page.locator("article").filter({ hasText: "Fix a SQL Query" }).getByRole("button", { name: "View challenge" }).click();
+  const preview = page.getByRole("region", { name: "SQL query preview" });
+  await preview.getByRole("button", { name: "Run SQL" }).click();
+  await expect(preview.getByRole("status")).toContainText("2 row(s) returned", { timeout: 20000 });
+  const rows = preview.getByRole("table", { name: "SQL results" }).getByRole("row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(1)).toContainText("Neha");
+  await expect(rows.nth(1)).toContainText("95000");
+  await expect(rows.nth(2)).toContainText("Asha");
+  await expect(page.getByRole("button", { name: "Run Tests", exact: true })).toBeDisabled();
+  await expect(preview.getByText(/not a verified assessment test/)).toBeVisible();
+});
+
 test("generated challenge works with mocked Gemini response", async ({ page }) => {
   await page.route("**/api/generate-assessment", (route) =>
     route.fulfill({

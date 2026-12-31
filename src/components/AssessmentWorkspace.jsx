@@ -20,6 +20,7 @@ import {
 import { challenges } from "../data/challenges";
 import DebuggingCoach from "./DebuggingCoach";
 import ExecutionPanel from "./ExecutionPanel.jsx";
+import SqlPreview from "./SqlPreview.jsx";
 import EvaluationReport from "./EvaluationReport.jsx";
 
 import { Code2,
@@ -707,9 +708,13 @@ export default function AssessmentWorkspace({
         </button>
       </div>
 
+      {!isGenerated && assessment.id === 2 ? (
+        <SqlPreview query={files["report.sql"] || ""} disabled={saving || evaluating} />
+      ) : (
       <ExecutionPanel key={`console-${assessment.id}`} mode="console" assessmentId={assessment.id} files={files}
         available={consoleAvailable} disabled={saving || evaluating}
         unavailableReason={verifiedRuntime ? "Standalone Java execution is currently disabled by the runtime release gate." : "Standalone execution requires a verified Java console project. This project can still use AI static review or supported runtime tests."} />
+      )}
       {((!isGenerated && assessment.id === 1) || verifiedRuntime) && (
         <ExecutionPanel key={assessment.id} assessmentId={assessment.id} testDescriptions={verifiedRuntime ? assessment.generatedChallenge.tests : []} files={files} disabled={saving || evaluating} />
       )}

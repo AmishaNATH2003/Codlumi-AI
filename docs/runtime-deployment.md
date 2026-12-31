@@ -53,7 +53,7 @@ both generated and console admission release gates and withholds the console
 admission grant. The new server/worker `CONSOLE_EXECUTION_ENABLED` and browser
 `VITE_CONSOLE_EXECUTION_ENABLED` flags must stay disabled until the end-to-end
 owner-bound queue, provider isolation, budget, cleanup, and source/input retention
-gates are explicitly approved. Java is the first supported runtime; SQL and React
+gates are explicitly approved. Java is the first supported server runtime; generated SQL and React
 remain static-review-only. Do not add provider keys to VITE variables.
 
 ### Local console regression sequence
@@ -71,3 +71,20 @@ worker, authenticated transport serialization and local Java adapter. Its
 temporary gate changes and grants are always rolled back. It does not start a
 network listener or spend E2B credits. It is neither a TLS integration test nor
 approval to execute hostile code in Docker.
+
+## Local SQL query preview (no server execution)
+
+The predefined employee-report SQL exercise can run the current report.sql in a
+fresh browser Web Worker using bundled SQLite WASM. It loads only the original
+schema and sample-data fixtures. It never connects to Supabase or sends the query
+to any execution provider. This is not PostgreSQL, generated SQL execution,
+a hidden test, or verified activity. The existing source review and Java release
+gates are unchanged.
+
+The preview accepts one SELECT/WITH statement, enables SQLite query-only mode,
+limits SQLite heap allocation to 8 MiB, bounds result size (100 rows, 20 columns,
+256 characters per cell and 64,000 aggregate characters), and terminates the worker
+on cancellation, completion, component unmount or a 3-second query deadline.
+Engine loading has a separate 15-second deadline. These are client-side practice
+limits, not a production server sandbox or security guarantee. No credentials or
+E2B quota are used. Run the unit and browser suites when updating the engine.

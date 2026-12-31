@@ -1109,3 +1109,12 @@ html:has(.cl-auth-layout), body:has(.cl-auth-layout), #root:has(.cl-auth-layout)
 .cl-console-stream>span{display:block;font-size:11px;color:#bdb3cf;letter-spacing:.04em;margin-bottom:7px}
 .cl-console-stream pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:0;font-size:13px;line-height:1.6;font-family:ui-monospace,Consolas,monospace;color:#e6e1ed}
 .cl-console-error pre{color:#f0b7be}
+
+/* Local SQLite results: scroll within the panel on small screens. */
+.cl-sql-preview{min-width:0;max-width:100%}
+.cl-sql-table-wrap{margin-top:12px;overflow:auto;max-height:320px;max-width:100%;border:1px solid #36323e;border-radius:8px;overscroll-behavior:contain}
+.cl-sql-table-wrap:focus-visible{outline:2px solid #c4b1fa;outline-offset:2px}
+.cl-sql-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.cl-sql-table th,.cl-sql-table td{padding:10px 12px;border-bottom:1px solid #35313c;border-right:1px solid #35313c;vertical-align:top;min-width:80px;max-width:260px;overflow-wrap:anywhere}
+.cl-sql-table th{position:sticky;top:0;background:#25222e;color:#ddd3f6;font-weight:600;z-index:1}
+.cl-sql-table td{color:#e6e1ed}.cl-sql-table tbody tr:last-child td{border-bottom:0}.cl-sql-table td:last-child,.cl-sql-table th:last-child{border-right:0}.cl-sql-table tbody tr:nth-child(even){background:#1b1920}.cl-sql-table em{color:#aaa3b8;font-size:12px}
